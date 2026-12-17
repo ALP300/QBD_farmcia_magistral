@@ -310,31 +310,48 @@ function PacientePedido({ valor, alCambiar, sedeId, sedeNombre, sedePropia }) {
 
 function PacienteRegistrado({ valor, alCambiar, sedeId, sedeNombre }) {
   const [resultados, setResultados] = useState(null)
+  const [reniec, setReniec] = useState(null) // { dni, nombre } si el DNI no está en la sede
   const [buscando, setBuscando] = useState(false)
   const [error, setError] = useState(null)
   const texto = valor.busqueda.trim()
-  const buscable = /\d/.test(texto) ? DOC_VALIDO.test(texto.replace(/\s/g, '')) : texto.replace(/\s/g, '').length >= 3
+  const doc = texto.replace(/\s/g, '')
+  const esDoc = /\d/.test(texto)
+  const buscable = esDoc ? DOC_VALIDO.test(doc) : doc.length >= 3
+  const consulta = useRef(0)
 
-  // Busca cuando el médico deja de escribir; si vuelve a escribir se ignora la respuesta anterior
+  // Al cambiar lo escrito se limpian los resultados anteriores
   useEffect(() => {
+    consulta.current++
     setResultados(null)
+    setReniec(null)
     setError(null)
     setBuscando(false)
-    if (!buscable || valor.elegido) return
-    let activo = true
+  }, [texto, sedeId])
+
+  async function buscar() {
+    if (!buscable || buscando) return
+    const id = ++consulta.current
+    setError(null)
+    setReniec(null)
+    setResultados(null)
     setBuscando(true)
-    const t = setTimeout(() => {
-      api
-        .buscarPacientes(sedeId, texto)
-        .then((lista) => activo && setResultados(lista))
-        .catch((e) => activo && setError(e.message))
-        .finally(() => activo && setBuscando(false))
-    }, 600)
-    return () => {
-      activo = false
-      clearTimeout(t)
+    try {
+      if (DNI.test(doc)) {
+        // DNI: primero en los pacientes de la sede; si no está, RENIEC
+        const res = await api.consultarDni(sedeId, doc)
+        if (id !== consulta.current) return
+        if (res.paciente) alCambiar({ elegido: res.paciente })
+        else setReniec({ dni: doc, nombre: res.nombre })
+      } else {
+        const lista = await api.buscarPacientes(sedeId, esDoc ? doc : texto)
+        if (id === consulta.current) setResultados(lista)
+      }
+    } catch (e) {
+      if (id === consulta.current) setError(e.message)
+    } finally {
+      if (id === consulta.current) setBuscando(false)
     }
-  }, [texto, sedeId, buscable, valor.elegido])
+  }
 
   if (valor.elegido) {
     return (
@@ -346,18 +363,48 @@ function PacienteRegistrado({ valor, alCambiar, sedeId, sedeNombre }) {
   }
 
   const ayuda = texto && !buscable
-    ? (/\d/.test(texto) ? 'Escribe el DNI completo (8 dígitos).' : 'Escribe al menos 3 letras.')
-    : texto ? null : 'Escribe 3 letras del nombre y aparecerán los pacientes.'
+    ? (esDoc ? 'Escribe el DNI completo (8 dígitos).' : 'Escribe al menos 3 letras.')
+    : texto ? null : 'Escribe el DNI o el nombre y toca «Buscar».'
 
   return (
     <div className="md-pila">
       <div className="campo">
-        <label htmlFor="md-pac-buscar">{sedeNombre ? `Pacientes de ${sedeNombre}` : 'Pacientes de tu sede'}</label>
-        <input id="md-pac-buscar" value={valor.busqueda} maxLength={80} onChange={(e) => alCambiar({ busqueda: e.target.value })} placeholder="Nombre o DNI completo" autoComplete="off" />
+        <label htmlFor="md-pac-buscar">{sedeNombre ? `Pacientes de ${nombrePropio(sedeNombre)}` : 'Pacientes de tu sede'}</label>
+        <div className="md-con-boton">
+          <input
+            id="md-pac-buscar"
+            value={valor.busqueda}
+            maxLength={80}
+            onChange={(e) => alCambiar({ busqueda: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault() // no envía el pedido
+                buscar()
+              }
+            }}
+            placeholder="DNI o nombre del paciente"
+            autoComplete="off"
+          />
+          <button type="button" className="md-btn md-btn-buscar" onClick={buscar} disabled={!buscable || buscando}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            {buscando ? 'Buscando…' : DNI.test(doc) ? 'Buscar DNI en RENIEC' : 'Buscar'}
+          </button>
+        </div>
         {ayuda && <small className="md-suave">{ayuda}</small>}
       </div>
-      {buscando && <p className="md-suave">Buscando…</p>}
       <MensajeError texto={error} />
+      {reniec && (
+        <div className="md-reniec">
+          <span className="md-reniec-sello">RENIEC</span>
+          <div>
+            <strong>{nombrePropio(reniec.nombre)}</strong>
+            <small>DNI {reniec.dni} · No está registrado en {sedeNombre ? nombrePropio(sedeNombre) : 'la sede'}</small>
+          </div>
+          <button type="button" className="md-btn md-btn-chico" onClick={() => alCambiar({ modo: 'nuevo', dni: reniec.dni, nombre: reniec.nombre })}>
+            Usar este paciente
+          </button>
+        </div>
+      )}
       {resultados?.length > 0 && (
         <ul className="md-pacientes">
           {resultados.map((p) => (
@@ -377,10 +424,7 @@ function PacienteRegistrado({ valor, alCambiar, sedeId, sedeNombre }) {
           <button
             type="button"
             className="md-enlace"
-            onClick={() => {
-              const doc = texto.replace(/\s/g, '')
-              alCambiar(/\d/.test(doc) ? { modo: 'nuevo', dni: doc, nombre: '' } : { modo: 'nuevo', nombre: texto })
-            }}
+            onClick={() => alCambiar(esDoc ? { modo: 'nuevo', dni: doc, nombre: '' } : { modo: 'nuevo', nombre: texto })}
           >
             Ingresarlo como nuevo paciente
           </button>

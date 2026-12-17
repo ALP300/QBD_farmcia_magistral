@@ -514,3 +514,9 @@
 .md-pila { display: flex; flex-direction: column; gap: 14px; }
 .md-pila > .md-segmento { align-self: flex-start; }
 .md-pila > .md-pila { gap: 12px; }
+.md-btn-buscar { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.md-reniec { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; border: 1.5px solid #bfe6cc; background: #f1fbf4; }
+.md-reniec > div { display: flex; flex-direction: column; flex: 1; min-width: 180px; }
+.md-reniec strong { color: var(--azul-noche); font-family: var(--f-titulo); }
+.md-reniec small { color: var(--texto-2); font-size: .82rem; }
+.md-reniec-sello { font: 800 .7rem var(--f-titulo); letter-spacing: .06em; color: #0a7a35; background: var(--verde-claro); border-radius: 8px; padding: 4px 8px; }
