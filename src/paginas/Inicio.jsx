@@ -52,11 +52,17 @@ function Carrusel() {
     {
       clave: 'marca',
       contenido: (
-        <div className="slide slide-imagen">
-          <img src="img/banner-qbd.png" alt="QBD Farmacia Magistral" />
-          <div className="slide-imagen-cta">
-            {/* <a href="#/tienda" className="btn btn-primario">Ver la tienda</a> tienda en pausa */}
-            <a href="#/formula-magistral" className="btn btn-primario">Cotizar mi receta</a>
+        <div className="slide slide-foto">
+          {/* Antes: <img src="img/banner-qbd.png" alt="QBD Farmacia Magistral" /> */}
+          <img className="slide-foto-img" src={foto('photo-1551884170-09fb70a3a2ed', 1800)} alt="Químicos farmacéuticos preparando fórmulas en el laboratorio" />
+          <div className="contenedor slide-foto-texto">
+            <span className="slide-eyebrow">QBD Farmacia Magistral</span>
+            <h2>Fórmulas magistrales <em>hechas para ti</em></h2>
+            <p>Preparamos en nuestro laboratorio el medicamento exacto que indica tu receta.</p>
+            <div className="slide-botones">
+              <a href="#/formula-magistral" className="btn btn-verde">Cotizar mi receta</a>
+              <a href="#/sedes" className="btn btn-blanco">Ver sedes</a>
+            </div>
           </div>
         </div>
       ),
@@ -77,7 +83,8 @@ function Carrusel() {
             </div>
           </div>
           <div className="slide-arte">
-            <img src="img/cuidamos-tu-salud.png" alt="" />
+            {/* Antes: img/cuidamos-tu-salud.png */}
+            <img src={foto('photo-1643297654416-05795d62e39c', 1200)} alt="" />
           </div>
         </div>
       ),
@@ -122,7 +129,7 @@ function Carrusel() {
             </div>
             <div className="slide-medicos-visual">
               <div className="slide-medicos-foto">
-                <img src={foto('photo-1758691463203-cce9d415b2b5', 900)} alt="Dos médicos revisando un pedido en una tableta" />
+                <img src={foto('photo-1758691461530-b215ed4ede6a', 900)} alt="Médico en su consultorio" />
               </div>
               <div className="slide-medicos-tarjeta tarjeta-pedido">
                 <span className="tarjeta-icono"><IcoReceta width={20} height={20} /></span>
