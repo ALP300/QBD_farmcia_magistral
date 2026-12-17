@@ -67,7 +67,7 @@ export default function Cabecera({ ruta }) {
           </a>
           <a href="#/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
             <IcoUsuario width={18} height={18} />
-            <span>{medico ? 'Portal de médicos' : 'Soy médico'}</span>
+            <span>{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</span>
           </a>
         </div>
       </div>

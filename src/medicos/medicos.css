@@ -191,3 +191,40 @@
   .md-con-boton { flex-direction: column; }
   .accion-medico span { display: none; }
 }
+
+/* ---------- Ingreso al portal con foto ---------- */
+.md-login-foto { position: relative; isolation: isolate; overflow: hidden; background: var(--azul-noche); padding-block: clamp(48px, 6vw, 96px); min-height: calc(100vh - 90px); display: flex; align-items: center; }
+.md-login-foto > .contenedor { width: 100%; }
+.md-login-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; z-index: -2; animation: acercar 20s ease-in-out infinite alternate; }
+.md-login-velo { position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgb(3 40 66 / .96) 0%, rgb(3 58 94 / .88) 45%, rgb(1 86 139 / .55) 100%); }
+.md-login-foto .md-login-texto { padding-left: clamp(0px, 5vw, 120px); }
+.md-login-foto .md-login-texto > * { animation: subir .8s cubic-bezier(.2, .7, .2, 1) both; }
+.md-login-foto .md-login-texto > :nth-child(2) { animation-delay: .08s; }
+.md-login-foto .md-login-texto > :nth-child(3) { animation-delay: .16s; }
+.md-login-foto .md-login-texto > :nth-child(4) { animation-delay: .24s; }
+.md-login-foto .md-login-texto > :nth-child(5) { animation-delay: .32s; }
+.md-login-foto h1 { font-size: clamp(2rem, 3.6vw, 3.2rem); max-width: 16ch; line-height: 1.1; }
+.md-login-foto h1 em { font-style: normal; color: var(--verde); }
+.md-login-intro { color: #d6e7f3; font-size: 1.1rem; margin: 0 0 26px; }
+.md-login-ventajas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 720px; }
+.md-ventaja { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 18px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); backdrop-filter: blur(6px); transition: transform .25s, background .25s; }
+.md-ventaja:hover { transform: translateY(-4px); background: rgb(255 255 255 / .14); }
+.md-ventaja > span { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 8px; background: linear-gradient(135deg, var(--verde), var(--verde-btn)); color: var(--azul-noche); }
+.md-ventaja strong { color: #fff; font: 700 1rem var(--f-titulo); }
+.md-ventaja small { color: #c4dbeb; font-size: .85rem; line-height: 1.35; }
+.md-login-acceso { margin-top: 22px; color: #c4dbeb; }
+.md-login-acceso a { color: var(--verde); font-weight: 700; }
+.md-login-foto .md-login-form { position: relative; padding: 34px 30px 28px; border-radius: 24px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .6); animation: subir .9s .15s cubic-bezier(.2, .7, .2, 1) both; border-top: 5px solid var(--verde); }
+.md-login-iso { position: absolute; top: -30px; right: 26px; width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 50%; padding: 8px; box-shadow: 0 12px 26px -12px rgb(3 58 94 / .55); animation: flotar 4s ease-in-out infinite; }
+@media (max-width: 900px) {
+  .md-login-foto { min-height: 0; }
+  .md-login-foto .md-login-texto { padding-left: 0; }
+  .md-login-ventajas { grid-template-columns: 1fr; }
+  .md-ventaja { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 12px; }
+  .md-ventaja > span { margin: 0; }
+  .md-ventaja small { flex-basis: 100%; }
+  .md-login-foto .md-login-form { order: -1; margin-top: 24px; }
+  .md-login-foto .md-login-texto h1 { font-size: 1.7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .md-login-fondo, .md-login-iso, .md-login-foto .md-login-texto > *, .md-login-foto .md-login-form { animation: none; } }
+

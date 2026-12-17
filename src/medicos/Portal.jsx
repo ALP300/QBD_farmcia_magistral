@@ -126,18 +126,31 @@ function Login() {
   }
 
   return (
-    <section className="md-login">
+    <section className="md-login md-login-foto">
+      <img className="md-login-fondo" src="https://images.unsplash.com/photo-1758691463384-771db2f192b3?auto=format&fit=crop&w=1800&q=70" alt="" />
+      <span className="md-login-velo" aria-hidden="true" />
       <div className="contenedor md-login-grid">
         <div className="md-login-texto">
-          <span className="md-pildora">Pedidos para médicos y clínicas</span>
-          <h1>Haz tus pedidos de fórmulas magistrales en línea</h1>
-          <ul>
-            <li>Catálogo con el precio de tu lista y tus favoritos.</li>
-            <li>Elige al paciente registrado en tu sede o consulta su DNI.</li>
-            <li>Sigue el estado de cada pedido y la respuesta de QBD.</li>
-          </ul>
+          <span className="md-pildora">Portal para médicos y clínicas</span>
+          <h1>Haz tus pedidos de fórmulas magistrales <em>en línea</em></h1>
+          <p className="md-login-intro">Pide desde tu consultorio, sin llamadas ni recetas en papel.</p>
+          <div className="md-login-ventajas">
+            {[
+              ['M4 6h16M4 12h16M4 18h10', 'Tu catálogo', 'Con el precio de tu lista y tus favoritos.'],
+              ['M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0', 'Tus pacientes', 'Registrados en tu sede o búscalos por DNI.'],
+              ['M5 12.5l4.2 4.2L19 7', 'Cada pedido', 'Sigue su estado y la respuesta de QBD.'],
+            ].map(([d, t, x], n) => (
+              <div key={t} className="md-ventaja" style={{ '--i': n }}>
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
+                <strong>{t}</strong>
+                <small>{x}</small>
+              </div>
+            ))}
+          </div>
+          <p className="md-login-acceso">¿Aún no tienes acceso? <a href="#/contacto">Solicítalo aquí</a></p>
         </div>
         <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
+          <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
           <h2>{clinica ? '¡Bienvenidos!' : '¡Bienvenido, doctor!'}</h2>
           <p className="md-suave">
             {clinica ? 'Ingresa con el código de tu clínica.' : 'Ingresa con tu CMP.'}
