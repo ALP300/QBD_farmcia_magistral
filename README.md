@@ -1,4 +1,11 @@
-# QBD Farmacia Magistral — tienda en línea
+# QBD Farmacia Magistral — landing page
+
+> **Por ahora la web es una landing**: inicio, fórmula magistral (cotización por WhatsApp), sedes, contacto
+> y el **portal de médicos y clínicas** (`#/medicos`). La tienda (catálogo con precios, carrito, favoritos,
+> ofertas) está **en pausa**: su código sigue en el proyecto y lo que la mostraba quedó comentado con
+> «Tienda en pausa» en `App.jsx`, `Cabecera.jsx`, `Inicio.jsx` y `Pie.jsx`. Las rutas `#/tienda`,
+> `#/producto`, `#/carrito` y `#/favoritos` llevan al inicio.
+
 
 Web pública con tienda, hecha con React + Vite. Es independiente del sistema interno (`D:\Qbd_farmacia_web`).
 Los colores salen del logo de QBD: azul `#0076BE`, azul profundo `#01568B` y verde `#1DE863`.

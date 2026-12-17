@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
-import { CATEGORIAS, PRODUCTOS } from '../data/catalogo.js'
+import { CATEGORIAS } from '../data/catalogo.js'
+// import { PRODUCTOS } from '../data/catalogo.js' // tienda en pausa
 import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
-import { ProductoCard, ICONOS_CATEGORIA } from '../components/Producto.jsx'
-import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoCamion, IcoTarjeta, IcoReceta, IcoPin, IcoReloj } from '../components/Iconos.jsx'
+import { ICONOS_CATEGORIA } from '../components/Producto.jsx'
+// import { ProductoCard } from '../components/Producto.jsx' // tienda en pausa
+import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoReceta, IcoPin, IcoReloj, IcoUsuario } from '../components/Iconos.jsx'
+// import { IcoCamion, IcoTarjeta } from '../components/Iconos.jsx' // tienda en pausa
 
 /* ---------------- Carrusel principal ---------------- */
 function Carrusel() {
@@ -14,7 +17,8 @@ function Carrusel() {
         <div className="slide slide-imagen">
           <img src="img/banner-qbd.png" alt="QBD Farmacia Magistral" />
           <div className="slide-imagen-cta">
-            <a href="#/tienda" className="btn btn-primario">Ver la tienda</a>
+            {/* <a href="#/tienda" className="btn btn-primario">Ver la tienda</a> tienda en pausa */}
+            <a href="#/formula-magistral" className="btn btn-primario">Cotizar mi receta</a>
           </div>
         </div>
       ),
@@ -40,16 +44,35 @@ function Carrusel() {
         </div>
       ),
     },
+    // Tienda en pausa: diapositiva de ofertas
+    // {
+    //   clave: 'ofertas',
+    //   contenido: (
+    //     <div className="slide slide-verde">
+    //       <div className="slide-texto">
+    //         <span className="slide-eyebrow">Ofertas de la semana</span>
+    //         <h2>Cuidado de la piel y vitaminas con descuento</h2>
+    //         <p>Protectores solares, sérums, multivitamínicos y más.</p>
+    //         <div className="slide-botones">
+    //           <a href="#/tienda?ofertas=1" className="btn btn-azul-osc">Ver ofertas</a>
+    //         </div>
+    //       </div>
+    //       <div className="slide-arte slide-arte-iso">
+    //         <img src="img/isotipo-qbd.png" alt="" />
+    //       </div>
+    //     </div>
+    //   ),
+    // },
     {
-      clave: 'ofertas',
+      clave: 'medicos',
       contenido: (
         <div className="slide slide-verde">
           <div className="slide-texto">
-            <span className="slide-eyebrow">Ofertas de la semana</span>
-            <h2>Cuidado de la piel y vitaminas con descuento</h2>
-            <p>Protectores solares, sérums, multivitamínicos y más.</p>
+            <span className="slide-eyebrow">Para médicos y clínicas</span>
+            <h2>Haz tus pedidos de fórmulas en línea</h2>
+            <p>Catálogo con tu lista de precios, tus pacientes y el estado de cada pedido.</p>
             <div className="slide-botones">
-              <a href="#/tienda?ofertas=1" className="btn btn-azul-osc">Ver ofertas</a>
+              <a href="#/medicos" className="btn btn-azul-osc">Ingresar al portal</a>
             </div>
           </div>
           <div className="slide-arte slide-arte-iso">
@@ -96,8 +119,11 @@ function Beneficios() {
   const items = [
     [IcoReceta, 'Fórmulas a medida', 'Preparadas según tu receta'],
     [IcoEscudo, 'Q.F. responsable', 'Control en cada preparado'],
-    [IcoCamion, 'Envíos', EMPRESA.coberturaEnvio],
-    [IcoTarjeta, 'Paga fácil', EMPRESA.mediosPago],
+    // Tienda en pausa:
+    // [IcoCamion, 'Envíos', EMPRESA.coberturaEnvio],
+    // [IcoTarjeta, 'Paga fácil', EMPRESA.mediosPago],
+    [IcoPin, 'Atención en sedes', 'Recoge tu fórmula en la sede que elijas'],
+    [IcoUsuario, 'Portal para médicos', 'Pedidos en línea para médicos y clínicas'],
   ]
   return (
     <section className="beneficios">
@@ -116,24 +142,51 @@ function Beneficios() {
   )
 }
 
-/* ---------------- Categorías ---------------- */
-function Categorias() {
+// Tienda en pausa: «Compra por categoría»
+// /* ---------------- Categorías ---------------- */
+// function Categorias() {
+//   return (
+//     <section className="seccion">
+//       <div className="contenedor">
+//         <div className="seccion-cabeza">
+//           <h2>Compra por categoría</h2>
+//           <a href="#/tienda" className="ver-todo">Ver todo <IcoFlecha width={16} height={16} /></a>
+//         </div>
+//         <div className="cats-grid">
+//           {CATEGORIAS.map((c) => {
+//             const I = ICONOS_CATEGORIA[c.icono]
+//             const n = PRODUCTOS.filter((p) => p.categoria === c.id).length
+//             return (
+//               <a key={c.id} href={c.id === 'formulas' ? '#/formula-magistral' : `#/tienda?cat=${c.id}`} className={`cat-card ${c.id === 'formulas' ? 'cat-card-destacada' : ''}`}>
+//                 <span className="cat-icono"><I width={30} height={30} /></span>
+//                 <strong>{c.corto}</strong>
+//                 <small>{c.id === 'formulas' ? 'Cotiza tu receta' : `${n} productos`}</small>
+//               </a>
+//             )
+//           })}
+//         </div>
+//       </div>
+//     </section>
+//   )
+// }
+
+/* ---------------- Áreas que preparamos (sin productos ni precios) ---------------- */
+function Areas() {
   return (
     <section className="seccion">
       <div className="contenedor">
         <div className="seccion-cabeza">
-          <h2>Compra por categoría</h2>
-          <a href="#/tienda" className="ver-todo">Ver todo <IcoFlecha width={16} height={16} /></a>
+          <h2>Fórmulas para cada necesidad</h2>
+          <a href="#/formula-magistral" className="ver-todo">Cotizar mi receta <IcoFlecha width={16} height={16} /></a>
         </div>
         <div className="cats-grid">
           {CATEGORIAS.map((c) => {
             const I = ICONOS_CATEGORIA[c.icono]
-            const n = PRODUCTOS.filter((p) => p.categoria === c.id).length
             return (
-              <a key={c.id} href={c.id === 'formulas' ? '#/formula-magistral' : `#/tienda?cat=${c.id}`} className={`cat-card ${c.id === 'formulas' ? 'cat-card-destacada' : ''}`}>
+              <a key={c.id} href="#/formula-magistral" className={`cat-card ${c.id === 'formulas' ? 'cat-card-destacada' : ''}`}>
                 <span className="cat-icono"><I width={30} height={30} /></span>
                 <strong>{c.corto}</strong>
-                <small>{c.id === 'formulas' ? 'Cotiza tu receta' : `${n} productos`}</small>
+                <small>Cotiza tu receta</small>
               </a>
             )
           })}
@@ -154,56 +207,57 @@ function Banners() {
           <span>Cremas y geles con la concentración exacta de tu receta</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
-        <a href="#/tienda?cat=veterinaria" className="banner banner-verde">
+        <a href="#/formula-magistral" className="banner banner-verde">
           <span className="banner-eyebrow">Veterinaria</span>
           <strong>Cuidado para tus mascotas</strong>
           <span>Dosis pequeñas y formas fáciles de dar</span>
-          <span className="banner-link">Ver productos <IcoFlecha width={16} height={16} /></span>
+          <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
-        <a href="#/tienda?cat=bebes" className="banner banner-claro">
+        <a href="#/formula-magistral" className="banner banner-claro">
           <span className="banner-eyebrow">Bebés y niños</span>
           <strong>Pieles delicadas</strong>
           <span>Jarabes pediátricos a medida y cuidado diario</span>
-          <span className="banner-link">Ver productos <IcoFlecha width={16} height={16} /></span>
+          <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
       </div>
     </section>
   )
 }
 
-/* ---------------- Vitrina con pestañas ---------------- */
-function Vitrina() {
-  const pestañas = [
-    ['destacados', 'Destacados', (p) => p.destacado],
-    ['ofertas', 'En oferta', (p) => p.antes],
-    ['nuevos', 'Novedades', (p) => p.nuevo],
-  ]
-  const [tab, setTab] = useState('destacados')
-  const filtro = pestañas.find((p) => p[0] === tab)[2]
-  const lista = PRODUCTOS.filter(filtro).slice(0, 8)
-  return (
-    <section className="seccion seccion-gris">
-      <div className="contenedor">
-        <div className="seccion-cabeza">
-          <h2>Nuestros productos</h2>
-          <div className="tabs" role="tablist">
-            {pestañas.map(([k, t]) => (
-              <button key={k} role="tab" type="button" aria-selected={tab === k} className={tab === k ? 'activa' : ''} onClick={() => setTab(k)}>
-                {t}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="grid-productos">
-          {lista.map((p) => <ProductoCard key={p.id} producto={p} />)}
-        </div>
-        <div className="centrado">
-          <a href="#/tienda" className="btn btn-contorno">Ver todos los productos</a>
-        </div>
-      </div>
-    </section>
-  )
-}
+// Tienda en pausa: vitrina de productos con precios
+// /* ---------------- Vitrina con pestañas ---------------- */
+// function Vitrina() {
+//   const pestañas = [
+//     ['destacados', 'Destacados', (p) => p.destacado],
+//     ['ofertas', 'En oferta', (p) => p.antes],
+//     ['nuevos', 'Novedades', (p) => p.nuevo],
+//   ]
+//   const [tab, setTab] = useState('destacados')
+//   const filtro = pestañas.find((p) => p[0] === tab)[2]
+//   const lista = PRODUCTOS.filter(filtro).slice(0, 8)
+//   return (
+//     <section className="seccion seccion-gris">
+//       <div className="contenedor">
+//         <div className="seccion-cabeza">
+//           <h2>Nuestros productos</h2>
+//           <div className="tabs" role="tablist">
+//             {pestañas.map(([k, t]) => (
+//               <button key={k} role="tab" type="button" aria-selected={tab === k} className={tab === k ? 'activa' : ''} onClick={() => setTab(k)}>
+//                 {t}
+//               </button>
+//             ))}
+//           </div>
+//         </div>
+//         <div className="grid-productos">
+//           {lista.map((p) => <ProductoCard key={p.id} producto={p} />)}
+//         </div>
+//         <div className="centrado">
+//           <a href="#/tienda" className="btn btn-contorno">Ver todos los productos</a>
+//         </div>
+//       </div>
+//     </section>
+//   )
+// }
 
 /* ---------------- Cómo pedir tu fórmula ---------------- */
 export function PasosFormula() {
@@ -250,6 +304,30 @@ function BloqueFormula() {
   )
 }
 
+/* ---------------- Médicos y clínicas ---------------- */
+function BloqueMedicos() {
+  return (
+    <section className="seccion seccion-gris">
+      <div className="contenedor bloque-medicos">
+        <div>
+          <span className="eyebrow">Médicos y clínicas</span>
+          <h2>Pide las fórmulas de tus pacientes desde la web</h2>
+          <ul className="bloque-medicos-lista">
+            <li>Catálogo con el precio de tu lista y tus productos favoritos.</li>
+            <li>Elige al paciente registrado en tu sede o consulta su DNI.</li>
+            <li>Sigue el estado de cada pedido y la respuesta de QBD.</li>
+          </ul>
+          <p className="bloque-medicos-nota">Ingresa con tu CMP (o el código de tu clínica) y la contraseña que te dio QBD.</p>
+        </div>
+        <div className="bloque-medicos-cta">
+          <a href="#/medicos" className="btn btn-primario">Ingresar al portal de médicos</a>
+          <a href="#/contacto" className="btn btn-contorno">Quiero mi acceso</a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* ---------------- Sedes (resumen) ---------------- */
 function SedesResumen() {
   return (
@@ -278,10 +356,11 @@ export default function Inicio() {
     <>
       <div className="contenedor"><Carrusel /></div>
       <Beneficios />
-      <Categorias />
+      {/* Tienda en pausa: <Categorias /> y <Vitrina /> */}
+      <Areas />
       <Banners />
-      <Vitrina />
       <BloqueFormula />
+      <BloqueMedicos />
       <SedesResumen />
     </>
   )

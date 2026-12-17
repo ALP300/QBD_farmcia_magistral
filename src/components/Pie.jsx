@@ -1,5 +1,5 @@
 import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
-import { CATEGORIAS } from '../data/catalogo.js'
+// import { CATEGORIAS } from '../data/catalogo.js' // tienda en pausa
 import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin } from './Iconos.jsx'
 
 const M = ({ v }) => <span className={esMarcador(v) ? 'marcador marcador-osc' : ''}>{v}</span>
@@ -14,13 +14,14 @@ export default function Pie() {
           <div className="pie-logo">
             <img src="img/logo-qbd.png" alt="QBD Farmacia Magistral" width="200" height="75" />
           </div>
-          <p>Fórmulas magistrales a la medida de tu receta y productos para el cuidado de toda la familia.</p>
+          <p>Fórmulas magistrales a la medida de tu receta, para personas y mascotas.</p>
           <ul className="pie-contacto">
             <li><IcoWhatsApp width={18} height={18} /> <M v={EMPRESA.whatsappVisible} /></li>
             <li><IcoTel width={18} height={18} /> <M v={EMPRESA.telefono} /></li>
             <li><IcoCorreo width={18} height={18} /> <M v={EMPRESA.correo} /></li>
           </ul>
         </div>
+        {/* Tienda en pausa: columna «Categorías» con enlaces a la tienda
         <div>
           <h4>Categorías</h4>
           <ul>
@@ -29,13 +30,22 @@ export default function Pie() {
             ))}
           </ul>
         </div>
+        */}
+        <div>
+          <h4>Médicos y clínicas</h4>
+          <ul>
+            <li><a href="#/medicos">Ingresar al portal</a></li>
+            <li><a href="#/medicos/pedidos">Mis pedidos</a></li>
+            <li><a href="#/formula-magistral">Especialidades</a></li>
+          </ul>
+        </div>
         <div>
           <h4>QBD</h4>
           <ul>
             <li><a href="#/formula-magistral">¿Qué es una fórmula magistral?</a></li>
             <li><a href="#/sedes">Nuestras sedes</a></li>
             <li><a href="#/contacto">Contacto</a></li>
-            <li><a href="#/tienda?ofertas=1">Ofertas</a></li>
+            {/* <li><a href="#/tienda?ofertas=1">Ofertas</a></li> tienda en pausa */}
           </ul>
         </div>
         <div>
