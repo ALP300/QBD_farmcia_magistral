@@ -331,18 +331,18 @@ function BloqueMedicos() {
 /* ---------------- Sedes (resumen) ---------------- */
 function SedesResumen() {
   return (
-    <section className="seccion seccion-azul">
+    <section className="seccion seccion-sedes">
       <div className="contenedor">
         <div className="seccion-cabeza">
           <h2>Visítanos en nuestras sedes</h2>
-          <a href="#/sedes" className="ver-todo ver-todo-claro">Ver detalles <IcoFlecha width={16} height={16} /></a>
+          <a href="#/sedes" className="ver-todo">Ver detalles <IcoFlecha width={16} height={16} /></a>
         </div>
         <div className="sedes-mini">
           {SEDES.map((s) => (
             <a key={s.id} href="#/sedes" className="sede-mini">
               <strong>{s.nombre}</strong>
-              <span><IcoPin width={16} height={16} /> <span className={esMarcador(s.direccion) ? 'marcador marcador-osc' : ''}>{s.direccion}</span></span>
-              <span><IcoReloj width={16} height={16} /> <span className={esMarcador(s.horario) ? 'marcador marcador-osc' : ''}>{s.horario}</span></span>
+              <span><IcoPin width={16} height={16} /> <span className={esMarcador(s.direccion) ? 'marcador' : ''}>{s.direccion}</span></span>
+              <span><IcoReloj width={16} height={16} /> <span className={esMarcador(s.horario) ? 'marcador' : ''}>{s.horario}</span></span>
             </a>
           ))}
         </div>
