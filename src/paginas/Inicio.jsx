@@ -16,7 +16,6 @@ const FOTO_AREA = {
   corporales: 'photo-1619451427882-6aaaded0cc61',
   bebes: 'photo-1782944440232-e5d98ffeb11b',
   vitaminas: 'photo-1707129785947-ddc627a8bab9',
-  veterinaria: 'photo-1770836037793-95bdbf190f71',
 }
 
 /** Aparición suave de los bloques al bajar por la página (respeta «reducir movimiento»). */
@@ -248,10 +247,10 @@ function Banners() {
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
         <a href="#/formula-magistral" className="banner banner-verde banner-con-foto" data-revelar style={{ '--i': 1 }}>
-          <img className="banner-foto" src={foto('photo-1654895716780-b4664497420d', 700)} alt="" loading="lazy" />
-          <span className="banner-eyebrow">Veterinaria</span>
-          <strong>Cuidado para tus mascotas</strong>
-          <span>Dosis pequeñas y formas fáciles de dar</span>
+          <img className="banner-foto" src={foto('photo-1546877625-cb8c71916608', 700)} alt="" loading="lazy" />
+          <span className="banner-eyebrow">Tricología</span>
+          <strong>Cuidado del cabello</strong>
+          <span>Lociones y champús a medida para la caída</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
         <a href="#/formula-magistral" className="banner banner-claro banner-con-foto" data-revelar style={{ '--i': 2 }}>
@@ -332,8 +331,8 @@ function BloqueFormula() {
           <span className="eyebrow">Fórmula magistral</span>
           <h2>¿Tienes una receta? La preparamos para ti</h2>
           <p>
-            Medicamentos elaborados uno a uno con la dosis, la forma y la base que indica tu médico o
-            veterinario. Ideal cuando el producto comercial no existe en la concentración que necesitas.
+            Medicamentos elaborados uno a uno con la dosis, la forma y la base que indica tu
+            médico. Ideal cuando el producto comercial no existe en la concentración que necesitas.
           </p>
           <PasosFormula />
           <a href="#/formula-magistral" className="btn btn-primario">Cotizar mi receta</a>

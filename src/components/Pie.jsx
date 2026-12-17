@@ -14,7 +14,7 @@ export default function Pie() {
           <div className="pie-logo">
             <img src="img/logo-qbd.png" alt="QBD Farmacia Magistral" width="200" height="75" />
           </div>
-          <p>Fórmulas magistrales a la medida de tu receta, para personas y mascotas.</p>
+          <p>Fórmulas magistrales a la medida de tu receta, para ti y tu familia.</p>
           <ul className="pie-contacto">
             <li><IcoWhatsApp width={18} height={18} /> <M v={EMPRESA.whatsappVisible} /></li>
             <li><IcoTel width={18} height={18} /> <M v={EMPRESA.telefono} /></li>

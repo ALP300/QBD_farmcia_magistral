@@ -38,7 +38,7 @@ export function FormCotizar() {
           <select id="ct-para" name="para" value={d.para} onChange={cambiar}>
             <option>Persona</option>
             <option>Niño o bebé</option>
-            <option>Mascota</option>
+            {/* <option>Mascota</option> QBD no trabaja veterinaria */}
           </select>
         </div>
         <div className="campo">
@@ -63,7 +63,7 @@ export function FormCotizar() {
 const LINEAS = [
   [IcoRostro, 'Dermatología', 'Cremas, geles y lociones para acné, manchas, rosácea y dermatitis.'],
   [IcoBebe, 'Pediatría', 'Jarabes y suspensiones con dosis por peso, en sabores agradables.'],
-  [IcoHuella, 'Veterinaria', 'Dosis pequeñas y formas fáciles de dar a perros y gatos.'],
+  // [IcoHuella, 'Veterinaria', 'Dosis pequeñas y formas fáciles de dar a perros y gatos.'], // QBD no trabaja veterinaria
   [IcoCapsula, 'Nutrición', 'Vitaminas y nutrientes combinados en una sola toma.'],
   [IcoCabello, 'Tricología', 'Soluciones y champús para la caída del cabello.'],
   [IcoCorazon, 'Adulto mayor', 'Menos tomas y formas más fáciles de tragar.'],
@@ -95,7 +95,7 @@ export function FormulaMagistral() {
           <div className="seccion-cabeza"><h2>¿Cuándo conviene una fórmula magistral?</h2></div>
           <div className="razones">
             <div><strong>La dosis no existe</strong><p>El producto comercial no viene en la concentración que te indicaron.</p></div>
-            <div><strong>Hay que ajustarla</strong><p>Por peso o edad, en niños, adultos mayores o mascotas.</p></div>
+            <div><strong>Hay que ajustarla</strong><p>Por peso o edad, en niños o adultos mayores.</p></div>
             <div><strong>Un componente te cae mal</strong><p>Preparamos sin el colorante, azúcar o lactosa que no toleras.</p></div>
             <div><strong>Muchas tomas</strong><p>Reunimos activos compatibles en un solo preparado.</p></div>
           </div>
@@ -133,7 +133,7 @@ export function FormulaMagistral() {
           <div className="seccion-cabeza"><h2>Preguntas frecuentes</h2></div>
           <div className="acordeon">
             {[
-              ['¿Necesito receta médica?', 'Sí. Preparamos a partir de la receta de un médico, odontólogo u obstetra, o de un médico veterinario para mascotas.'],
+              ['¿Necesito receta médica?', 'Sí. Preparamos a partir de la receta de un médico, odontólogo u obstetra.'],
               ['¿Cuánto demora?', <>Depende de la fórmula; al cotizar te confirmamos la fecha. Plazo habitual: <M v={EMPRESA.plazoPreparacion} />.</>],
               ['¿Hacen envíos?', <>Sí, coordinamos entregas a <M v={EMPRESA.coberturaEnvio} />.</>],
               ['¿Cómo pago?', <>Aceptamos <M v={EMPRESA.mediosPago} />.</>],

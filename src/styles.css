@@ -632,7 +632,7 @@ a.canal:hover { border-color: var(--azul); }
 
 /* ---------- Landing: fotos y animaciones ---------- */
 /* Áreas con foto */
-.areas-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.areas-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
 .area-card {
   position: relative; overflow: hidden; border-radius: var(--radio); aspect-ratio: 3 / 4; min-height: 220px;
   display: flex; align-items: flex-end; text-decoration: none; color: #fff; background: var(--azul-osc);
@@ -674,7 +674,7 @@ a.canal:hover { border-color: var(--azul); }
 .beneficio-icono { transition: transform .3s; }
 .beneficio:hover .beneficio-icono { transform: translateY(-3px) rotate(-6deg); }
 
-@media (max-width: 1180px) { .areas-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1180px) { .areas-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px) {
   .areas-grid { grid-template-columns: repeat(2, 1fr); }
   .bloque-medicos { grid-template-columns: 1fr; }

@@ -23,7 +23,8 @@ export const CATEGORIAS = [
   { id: 'corporales', nombre: 'Cuidado corporal', corto: 'Corporales', icono: 'gota', descripcion: 'Hidratación y piel sensible' },
   { id: 'bebes', nombre: 'Bebés y niños', corto: 'Bebés y niños', icono: 'bebe', descripcion: 'Pieles delicadas' },
   { id: 'vitaminas', nombre: 'Vitaminas y suplementos', corto: 'Vitaminas', icono: 'capsula', descripcion: 'Nutrición y bienestar' },
-  { id: 'veterinaria', nombre: 'Veterinaria', corto: 'Veterinaria', icono: 'huella', descripcion: 'Para perros y gatos' },
+  // QBD no trabaja veterinaria:
+  // { id: 'veterinaria', nombre: 'Veterinaria', corto: 'Veterinaria', icono: 'huella', descripcion: 'Para perros y gatos' },
 ]
 
 export const PRODUCTOS = [
@@ -31,8 +32,8 @@ export const PRODUCTOS = [
     descripcion: 'Crema, gel o loción preparada con los activos y la concentración que indica tu dermatólogo. Envíanos tu receta y te cotizamos.' },
   { id: 'formula-pediatrica', nombre: 'Jarabe pediátrico a medida', categoria: 'formulas', precio: null, presentacion: 'Según receta', forma: 'receta',
     descripcion: 'Dosis ajustada al peso del niño, en sabor agradable y sin azúcar si hace falta.' },
-  { id: 'formula-veterinaria', nombre: 'Fórmula veterinaria a medida', categoria: 'formulas', precio: null, presentacion: 'Según receta', forma: 'receta', nuevo: true,
-    descripcion: 'Medicamentos en dosis pequeñas y formas fáciles de dar, a partir de la receta de tu veterinario.' },
+  // { id: 'formula-veterinaria', nombre: 'Fórmula veterinaria a medida', categoria: 'formulas', precio: null, presentacion: 'Según receta', forma: 'receta', nuevo: true,
+  // descripcion: 'Medicamentos en dosis pequeñas y formas fáciles de dar, a partir de la receta de tu veterinario.' },
 
   { id: 'protector-solar-fps50', nombre: 'Protector solar facial FPS 50 toque seco', categoria: 'faciales', precio: 69.9, antes: 84.9, presentacion: '50 mL', forma: 'tubo', destacado: true,
     descripcion: 'Protección alta de amplio espectro, textura ligera que no deja brillo. Uso diario.' },
@@ -65,10 +66,10 @@ export const PRODUCTOS = [
   { id: 'magnesio-b6', nombre: 'Magnesio con vitamina B6', categoria: 'vitaminas', precio: 41.0, presentacion: '60 cápsulas', forma: 'capsulas',
     descripcion: 'Apoyo para músculos y sistema nervioso.' },
 
-  { id: 'champu-perros', nombre: 'Champú dermatológico para perros', categoria: 'veterinaria', precio: 36.0, presentacion: '250 mL', forma: 'champu', destacado: true,
-    descripcion: 'Limpieza suave para pieles sensibles de perros.' },
-  { id: 'suplemento-articular-mascotas', nombre: 'Suplemento articular para mascotas', categoria: 'veterinaria', precio: 58.0, antes: 66.0, presentacion: '30 cápsulas', forma: 'capsulas',
-    descripcion: 'Apoyo para articulaciones de perros y gatos adultos.' },
+  // { id: 'champu-perros', nombre: 'Champú dermatológico para perros', categoria: 'veterinaria', precio: 36.0, presentacion: '250 mL', forma: 'champu', destacado: true,
+  // descripcion: 'Limpieza suave para pieles sensibles de perros.' },
+  // { id: 'suplemento-articular-mascotas', nombre: 'Suplemento articular para mascotas', categoria: 'veterinaria', precio: 58.0, antes: 66.0, presentacion: '30 cápsulas', forma: 'capsulas',
+  // descripcion: 'Apoyo para articulaciones de perros y gatos adultos.' },
 ]
 
 export const categoriaPorId = (id) => CATEGORIAS.find((c) => c.id === id)
