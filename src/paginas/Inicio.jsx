@@ -7,6 +7,41 @@ import { ICONOS_CATEGORIA } from '../components/Producto.jsx'
 import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoReceta, IcoPin, IcoReloj, IcoUsuario } from '../components/Iconos.jsx'
 // import { IcoCamion, IcoTarjeta } from '../components/Iconos.jsx' // tienda en pausa
 
+/* ---------------- Fotos (Unsplash, licencia libre: https://unsplash.com/license) ---------------- */
+const foto = (id, ancho = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${ancho}&q=70`
+const FOTO_AREA = {
+  formulas: 'photo-1486825586573-7131f7991bdd',
+  faciales: 'photo-1552046122-03184de85e08',
+  capilares: 'photo-1734111719430-fe4a3973f8af',
+  corporales: 'photo-1619451427882-6aaaded0cc61',
+  bebes: 'photo-1782944440232-e5d98ffeb11b',
+  vitaminas: 'photo-1707129785947-ddc627a8bab9',
+  veterinaria: 'photo-1770836037793-95bdbf190f71',
+}
+
+/** Aparición suave de los bloques al bajar por la página (respeta «reducir movimiento»). */
+function useRevelar() {
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-revelar]')
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach((e) => e.classList.add('visible'))
+      return
+    }
+    document.documentElement.classList.add('con-animacion')
+    const obs = new IntersectionObserver(
+      (entradas) => entradas.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('visible')
+          obs.unobserve(en.target)
+        }
+      }),
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    )
+    els.forEach((e) => obs.observe(e))
+    return () => obs.disconnect()
+  }, [])
+}
+
 /* ---------------- Carrusel principal ---------------- */
 function Carrusel() {
   const wa = enlaceWhatsApp('Hola QBD, quiero cotizar una receta magistral.')
@@ -129,7 +164,7 @@ function Beneficios() {
     <section className="beneficios">
       <div className="contenedor beneficios-grid">
         {items.map(([I, t, d]) => (
-          <div key={t} className="beneficio">
+          <div key={t} className="beneficio" data-revelar style={{ '--i': items.findIndex((x) => x[1] === t) }}>
             <span className="beneficio-icono"><I /></span>
             <div>
               <strong>{t}</strong>
@@ -179,14 +214,18 @@ function Areas() {
           <h2>Fórmulas para cada necesidad</h2>
           <a href="#/formula-magistral" className="ver-todo">Cotizar mi receta <IcoFlecha width={16} height={16} /></a>
         </div>
-        <div className="cats-grid">
-          {CATEGORIAS.map((c) => {
+        <div className="areas-grid">
+          {CATEGORIAS.map((c, n) => {
             const I = ICONOS_CATEGORIA[c.icono]
             return (
-              <a key={c.id} href="#/formula-magistral" className={`cat-card ${c.id === 'formulas' ? 'cat-card-destacada' : ''}`}>
-                <span className="cat-icono"><I width={30} height={30} /></span>
-                <strong>{c.corto}</strong>
-                <small>Cotiza tu receta</small>
+              <a key={c.id} href="#/formula-magistral" className="area-card" data-revelar style={{ '--i': n }}>
+                {FOTO_AREA[c.id] && <img src={foto(FOTO_AREA[c.id], 480)} alt="" loading="lazy" />}
+                <span className="area-velo" aria-hidden="true" />
+                <span className="area-texto">
+                  <span className="cat-icono"><I width={24} height={24} /></span>
+                  <strong>{c.corto}</strong>
+                  <small>Cotiza tu receta</small>
+                </span>
               </a>
             )
           })}
@@ -201,19 +240,22 @@ function Banners() {
   return (
     <section className="seccion seccion-sin-arriba">
       <div className="contenedor banners">
-        <a href="#/formula-magistral" className="banner banner-azul">
+        <a href="#/formula-magistral" className="banner banner-azul banner-con-foto" data-revelar style={{ '--i': 0 }}>
+          <img className="banner-foto" src={foto('photo-1608068811588-3a67006b7489', 900)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Laboratorio QBD</span>
           <strong>Fórmulas dermatológicas</strong>
           <span>Cremas y geles con la concentración exacta de tu receta</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
-        <a href="#/formula-magistral" className="banner banner-verde">
+        <a href="#/formula-magistral" className="banner banner-verde banner-con-foto" data-revelar style={{ '--i': 1 }}>
+          <img className="banner-foto" src={foto('photo-1654895716780-b4664497420d', 700)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Veterinaria</span>
           <strong>Cuidado para tus mascotas</strong>
           <span>Dosis pequeñas y formas fáciles de dar</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
-        <a href="#/formula-magistral" className="banner banner-claro">
+        <a href="#/formula-magistral" className="banner banner-claro banner-con-foto" data-revelar style={{ '--i': 2 }}>
+          <img className="banner-foto" src={foto('photo-1769063157885-767babf53f87', 700)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Bebés y niños</span>
           <strong>Pieles delicadas</strong>
           <span>Jarabes pediátricos a medida y cuidado diario</span>
@@ -286,7 +328,7 @@ function BloqueFormula() {
   return (
     <section className="seccion">
       <div className="contenedor bloque-formula">
-        <div className="bloque-formula-texto">
+        <div className="bloque-formula-texto" data-revelar>
           <span className="eyebrow">Fórmula magistral</span>
           <h2>¿Tienes una receta? La preparamos para ti</h2>
           <p>
@@ -296,7 +338,7 @@ function BloqueFormula() {
           <PasosFormula />
           <a href="#/formula-magistral" className="btn btn-primario">Cotizar mi receta</a>
         </div>
-        <div className="bloque-formula-img">
+        <div className="bloque-formula-img" data-revelar style={{ '--i': 1 }}>
           <img src="img/cuidamos-tu-salud.png" alt="QBD Farmacia Magistral. Cuidamos tu salud." loading="lazy" />
         </div>
       </div>
@@ -309,7 +351,11 @@ function BloqueMedicos() {
   return (
     <section className="seccion seccion-gris">
       <div className="contenedor bloque-medicos">
-        <div>
+        <div className="bloque-medicos-foto" data-revelar>
+          <img src={foto('photo-1576091358783-a212ec293ff3', 900)} alt="Químico farmacéutico mostrando un frasco a una paciente" loading="lazy" />
+          <span className="bloque-medicos-sello">Pedidos en línea</span>
+        </div>
+        <div data-revelar style={{ '--i': 1 }}>
           <span className="eyebrow">Médicos y clínicas</span>
           <h2>Pide las fórmulas de tus pacientes desde la web</h2>
           <ul className="bloque-medicos-lista">
@@ -318,10 +364,10 @@ function BloqueMedicos() {
             <li>Sigue el estado de cada pedido y la respuesta de QBD.</li>
           </ul>
           <p className="bloque-medicos-nota">Ingresa con tu CMP (o el código de tu clínica) y la contraseña que te dio QBD.</p>
-        </div>
-        <div className="bloque-medicos-cta">
-          <a href="#/medicos" className="btn btn-primario">Ingresar al portal de médicos</a>
-          <a href="#/contacto" className="btn btn-contorno">Quiero mi acceso</a>
+          <div className="bloque-medicos-cta">
+            <a href="#/medicos" className="btn btn-primario">Ingresar al portal de médicos</a>
+            <a href="#/contacto" className="btn btn-contorno">Quiero mi acceso</a>
+          </div>
         </div>
       </div>
     </section>
@@ -339,7 +385,7 @@ function SedesResumen() {
         </div>
         <div className="sedes-mini">
           {SEDES.map((s) => (
-            <a key={s.id} href="#/sedes" className="sede-mini">
+            <a key={s.id} href="#/sedes" className="sede-mini" data-revelar style={{ '--i': SEDES.indexOf(s) }}>
               <strong>{s.nombre}</strong>
               <span><IcoPin width={16} height={16} /> <span className={esMarcador(s.direccion) ? 'marcador' : ''}>{s.direccion}</span></span>
               <span><IcoReloj width={16} height={16} /> <span className={esMarcador(s.horario) ? 'marcador' : ''}>{s.horario}</span></span>
@@ -352,6 +398,7 @@ function SedesResumen() {
 }
 
 export default function Inicio() {
+  useRevelar()
   return (
     <>
       <Carrusel />

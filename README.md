@@ -42,6 +42,13 @@ en computadoras compartidas el médico debe cerrar sesión.
 
 El código está en `src/medicos/`.
 
+## Fotos
+
+Las fotos del inicio (áreas, banners y bloque de médicos) son de [Unsplash](https://unsplash.com/license)
+(uso libre, también comercial) y se cargan desde `images.unsplash.com`; los códigos están al inicio de
+`src/paginas/Inicio.jsx` (`FOTO_AREA` y `foto(...)`). Para usar fotos propias de QBD, ponlas en `public/img/`
+y reemplaza `foto('photo-...')` por la ruta, por ejemplo `'img/mi-foto.jpg'`.
+
 ## Cómo verla
 
 ```powershell

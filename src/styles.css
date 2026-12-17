@@ -630,3 +630,58 @@ a.canal:hover { border-color: var(--azul); }
 .seccion-sedes .sede-mini > span { color: var(--texto-2); }
 .seccion-sedes .sede-mini svg { color: var(--azul); }
 
+/* ---------- Landing: fotos y animaciones ---------- */
+/* Áreas con foto */
+.areas-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.area-card {
+  position: relative; overflow: hidden; border-radius: var(--radio); aspect-ratio: 3 / 4; min-height: 220px;
+  display: flex; align-items: flex-end; text-decoration: none; color: #fff; background: var(--azul-osc);
+  box-shadow: var(--sombra); isolation: isolate;
+}
+.area-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.area-velo { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(3 58 94 / 0) 30%, rgb(3 58 94 / .55) 60%, rgb(3 58 94 / .92) 100%); transition: background .3s; }
+.area-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; }
+.area-texto .cat-icono { width: 44px; height: 44px; margin-bottom: 6px; transition: transform .3s, background .3s, color .3s; }
+.area-texto strong { font: 700 1rem/1.2 var(--f-titulo); }
+.area-texto small { color: var(--verde); font-weight: 700; font-size: .8rem; }
+.area-card:hover img { transform: scale(1.08); }
+.area-card:hover .cat-icono { transform: rotate(-8deg) scale(1.08); background: var(--verde); color: var(--azul-noche); }
+.area-card:hover .area-velo { background: linear-gradient(180deg, rgb(0 118 190 / .1) 20%, rgb(1 86 139 / .6) 55%, rgb(3 58 94 / .95) 100%); }
+
+/* Banners con foto a la derecha, fundida con el color del banner */
+.banner-con-foto { isolation: isolate; }
+.banner-foto { position: absolute; top: 0; right: 0; width: 46%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
+.banner-con-foto::before, .banner-con-foto::after { display: none; }
+.banner-con-foto > :not(img) { max-width: 58%; }
+.banner-con-foto:hover .banner-foto { transform: scale(1.06); }
+
+/* Bloque de médicos con foto */
+.bloque-medicos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); }
+.bloque-medicos-foto { position: relative; border-radius: 22px; overflow: hidden; box-shadow: var(--sombra-alta); aspect-ratio: 4 / 3; }
+.bloque-medicos-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.bloque-medicos-foto:hover img { transform: scale(1.05); }
+.bloque-medicos-sello { position: absolute; left: 18px; bottom: 18px; background: var(--verde); color: var(--azul-noche); font: 700 .85rem var(--f-titulo); padding: 8px 16px; border-radius: 999px; box-shadow: 0 8px 20px -8px rgb(0 0 0 / .4); animation: flotar 3.2s ease-in-out infinite; }
+.bloque-medicos-cta { flex-direction: row; flex-wrap: wrap; margin-top: 18px; }
+
+/* Aparición al bajar */
+.con-animacion [data-revelar] { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+.con-animacion [data-revelar].visible { opacity: 1; transform: none; }
+
+/* Detalles en movimiento */
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.slide-arte-iso img { animation: flotar 4s ease-in-out infinite; }
+.beneficio-icono { transition: transform .3s; }
+.beneficio:hover .beneficio-icono { transform: translateY(-3px) rotate(-6deg); }
+
+@media (max-width: 1180px) { .areas-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 760px) {
+  .areas-grid { grid-template-columns: repeat(2, 1fr); }
+  .bloque-medicos { grid-template-columns: 1fr; }
+  .banner-con-foto > :not(img) { max-width: 70%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloque-medicos-sello, .slide-arte-iso img { animation: none; }
+  .area-card img, .banner-foto, .bloque-medicos-foto img { transition: none; }
+}
+
