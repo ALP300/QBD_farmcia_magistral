@@ -290,7 +290,7 @@ export function Confirmar() {
 function PacientePedido({ valor, alCambiar, sedeId, sedeNombre, sedePropia }) {
   const enRegistrados = valor.modo === 'registrado' && sedePropia
   return (
-    <div>
+    <div className="md-pila">
       {sedePropia ? (
         <div className="md-segmento" role="radiogroup" aria-label="Paciente">
           <button type="button" role="radio" aria-checked={enRegistrados} className={enRegistrados ? 'activo' : ''} onClick={() => alCambiar({ modo: 'registrado' })}>Ya registrado</button>
@@ -350,7 +350,7 @@ function PacienteRegistrado({ valor, alCambiar, sedeId, sedeNombre }) {
     : texto ? null : 'Escribe 3 letras del nombre y aparecerán los pacientes.'
 
   return (
-    <div>
+    <div className="md-pila">
       <div className="campo">
         <label htmlFor="md-pac-buscar">{sedeNombre ? `Pacientes de ${sedeNombre}` : 'Pacientes de tu sede'}</label>
         <input id="md-pac-buscar" value={valor.busqueda} maxLength={80} onChange={(e) => alCambiar({ busqueda: e.target.value })} placeholder="Nombre o DNI completo" autoComplete="off" />
@@ -418,7 +418,7 @@ function PacienteNuevo({ valor, alCambiar, sedeId }) {
   }
 
   return (
-    <div>
+    <div className="md-pila">
       <div className="campo">
         <label htmlFor="md-pac-dni">DNI / CE / pasaporte</label>
         <div className="md-con-boton">

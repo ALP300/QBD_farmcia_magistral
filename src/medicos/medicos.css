@@ -511,3 +511,6 @@
   .md-con-boton { flex-direction: column; }
 }
 
+.md-pila { display: flex; flex-direction: column; gap: 14px; }
+.md-pila > .md-segmento { align-self: flex-start; }
+.md-pila > .md-pila { gap: 12px; }
