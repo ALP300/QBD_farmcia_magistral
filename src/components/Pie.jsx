@@ -42,27 +42,9 @@ function Contacto({ icono: I, valor, href, etiqueta }) {
 
 export default function Pie() {
   const redes = [['Facebook', EMPRESA.facebook], ['Instagram', EMPRESA.instagram], ['TikTok', EMPRESA.tiktok]]
-  const wa = enlaceWhatsApp('Hola QBD, quiero cotizar una receta magistral.')
   const subir = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   return (
     <footer className="pie">
-      {/* Llamado a la acción antes del pie */}
-      <div className="contenedor">
-        <div className="pie-cta">
-          <div>
-            <span className="pie-cta-eyebrow">¿Tienes una receta?</span>
-            <h2>Te la cotizamos hoy mismo</h2>
-            <p>Envíanos la foto de tu receta y un químico farmacéutico te responde con el precio y la fecha de entrega.</p>
-          </div>
-          <div className="pie-cta-botones">
-            <a href={wa || '#/formula-magistral'} className="btn btn-verde" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
-              <IcoWhatsApp width={18} height={18} /> Cotizar mi receta
-            </a>
-            <a href="#/medicos" className="btn btn-blanco">Soy médico o clínica</a>
-          </div>
-        </div>
-      </div>
-
       <div className="contenedor pie-grid">
         <div className="pie-marca">
           <a href="#/" className="pie-logo" aria-label="QBD Farmacia Magistral, ir al inicio">
