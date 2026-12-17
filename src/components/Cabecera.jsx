@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 // --- Tienda en pausa (la web es por ahora una landing) ---
 // import { CATEGORIAS, soles } from '../data/catalogo.js'
 // import { useTienda, ir } from '../tienda.jsx'
@@ -6,6 +6,8 @@ import { useState, useEffect } from 'react'
 // import { IcoBuscar, IcoCarrito, IcoFavorito, IcoMenu, IcoCerrar, IcoMas, IcoReceta, IcoUsuario } from './Iconos.jsx'
 import { IcoMenu, IcoCerrar, IcoReceta, IcoUsuario } from './Iconos.jsx'
 import { useMedico } from '../medicos/sesion.jsx'
+import { Avatar } from '../medicos/Portal.jsx'
+import { identificacion, nombrePropio } from '../medicos/formato.js'
 
 /* Logo a color (fondo claro) o en blanco y verde (sobre la cabecera azul) */
 export function Logo({ blanco = false }) {
@@ -13,6 +15,61 @@ export function Logo({ blanco = false }) {
     <a href="#/" className="logo" aria-label="QBD Farmacia Magistral, ir al inicio">
       <img src={blanco ? 'img/logo-qbd-blanco.png' : 'img/logo-qbd.png'} alt="QBD Farmacia Magistral" width="236" height="89" />
     </a>
+  )
+}
+
+/* Menú del portal cuando el médico ya ingresó */
+const ENLACES_MEDICO = [
+  ['medicos', 'Catálogo', ['']],
+  ['medicos/pedidos', 'Mis pedidos', ['pedidos', 'pedido']],
+  ['medicos/cuenta', 'Mi perfil', ['cuenta', 'editar-perfil', 'contrasena']],
+]
+
+const IcoCarrito = (p) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>
+    <circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2.5 3h2.6l2.4 11.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6" />
+  </svg>
+)
+
+/** Botón del perfil del médico con su menú desplegable */
+function MenuPerfil({ medico, salir }) {
+  const [abierto, setAbierto] = useState(false)
+  const caja = useRef(null)
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e) => { if (!caja.current?.contains(e.target)) setAbierto(false) }
+    const esc = (e) => { if (e.key === 'Escape') setAbierto(false) }
+    document.addEventListener('mousedown', fuera)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc) }
+  }, [abierto])
+  const nombre = nombrePropio(medico.nombre)
+  const cerrar = () => setAbierto(false)
+  return (
+    <div className="perfil-menu" ref={caja}>
+      <button type="button" className={`perfil-boton ${abierto ? 'abierto' : ''}`} aria-haspopup="menu" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)}>
+        <Avatar nombre={medico.nombre} foto={medico.fotoUrl} tamano={36} />
+        <span className="perfil-boton-nombre">{nombre.split(' ')[0]}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {abierto && (
+        <div className="perfil-panel" role="menu">
+          <div className="perfil-panel-cab">
+            <Avatar nombre={medico.nombre} foto={medico.fotoUrl} tamano={52} />
+            <div>
+              <strong>{nombre}</strong>
+              <small>{identificacion(medico)}</small>
+              {medico.especialidad && <span className="perfil-especialidad">{nombrePropio(medico.especialidad)}</span>}
+            </div>
+          </div>
+          <a role="menuitem" href="#/medicos/cuenta" onClick={cerrar}>Mi perfil</a>
+          <a role="menuitem" href="#/medicos/editar-perfil" onClick={cerrar}>Editar perfil</a>
+          <a role="menuitem" href="#/medicos/contrasena" onClick={cerrar}>Cambiar contraseña</a>
+          <a role="menuitem" href="#/" onClick={cerrar}>Ir al sitio de QBD</a>
+          <button role="menuitem" type="button" className="perfil-salir" onClick={() => { cerrar(); salir() }}>Cerrar sesión</button>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -25,8 +82,11 @@ const ENLACES = [
 
 /** Cabecera de la landing: menú, «Cotizar receta» y acceso al portal de médicos. Sin buscador, favoritos ni carrito. */
 export default function Cabecera({ ruta }) {
-  const { medico } = useMedico()
+  const { medico, salir, totalUnidades } = useMedico()
   const [menu, setMenu] = useState(false)
+  // Dentro del portal, con sesión: la cabecera es la del médico
+  const modoMedico = ruta.pagina === 'medicos' && medico && !medico.debeCambiarContrasena
+  const sub = ruta.partes?.[1] ?? ''
 
   useEffect(() => {
     setMenu(false)
@@ -44,7 +104,7 @@ export default function Cabecera({ ruta }) {
   }, [])
 
   return (
-    <header className={`cabecera cabecera-blanca ${compacta ? 'compacta' : ''}`}>
+    <header className={`cabecera cabecera-blanca ${compacta ? 'compacta' : ''} ${modoMedico ? 'cabecera-medico' : ''}`}>
       <div className="contenedor cabecera-grid cabecera-landing">
         <button className="icono-btn solo-movil menu-movil" type="button" aria-label="Abrir menú" onClick={() => setMenu(true)}>
           <IcoMenu />
@@ -54,12 +114,25 @@ export default function Cabecera({ ruta }) {
 
         <nav className="nav-principal" aria-label="Principal">
           <ul>
-            {ENLACES.map(([r, t]) => (
-              <li key={t}><a href={`#/${r}`} className={actual === r ? 'activo' : ''}>{t}</a></li>
-            ))}
+            {modoMedico
+              ? ENLACES_MEDICO.map(([r, t, subs]) => (
+                  <li key={t}><a href={`#/${r}`} className={subs.includes(sub) ? 'activo' : ''}>{t}</a></li>
+                ))
+              : ENLACES.map(([r, t]) => (
+                  <li key={t}><a href={`#/${r}`} className={actual === r ? 'activo' : ''}>{t}</a></li>
+                ))}
           </ul>
         </nav>
 
+        {modoMedico ? (
+          <div className="cabecera-acciones">
+            <a href="#/medicos/carrito" className={`accion-carrito ${['carrito', 'confirmar'].includes(sub) ? 'activo' : ''}`} aria-label={`Carrito, ${totalUnidades} productos`} title="Carrito">
+              <IcoCarrito />
+              {totalUnidades > 0 && <span className="accion-carrito-num">{totalUnidades}</span>}
+            </a>
+            <MenuPerfil medico={medico} salir={salir} />
+          </div>
+        ) : (
         <div className="cabecera-acciones">
           <a href="#/formula-magistral" className="accion-cotizar">
             <IcoReceta width={18} height={18} />
@@ -70,6 +143,7 @@ export default function Cabecera({ ruta }) {
             <span>{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</span>
           </a>
         </div>
+        )}
       </div>
 
       {/* Menú lateral en celular */}
@@ -81,12 +155,32 @@ export default function Cabecera({ ruta }) {
             <IcoCerrar />
           </button>
         </div>
-        <ul className="cajon-lista">
-          {ENLACES.map(([r, t]) => (
-            <li key={t}><a href={`#/${r}`}>{t}</a></li>
-          ))}
-          <li><a href="#/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
-        </ul>
+        {modoMedico ? (
+          <>
+            <div className="cajon-perfil">
+              <Avatar nombre={medico.nombre} foto={medico.fotoUrl} tamano={48} />
+              <div>
+                <strong>{nombrePropio(medico.nombre)}</strong>
+                <small>{identificacion(medico)}</small>
+              </div>
+            </div>
+            <ul className="cajon-lista">
+              {ENLACES_MEDICO.map(([r, t]) => (
+                <li key={t}><a href={`#/${r}`}>{t}</a></li>
+              ))}
+              <li><a href="#/medicos/carrito">Carrito{totalUnidades > 0 ? ` (${totalUnidades})` : ''}</a></li>
+              <li><a href="#/">Ir al sitio de QBD</a></li>
+              <li><button type="button" className="cajon-salir" onClick={() => { setMenu(false); salir() }}>Cerrar sesión</button></li>
+            </ul>
+          </>
+        ) : (
+          <ul className="cajon-lista">
+            {ENLACES.map(([r, t]) => (
+              <li key={t}><a href={`#/${r}`}>{t}</a></li>
+            ))}
+            <li><a href="#/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
+          </ul>
+        )}
       </aside>
     </header>
   )

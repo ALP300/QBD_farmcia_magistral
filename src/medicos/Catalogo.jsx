@@ -8,7 +8,8 @@ const TAMANO = 30
 const FAMILIAS = [
   { valor: null, texto: 'Todas' },
   { valor: 'FM', texto: 'FM' },
-  { valor: 'FMVET', texto: 'FMVET' },
+  // QBD no prepara fórmulas veterinarias
+  // { valor: 'FMVET', texto: 'FMVET' },
   { valor: 'OFI', texto: 'OFI' },
 ]
 
@@ -96,21 +97,34 @@ export default function Catalogo() {
 
   return (
     <>
-      <div className="md-cabecera">
-        <div>
-          <p className="md-suave">{saludo()},</p>
+      <section className="md-bienvenida">
+        <img className="md-bienvenida-foto" src="https://images.unsplash.com/photo-1758691463384-771db2f192b3?auto=format&fit=crop&w=1400&q=70" alt="" />
+        <div className="md-bienvenida-texto">
+          <p>{saludo()},</p>
           <h1>{nombrePropio(medico.nombre)}</h1>
+          <span>¿Qué fórmula preparamos hoy para tus pacientes?</span>
         </div>
-        {totalUnidades > 0 && (
-          <a href="#/medicos/carrito" className="md-btn md-btn-verde">
-            Ver carrito · {totalUnidades} {totalUnidades === 1 ? 'producto' : 'productos'} · {soles(totalEstimado)}
-          </a>
-        )}
-      </div>
+        <div className="md-bienvenida-acciones">
+          {totalUnidades > 0 ? (
+            <a href="#/medicos/carrito" className="md-resumen-carrito">
+              <small>Tu pedido</small>
+              <strong>{totalUnidades} {totalUnidades === 1 ? 'producto' : 'productos'} · {soles(totalEstimado)}</strong>
+              <span>Ver carrito →</span>
+            </a>
+          ) : (
+            <a href="#/medicos/pedidos" className="md-resumen-carrito md-resumen-suave">
+              <small>Tus pedidos</small>
+              <strong>Revisa su estado</strong>
+              <span>Mis pedidos →</span>
+            </a>
+          )}
+        </div>
+      </section>
 
       <div className="md-filtros md-tarjeta">
         <div className="campo md-filtro-buscar">
           <label htmlFor="md-buscar">Buscar</label>
+          <svg className="md-lupa" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input
             id="md-buscar"
             type="search"

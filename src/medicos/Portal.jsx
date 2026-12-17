@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMedico } from './sesion.jsx'
 import { api } from './api.js'
-import { identificacion, iniciales } from './formato.js'
+import { iniciales } from './formato.js'
 import Catalogo from './Catalogo.jsx'
 import { CarritoMedico, Confirmar } from './Carrito.jsx'
 import { MisPedidos, DetallePedido } from './Pedidos.jsx'
@@ -33,34 +33,7 @@ export default function PortalMedicos({ ruta }) {
   }
   return (
     <div className="md">
-      <BarraMedico sub={sub} />
       <div className="contenedor md-cuerpo">{pagina}</div>
-    </div>
-  )
-}
-
-function BarraMedico({ sub }) {
-  const { medico, totalUnidades } = useMedico()
-  const activo = (x) => (x.includes(sub) ? 'activo' : '')
-  return (
-    <div className="md-barra">
-      <div className="contenedor md-barra-grid">
-        <a href="#/medicos" className="md-barra-perfil">
-          <Avatar nombre={medico.nombre} foto={medico.fotoUrl} tamano={40} />
-          <span>
-            <strong>{medico.nombre}</strong>
-            <small>{identificacion(medico)}{medico.especialidad ? ` · ${medico.especialidad}` : ''}</small>
-          </span>
-        </a>
-        <nav className="md-nav" aria-label="Portal de médicos">
-          <a href="#/medicos" className={activo([''])}>Catálogo</a>
-          <a href="#/medicos/carrito" className={activo(['carrito', 'confirmar'])}>
-            Carrito {totalUnidades > 0 && <span className="md-contador">{totalUnidades}</span>}
-          </a>
-          <a href="#/medicos/pedidos" className={activo(['pedidos', 'pedido'])}>Mis pedidos</a>
-          <a href="#/medicos/cuenta" className={activo(['cuenta', 'editar-perfil', 'contrasena'])}>Mi cuenta</a>
-        </nav>
-      </div>
     </div>
   )
 }
