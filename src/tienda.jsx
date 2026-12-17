@@ -6,7 +6,7 @@ function leerRuta() {
   const h = window.location.hash.replace(/^#\/?/, '')
   const [camino, qs = ''] = h.split('?')
   const partes = camino.split('/').filter(Boolean)
-  return { pagina: partes[0] || 'inicio', id: partes[1], query: Object.fromEntries(new URLSearchParams(qs)) }
+  return { pagina: partes[0] || 'inicio', id: partes[1], partes, query: Object.fromEntries(new URLSearchParams(qs)) }
 }
 
 export function useRuta() {

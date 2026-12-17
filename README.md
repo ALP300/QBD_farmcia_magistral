@@ -16,6 +16,25 @@ Los colores salen del logo de QBD: azul `#0076BE`, azul profundo `#01568B` y ver
 
 El carrito y los favoritos se guardan en el navegador del cliente. Por ahora el pedido se envía por WhatsApp, con el detalle de los productos ya escrito; todavía no hay pago en línea.
 
+## Portal de médicos y clínicas (`#/medicos`)
+
+Lo mismo que la app **QBD Médicos**, en la web. Usa la misma API del backend (`api/app-medico/...`),
+así que los médicos entran con el mismo CMP (o código de clínica, CL0001) y contraseña.
+
+- **Login** de médico o clínica; si QBD dio una contraseña temporal, pide crear una propia.
+- **Catálogo**: buscador, familia FM / FMVET / OFI, especialidad (las sugeridas con ✓), favoritos y precio de la Lista A.
+- **Carrito**: cantidad y observación por producto (se guarda en el navegador, por médico).
+- **Confirmar pedido**: sede, paciente registrado de la sede o nuevo con DNI consultado en RENIEC, observación.
+  Al enviar ofrece avisar a la sede por WhatsApp (sin datos del paciente).
+- **Mis pedidos** y **detalle**: estado, mensaje de QBD; anular si sigue PENDIENTE.
+- **Mi cuenta**: foto de perfil (se recorta al centro y se envía a 640×640), datos de contacto, editar perfil, cambiar contraseña, cerrar sesión.
+
+La URL de la API es `https://proy-back-qbd-fh31.onrender.com/api`. Para otra, crea un archivo `.env` con
+`VITE_API_URL=https://.../api` y vuelve a generar el build. La sesión se guarda en el navegador:
+en computadoras compartidas el médico debe cerrar sesión.
+
+El código está en `src/medicos/`.
+
 ## Cómo verla
 
 ```powershell

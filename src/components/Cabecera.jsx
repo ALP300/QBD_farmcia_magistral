@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { CATEGORIAS, soles } from '../data/catalogo.js'
 import { useTienda, ir } from '../tienda.jsx'
 import { ICONOS_CATEGORIA } from './Producto.jsx'
-import { IcoBuscar, IcoCarrito, IcoFavorito, IcoMenu, IcoCerrar, IcoMas, IcoReceta } from './Iconos.jsx'
+import { IcoBuscar, IcoCarrito, IcoFavorito, IcoMenu, IcoCerrar, IcoMas, IcoReceta, IcoUsuario } from './Iconos.jsx'
+import { useMedico } from '../medicos/sesion.jsx'
 
 /* Logo a color (fondo claro) o en blanco y verde (sobre la cabecera azul) */
 export function Logo({ blanco = false }) {
@@ -24,6 +25,7 @@ const enlaceCategoria = (c) => (c.id === 'formulas' ? '#/formula-magistral' : `#
 
 export default function Cabecera({ ruta }) {
   const { cantidad, subtotal, favoritos, setCarritoAbierto } = useTienda()
+  const { medico } = useMedico()
   const [q, setQ] = useState(ruta.query.q ?? '')
   const [menu, setMenu] = useState(false)
 
@@ -57,6 +59,10 @@ export default function Cabecera({ ruta }) {
         </form>
 
         <div className="cabecera-acciones">
+          <a href="#/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
+            <IcoUsuario width={18} height={18} />
+            <span>{medico ? 'Mis pedidos (médico)' : 'Soy médico'}</span>
+          </a>
           <a href="#/formula-magistral" className="accion-texto">
             <IcoReceta width={20} height={20} className="solo-movil" />
             <span>Cotizar receta</span>
@@ -128,6 +134,7 @@ export default function Cabecera({ ruta }) {
           <li><a href="#/tienda?ofertas=1">Ofertas</a></li>
           <li><a href="#/sedes">Sedes</a></li>
           <li><a href="#/contacto">Contacto</a></li>
+          <li><a href="#/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
         </ul>
         <p className="cajon-titulo">Categorías</p>
         <ul className="cajon-lista cajon-cats">

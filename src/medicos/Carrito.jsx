@@ -1,0 +1,434 @@
+import { useEffect, useRef, useState } from 'react'
+import { api } from './api.js'
+import { MAX_CANTIDAD, MAX_OBS_ITEM, useMedico } from './sesion.jsx'
+import { MensajeError } from './Portal.jsx'
+import { enlaceWhatsappSede, nombrePropio, soles } from './formato.js'
+
+/* ------------------------------ Carrito ------------------------------ */
+export function CarritoMedico() {
+  const { items, totalUnidades, totalEstimado, hayPrecioPorConsultar, cambiarCantidad, cambiarObservacion, quitar, vaciar, confirmar } = useMedico()
+
+  if (items.length === 0) {
+    return (
+      <div className="md-vacio md-tarjeta">
+        <h1>Tu carrito está vacío</h1>
+        <p className="md-suave">Agrega productos desde el catálogo para armar tu pedido.</p>
+        <a href="#/medicos" className="md-btn">Ir al catálogo</a>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="md-cabecera">
+        <h1>Carrito</h1>
+        <button
+          type="button"
+          className="md-enlace md-enlace-peligro"
+          onClick={() => confirmar('¿Vaciar el carrito?', 'Se quitarán todos los productos.', vaciar, { aceptar: 'Vaciar', destructivo: true })}
+        >
+          Vaciar carrito
+        </button>
+      </div>
+      <div className="md-dos-columnas">
+        <ul className="md-lista">
+          {items.map((x) => (
+            <li key={x.producto.id} className="md-tarjeta md-item">
+              <div className="md-item-cab">
+                <div>
+                  <h3>{x.producto.producto}</h3>
+                  <p className="md-suave">
+                    {x.producto.codigo ? `${x.producto.codigo} · ` : ''}
+                    {soles(x.producto.precio)} c/u
+                  </p>
+                </div>
+                <button type="button" className="md-enlace md-enlace-peligro" onClick={() => quitar(x.producto.id)} aria-label={`Quitar ${x.producto.producto}`}>
+                  Quitar
+                </button>
+              </div>
+              <div className="md-item-fila">
+                <div className="md-cantidad" role="group" aria-label="Cantidad">
+                  <button type="button" onClick={() => cambiarCantidad(x.producto.id, x.cantidad - 1)} disabled={x.cantidad <= 1} aria-label="Uno menos">−</button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={MAX_CANTIDAD}
+                    value={x.cantidad}
+                    onChange={(e) => cambiarCantidad(x.producto.id, e.target.value)}
+                    aria-label="Cantidad"
+                  />
+                  <button type="button" onClick={() => cambiarCantidad(x.producto.id, x.cantidad + 1)} disabled={x.cantidad >= MAX_CANTIDAD} aria-label="Uno más">+</button>
+                </div>
+                <strong>{x.producto.precio == null ? 'Consultar' : soles(x.producto.precio * x.cantidad)}</strong>
+              </div>
+              <div className="campo">
+                <label htmlFor={`md-obs-${x.producto.id}`}>Observación (opcional)</label>
+                <input
+                  id={`md-obs-${x.producto.id}`}
+                  value={x.observacion}
+                  maxLength={MAX_OBS_ITEM}
+                  onChange={(e) => cambiarObservacion(x.producto.id, e.target.value)}
+                  placeholder="Ej. concentración, presentación, indicaciones"
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <aside className="md-tarjeta md-resumen">
+          <h2>Resumen</h2>
+          <p className="md-resumen-fila"><span>Productos</span><strong>{items.length}</strong></p>
+          <p className="md-resumen-fila"><span>Unidades</span><strong>{totalUnidades}</strong></p>
+          <p className="md-resumen-fila md-resumen-total"><span>Total estimado</span><strong>{soles(totalEstimado)}</strong></p>
+          <p className="md-nota">
+            Precio de tu lista. QBD confirma el precio final{hayPrecioPorConsultar ? ' y el de los productos "Consultar"' : ''}.
+          </p>
+          <a href="#/medicos/confirmar" className="md-btn md-btn-ancho md-btn-verde">Continuar con el pedido</a>
+          <a href="#/medicos" className="md-btn md-btn-ancho md-btn-fantasma">Seguir agregando</a>
+        </aside>
+      </div>
+    </>
+  )
+}
+
+/* ------------------------------ Confirmar pedido ------------------------------ */
+const DOC_VALIDO = /^[0-9A-Za-z]{8,12}$/ // AppMedicoReglas.DocumentoValido
+const DNI = /^\d{8}$/
+const PACIENTE_VACIO = { modo: 'registrado', busqueda: '', elegido: null, dni: '', nombre: '' }
+
+/** Lo que falta corregir antes de enviar, o null si está bien (el paciente es opcional). */
+function errorPaciente(p, puedeBuscar) {
+  if (p.modo === 'registrado' && puedeBuscar) {
+    return !p.elegido && p.busqueda.trim() ? 'Elige al paciente de la lista, o borra la búsqueda si el pedido no lleva paciente.' : null
+  }
+  const dni = p.dni.trim()
+  const nombre = p.nombre.trim()
+  if (dni && !DOC_VALIDO.test(dni)) return 'El documento del paciente debe tener entre 8 y 12 letras o números (DNI: 8 dígitos).'
+  if (nombre && !dni) return 'Ingresa el DNI del paciente.'
+  if (dni && !nombre) return 'Ingresa el nombre del paciente (puedes buscarlo con su DNI).'
+  return null
+}
+
+export function Confirmar() {
+  const { medico, items, totalEstimado, vaciar, avisar, confirmar } = useMedico()
+  const [sedes, setSedes] = useState([])
+  const [sedeId, setSedeId] = useState(medico?.sedeId ?? null)
+  const [verTodasSedes, setVerTodasSedes] = useState(false)
+  const [paciente, setPaciente] = useState(PACIENTE_VACIO)
+  const [observacion, setObservacion] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    api
+      .sedes()
+      .then((lista) => {
+        setSedes(lista)
+        setSedeId((actual) =>
+          actual != null && lista.some((x) => x.id === actual) ? actual : lista.find((x) => x.registrado)?.id ?? lista[0]?.id ?? null,
+        )
+      })
+      .catch((e) => setError(e.message))
+  }, [])
+
+  if (items.length === 0) {
+    return (
+      <div className="md-vacio md-tarjeta">
+        <h1>No hay productos para pedir</h1>
+        <a href="#/medicos" className="md-btn">Ir al catálogo</a>
+      </div>
+    )
+  }
+
+  const registradas = sedes.filter((x) => x.registrado)
+  const visibles = verTodasSedes || registradas.length === 0 ? sedes : registradas
+  const sedeActual = sedes.find((x) => x.id === sedeId)
+  const conBusqueda = medico?.buscarPacientes === true
+  const sedePropia = sedeActual?.registrado === true
+  const cambiarPaciente = (cambio) => setPaciente((p) => ({ ...p, ...cambio }))
+
+  function elegirSede(id) {
+    if (id === sedeId) return
+    setSedeId(id)
+    cambiarPaciente({ elegido: null }) // cada sede tiene sus pacientes
+  }
+
+  async function enviar(e) {
+    e.preventDefault()
+    const buscarEnSede = conBusqueda && sedePropia
+    const errorDePaciente = errorPaciente(paciente, buscarEnSede)
+    if (errorDePaciente) return setError(errorDePaciente)
+    const registrado = buscarEnSede && paciente.modo === 'registrado'
+    setError(null)
+    setEnviando(true)
+    try {
+      const pedido = await api.crearPedido({
+        sedeId,
+        pacienteId: registrado ? paciente.elegido?.id ?? null : null,
+        pacienteNombre: registrado ? null : paciente.nombre.trim() || null,
+        pacienteDni: registrado ? null : paciente.dni.trim() || null,
+        observacion: observacion.trim() || null,
+        items: items.map((x) => ({ productoId: x.producto.id, cantidad: x.cantidad, observacion: x.observacion.trim() || null })),
+      })
+      vaciar()
+      window.location.hash = `/medicos/pedido/${pedido.id}`
+      const wa = enlaceWhatsappSede(pedido, medico)
+      if (wa) {
+        confirmar(
+          '¡Pedido enviado!',
+          `Tu pedido #${pedido.id} llegó a QBD. Avisa también a la sede ${pedido.sede ?? ''} por WhatsApp: el mensaje ya está escrito, solo toca enviar.`,
+          () => window.open(wa, '_blank', 'noopener'),
+          { aceptar: 'Abrir WhatsApp', cancelar: 'Ahora no', verde: true, tono: 'exito' },
+        )
+      } else {
+        avisar('¡Pedido enviado!', `Tu pedido #${pedido.id} llegó a QBD. Puedes ver su estado en "Mis pedidos".`, { tono: 'exito' })
+      }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={enviar} noValidate>
+      <a href="#/medicos/carrito" className="md-volver">← Carrito</a>
+      <h1 className="md-titulo">Confirmar pedido</h1>
+      <div className="md-dos-columnas">
+        <div>
+          {sedes.length > 1 && (
+            <section className="md-tarjeta md-seccion">
+              <h2>Sede</h2>
+              <p className="md-suave">La sede de QBD que preparará tu pedido.</p>
+              <div className="md-opciones">
+                {visibles.map((x) => (
+                  <button key={x.id} type="button" className={`md-chip ${x.id === sedeId ? 'activo' : ''}`} aria-pressed={x.id === sedeId} onClick={() => elegirSede(x.id)}>
+                    {x.nombre}{x.registrado ? ' ✓' : ''}
+                  </button>
+                ))}
+              </div>
+              {registradas.length > 0 && registradas.length < sedes.length && (
+                <button type="button" className="md-enlace" onClick={() => setVerTodasSedes((v) => !v)}>
+                  {verTodasSedes ? 'Ver solo mis sedes' : 'Ver todas las sedes'}
+                </button>
+              )}
+            </section>
+          )}
+
+          <section className="md-tarjeta md-seccion">
+            <h2>Paciente <small className="md-suave">(opcional)</small></h2>
+            {conBusqueda ? (
+              <PacientePedido valor={paciente} alCambiar={cambiarPaciente} sedeId={sedeId} sedeNombre={sedeActual?.nombre} sedePropia={sedePropia} />
+            ) : (
+              <div className="campo-fila">
+                <div className="campo">
+                  <label htmlFor="md-pac-nombre">Nombre del paciente</label>
+                  <input id="md-pac-nombre" value={paciente.nombre} maxLength={150} onChange={(e) => cambiarPaciente({ nombre: e.target.value })} />
+                </div>
+                <div className="campo">
+                  <label htmlFor="md-pac-dni">DNI / CE / pasaporte</label>
+                  <input id="md-pac-dni" value={paciente.dni} maxLength={12} onChange={(e) => cambiarPaciente({ dni: e.target.value.replace(/\s/g, '') })} />
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="md-tarjeta md-seccion">
+            <h2>Observación <small className="md-suave">(opcional)</small></h2>
+            <div className="campo">
+              <label htmlFor="md-obs" className="sr-only">Observación del pedido</label>
+              <textarea id="md-obs" rows={3} maxLength={1000} value={observacion} onChange={(e) => setObservacion(e.target.value)} placeholder="Indicaciones para QBD sobre este pedido" />
+            </div>
+          </section>
+        </div>
+
+        <aside className="md-tarjeta md-resumen">
+          <h2>Resumen</h2>
+          <ul className="md-resumen-items">
+            {items.map((x) => (
+              <li key={x.producto.id}>
+                <span>{x.cantidad}× {x.producto.producto}</span>
+                <strong>{x.producto.precio == null ? 'Consultar' : soles(x.producto.precio * x.cantidad)}</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="md-resumen-fila md-resumen-total"><span>Total estimado</span><strong>{soles(totalEstimado)}</strong></p>
+          <MensajeError texto={error} />
+          <button type="submit" className="md-btn md-btn-ancho md-btn-verde" disabled={enviando}>
+            {enviando ? 'Enviando…' : 'Enviar pedido'}
+          </button>
+        </aside>
+      </div>
+    </form>
+  )
+}
+
+/** Paciente del pedido: uno ya registrado en la sede o uno nuevo, con su DNI consultado en RENIEC. */
+function PacientePedido({ valor, alCambiar, sedeId, sedeNombre, sedePropia }) {
+  const enRegistrados = valor.modo === 'registrado' && sedePropia
+  return (
+    <div>
+      {sedePropia ? (
+        <div className="md-segmento" role="radiogroup" aria-label="Paciente">
+          <button type="button" role="radio" aria-checked={enRegistrados} className={enRegistrados ? 'activo' : ''} onClick={() => alCambiar({ modo: 'registrado' })}>Ya registrado</button>
+          <button type="button" role="radio" aria-checked={!enRegistrados} className={!enRegistrados ? 'activo' : ''} onClick={() => alCambiar({ modo: 'nuevo' })}>Nuevo paciente</button>
+        </div>
+      ) : sedeNombre === undefined ? null : (
+        <p className="md-nota">No estás registrado en {sedeNombre}, por eso no se muestran sus pacientes. Ingresa los datos del paciente aquí.</p>
+      )}
+      {enRegistrados && sedeId !== null ? (
+        <PacienteRegistrado valor={valor} alCambiar={alCambiar} sedeId={sedeId} sedeNombre={sedeNombre} />
+      ) : (
+        <PacienteNuevo valor={valor} alCambiar={alCambiar} sedeId={sedeId} />
+      )}
+    </div>
+  )
+}
+
+function PacienteRegistrado({ valor, alCambiar, sedeId, sedeNombre }) {
+  const [resultados, setResultados] = useState(null)
+  const [buscando, setBuscando] = useState(false)
+  const [error, setError] = useState(null)
+  const texto = valor.busqueda.trim()
+  const buscable = /\d/.test(texto) ? DOC_VALIDO.test(texto.replace(/\s/g, '')) : texto.replace(/\s/g, '').length >= 3
+
+  // Busca cuando el médico deja de escribir; si vuelve a escribir se ignora la respuesta anterior
+  useEffect(() => {
+    setResultados(null)
+    setError(null)
+    setBuscando(false)
+    if (!buscable || valor.elegido) return
+    let activo = true
+    setBuscando(true)
+    const t = setTimeout(() => {
+      api
+        .buscarPacientes(sedeId, texto)
+        .then((lista) => activo && setResultados(lista))
+        .catch((e) => activo && setError(e.message))
+        .finally(() => activo && setBuscando(false))
+    }, 600)
+    return () => {
+      activo = false
+      clearTimeout(t)
+    }
+  }, [texto, sedeId, buscable, valor.elegido])
+
+  if (valor.elegido) {
+    return (
+      <div className="md-paciente md-paciente-elegido">
+        <DatosPaciente p={valor.elegido} />
+        <button type="button" className="md-enlace" onClick={() => alCambiar({ elegido: null, busqueda: '' })}>Cambiar</button>
+      </div>
+    )
+  }
+
+  const ayuda = texto && !buscable
+    ? (/\d/.test(texto) ? 'Escribe el DNI completo (8 dígitos).' : 'Escribe al menos 3 letras.')
+    : texto ? null : 'Escribe 3 letras del nombre y aparecerán los pacientes.'
+
+  return (
+    <div>
+      <div className="campo">
+        <label htmlFor="md-pac-buscar">{sedeNombre ? `Pacientes de ${sedeNombre}` : 'Pacientes de tu sede'}</label>
+        <input id="md-pac-buscar" value={valor.busqueda} maxLength={80} onChange={(e) => alCambiar({ busqueda: e.target.value })} placeholder="Nombre o DNI completo" autoComplete="off" />
+        {ayuda && <small className="md-suave">{ayuda}</small>}
+      </div>
+      {buscando && <p className="md-suave">Buscando…</p>}
+      <MensajeError texto={error} />
+      {resultados?.length > 0 && (
+        <ul className="md-pacientes">
+          {resultados.map((p) => (
+            <li key={p.id}>
+              <button type="button" className="md-paciente" onClick={() => alCambiar({ elegido: p })}>
+                <DatosPaciente p={p} />
+                <span aria-hidden="true">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {resultados?.length >= 15 && <p className="md-nota">Se muestran los primeros 15. Escribe más del nombre para afinar.</p>}
+      {resultados?.length === 0 && (
+        <p className="md-nota">
+          No encontramos a ese paciente en la sede.{' '}
+          <button
+            type="button"
+            className="md-enlace"
+            onClick={() => {
+              const doc = texto.replace(/\s/g, '')
+              alCambiar(/\d/.test(doc) ? { modo: 'nuevo', dni: doc, nombre: '' } : { modo: 'nuevo', nombre: texto })
+            }}
+          >
+            Ingresarlo como nuevo paciente
+          </button>
+        </p>
+      )}
+    </div>
+  )
+}
+
+function PacienteNuevo({ valor, alCambiar, sedeId }) {
+  const [consultando, setConsultando] = useState(false)
+  const [error, setError] = useState(null)
+  const [verificado, setVerificado] = useState(null) // DNI cuyo nombre vino de RENIEC
+  const dniActual = useRef(valor.dni)
+  dniActual.current = valor.dni
+
+  async function consultar() {
+    const dni = valor.dni
+    setError(null)
+    setConsultando(true)
+    try {
+      const res = await api.consultarDni(sedeId, dni)
+      if (dniActual.current !== dni) return
+      if (res.paciente) {
+        alCambiar({ modo: 'registrado', elegido: res.paciente })
+      } else {
+        alCambiar({ nombre: res.nombre })
+        setVerificado(dni)
+      }
+    } catch (e) {
+      if (dniActual.current === dni) setError(e.message)
+    } finally {
+      setConsultando(false)
+    }
+  }
+
+  return (
+    <div>
+      <div className="campo">
+        <label htmlFor="md-pac-dni">DNI / CE / pasaporte</label>
+        <div className="md-con-boton">
+          <input
+            id="md-pac-dni"
+            value={valor.dni}
+            maxLength={12}
+            onChange={(e) => {
+              setError(null)
+              alCambiar({ dni: e.target.value.replace(/\s/g, '') })
+            }}
+            placeholder="Ej. 45678912"
+            autoComplete="off"
+          />
+          <button type="button" className="md-btn md-btn-fantasma" onClick={consultar} disabled={!DNI.test(valor.dni) || consultando}>
+            {consultando ? 'Consultando…' : 'Consultar DNI'}
+          </button>
+        </div>
+      </div>
+      <MensajeError texto={error} />
+      <div className="campo">
+        <label htmlFor="md-pac-nombre">Nombre del paciente</label>
+        <input id="md-pac-nombre" value={valor.nombre} maxLength={150} onChange={(e) => alCambiar({ nombre: e.target.value })} placeholder="Nombres y apellidos" />
+        {verificado && verificado === valor.dni && <small className="md-ok">✓ Nombre según RENIEC</small>}
+      </div>
+    </div>
+  )
+}
+
+function DatosPaciente({ p }) {
+  return (
+    <span className="md-paciente-datos">
+      <strong>{nombrePropio(p.nombre)}</strong>
+      {p.documento && <small className="md-suave">Doc. {p.documento}</small>}
+    </span>
+  )
+}

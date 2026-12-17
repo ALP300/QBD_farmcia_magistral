@@ -6,6 +6,8 @@ import Inicio from './paginas/Inicio.jsx'
 import Tienda from './paginas/Tienda.jsx'
 import Detalle from './paginas/Detalle.jsx'
 import { FormulaMagistral, Sedes, Contacto, Favoritos } from './paginas/Informativas.jsx'
+import { SesionMedicoProvider } from './medicos/sesion.jsx'
+import PortalMedicos from './medicos/Portal.jsx'
 
 function Pagina({ ruta }) {
   switch (ruta.pagina) {
@@ -16,6 +18,7 @@ function Pagina({ ruta }) {
     case 'contacto': return <Contacto />
     case 'favoritos': return <Favoritos />
     case 'carrito': return <PaginaCarrito />
+    case 'medicos': return <PortalMedicos ruta={ruta} />
     default: return <Inicio />
   }
 }
@@ -24,6 +27,7 @@ export default function App() {
   const ruta = useRuta()
   return (
     <TiendaProvider>
+      <SesionMedicoProvider>
       <a href="#contenido" className="saltar" onClick={(e) => { e.preventDefault(); document.getElementById('contenido')?.focus() }}>
         Saltar al contenido
       </a>
@@ -34,7 +38,8 @@ export default function App() {
       <Pie />
       <PanelCarrito />
       <AvisoAgregado />
-      <WhatsAppFlotante />
+      {ruta.pagina !== 'medicos' && <WhatsAppFlotante />}
+      </SesionMedicoProvider>
     </TiendaProvider>
   )
 }
