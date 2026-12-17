@@ -423,3 +423,30 @@
   .md-ultimos li small, .md-ultimos li em { display: none; }
 }
 
+
+/* ---------- Catálogo en el celular ---------- */
+@media (max-width: 640px) {
+  .md-cuerpo { padding-block: 14px 40px; }
+  .md-bienvenida { padding: 18px 18px 16px; gap: 14px; margin-bottom: 12px; }
+  .md-bienvenida-texto p { font-size: .85rem; }
+  .md-bienvenida-texto h1 { font-size: 1.3rem; line-height: 1.2; margin: 2px 0 4px; }
+  .md-bienvenida-texto span { font-size: .88rem; display: block; }
+  .md-bienvenida-acciones { width: 100%; }
+  .md-resumen-carrito { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 0; padding: 10px 14px; border-radius: 14px; }
+  .md-resumen-carrito small { width: 100%; font-size: .75rem; }
+  .md-resumen-carrito strong { font-size: .95rem; }
+  .md-resumen-carrito span { margin: 0 0 0 auto; }
+  .md-filtros { grid-template-columns: 1fr; gap: 10px; padding: 12px; border-radius: 16px; margin-bottom: 8px; }
+  .md-filtros label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .md-lupa { bottom: 12px; }
+  .md-filtro-fila { flex-wrap: nowrap; overflow-x: auto; gap: 8px; scrollbar-width: none; margin-inline: -2px; padding: 2px; }
+  .md-filtro-fila::-webkit-scrollbar { display: none; }
+  .md-filtro-fila > * { flex-shrink: 0; }
+  .md-filtro-fila .md-segmento button, .md-filtro-fila .md-chip { min-height: 36px; padding: 6px 14px; font-size: .9rem; }
+  .md-conteo { margin: 6px 2px 8px; font-size: .85rem; }
+  .md-grilla { grid-template-columns: 1fr; gap: 12px; }
+  .md-producto { padding: 14px; border-radius: 16px; }
+  .md-producto h3 { font-size: .95rem; }
+  .md-dato { font-size: .82rem; }
+  .md-precio { font-size: 1.15rem; }
+}
