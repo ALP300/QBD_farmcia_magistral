@@ -821,3 +821,28 @@ a.canal:hover { border-color: var(--azul); }
   .slide-foto-texto { padding-left: 16px; }
 }
 
+/* ---------- Cabecera blanca ---------- */
+.cabecera-blanca { background: rgb(255 255 255 / .97); color: var(--azul-noche); box-shadow: 0 1px 0 var(--linea); transition: box-shadow .25s, background .25s; }
+@supports (backdrop-filter: blur(8px)) { .cabecera-blanca { background: rgb(255 255 255 / .9); backdrop-filter: saturate(1.4) blur(10px); } }
+.cabecera-blanca::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--azul) 0 60%, var(--verde) 60% 100%); }
+.cabecera-blanca.compacta { box-shadow: 0 10px 30px -18px rgb(3 58 94 / .45); }
+.cabecera-blanca .cabecera-landing { padding-block: 14px 10px; transition: padding .25s; }
+.cabecera-blanca.compacta .cabecera-landing { padding-block: 8px 6px; }
+.cabecera-blanca .logo img { height: clamp(52px, 4.6vw, 70px); transition: height .25s; }
+.cabecera-blanca.compacta .logo img { height: clamp(44px, 3.6vw, 54px); }
+.cabecera-blanca .nav-principal > ul { gap: 6px; }
+.cabecera-blanca .nav-principal > ul > li > a { color: var(--azul-noche); padding: 9px 16px; border: 0; border-radius: 999px; font-weight: 600; transition: background .2s, color .2s; }
+.cabecera-blanca .nav-principal > ul > li > a:hover { background: var(--azul-suave); color: var(--azul); }
+.cabecera-blanca .nav-principal > ul > li > a.activo { background: var(--azul); color: #fff; }
+.accion-cotizar { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: var(--verde-btn); color: #fff; text-decoration: none; font: 700 .9rem var(--f-titulo); white-space: nowrap; box-shadow: 0 8px 18px -10px rgb(10 168 70 / .8); transition: transform .2s, background .2s; }
+.accion-cotizar:hover { background: #08953e; transform: translateY(-1px); }
+.cabecera-blanca .accion-medico { color: var(--azul); border: 2px solid var(--azul); padding: 8px 16px; font-family: var(--f-titulo); transition: background .2s, color .2s; }
+.cabecera-blanca .accion-medico:hover { background: var(--azul); color: #fff; }
+.cabecera-blanca .menu-movil { color: var(--azul-noche); }
+@media (max-width: 960px) {
+  .cabecera-blanca .logo img, .cabecera-blanca.compacta .logo img { height: 46px; }
+  .accion-cotizar span { display: none; }
+  .accion-cotizar { padding: 10px; }
+  .cabecera-blanca .accion-medico { padding: 8px 10px; }
+}
+

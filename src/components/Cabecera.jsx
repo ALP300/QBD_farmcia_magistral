@@ -34,14 +34,23 @@ export default function Cabecera({ ruta }) {
 
   const actual = ruta.pagina === 'inicio' ? '' : ruta.pagina
 
+  // Cabecera más compacta y con sombra al bajar por la página
+  const [compacta, setCompacta] = useState(false)
+  useEffect(() => {
+    const alBajar = () => setCompacta(window.scrollY > 40)
+    alBajar()
+    window.addEventListener('scroll', alBajar, { passive: true })
+    return () => window.removeEventListener('scroll', alBajar)
+  }, [])
+
   return (
-    <header className="cabecera">
+    <header className={`cabecera cabecera-blanca ${compacta ? 'compacta' : ''}`}>
       <div className="contenedor cabecera-grid cabecera-landing">
-        <button className="icono-btn icono-claro solo-movil menu-movil" type="button" aria-label="Abrir menú" onClick={() => setMenu(true)}>
+        <button className="icono-btn solo-movil menu-movil" type="button" aria-label="Abrir menú" onClick={() => setMenu(true)}>
           <IcoMenu />
         </button>
 
-        <div className="cabecera-logo"><Logo blanco /></div>
+        <div className="cabecera-logo"><Logo /></div>
 
         <nav className="nav-principal" aria-label="Principal">
           <ul>
@@ -52,8 +61,8 @@ export default function Cabecera({ ruta }) {
         </nav>
 
         <div className="cabecera-acciones">
-          <a href="#/formula-magistral" className="accion-texto">
-            <IcoReceta width={20} height={20} className="solo-movil" />
+          <a href="#/formula-magistral" className="accion-cotizar">
+            <IcoReceta width={18} height={18} />
             <span>Cotizar receta</span>
           </a>
           <a href="#/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
