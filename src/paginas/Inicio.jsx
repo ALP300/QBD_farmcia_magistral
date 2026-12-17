@@ -151,33 +151,35 @@ function Carrusel() {
 /* ---------------- Beneficios ---------------- */
 function Beneficios() {
   const items = [
-    [IcoReceta, 'Fórmulas a medida', 'Preparadas según tu receta'],
-    [IcoEscudo, 'Q.F. responsable', 'Control en cada preparado'],
+    [IcoReceta, 'Fórmulas a medida', 'Preparadas una a una según tu receta', '#/formula-magistral'],
+    [IcoEscudo, 'Q.F. responsable', 'Control de calidad en cada preparado', '#/formula-magistral'],
     // Tienda en pausa:
     // [IcoCamion, 'Envíos', EMPRESA.coberturaEnvio],
     // [IcoTarjeta, 'Paga fácil', EMPRESA.mediosPago],
-    [IcoPin, 'Atención en sedes', 'Recoge tu fórmula en la sede que elijas'],
-    [IcoUsuario, 'Portal para médicos', 'Pedidos en línea para médicos y clínicas'],
+    [IcoPin, 'Atención en sedes', 'Recoge tu fórmula en la sede que elijas', '#/sedes'],
+    [IcoUsuario, 'Portal para médicos', 'Pedidos en línea para médicos y clínicas', '#/medicos'],
   ]
   return (
     <section className="beneficios">
-      <div className="contenedor beneficios-grid">
-        {items.map(([I, t, d]) => (
-          <div key={t} className="beneficio" data-revelar style={{ '--i': items.findIndex((x) => x[1] === t) }}>
-            <span className="beneficio-icono"><I /></span>
-            <div>
-              <strong>{t}</strong>
-              <span className={esMarcador(d) ? 'marcador' : ''}>{d}</span>
-            </div>
-          </div>
-        ))}
+      <div className="contenedor">
+        <div className="beneficios-panel">
+          {items.map(([I, t, d, href], n) => (
+            <a key={t} href={href} className="beneficio" data-revelar style={{ '--i': n }}>
+              <span className="beneficio-icono"><I width={26} height={26} /></span>
+              <span className="beneficio-texto">
+                <strong>{t}</strong>
+                <span>{d}</span>
+              </span>
+              <IcoFlecha width={18} height={18} className="beneficio-flecha" />
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   )
 }
 
-// Tienda en pausa: «Compra por categoría»
-// /* ---------------- Categorías ---------------- */
+/* ---------------- Categorías ---------------- */
 // function Categorias() {
 //   return (
 //     <section className="seccion">
