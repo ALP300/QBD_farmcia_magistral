@@ -230,3 +230,18 @@
 @media (prefers-reduced-motion: reduce) { .md-login-fondo, .md-login-iso, .md-login-foto .md-login-texto > *, .md-login-foto .md-login-form { animation: none; } }
 
 @media (max-width: 900px) { .md-login-foto .md-login-grid { grid-template-columns: 1fr; gap: 28px; } .md-login-foto .md-login-form { justify-self: stretch; max-width: none; } }
+/* Celular: título corto arriba, formulario al medio y ventajas abajo */
+@media (max-width: 900px) {
+  .md-login-foto { padding-block: 28px 40px; }
+  .md-login-foto .md-login-grid { display: flex; flex-direction: column; gap: 0; }
+  .md-login-foto .md-login-texto { display: contents; }
+  .md-login-foto .md-pildora { order: 1; align-self: flex-start; }
+  .md-login-foto .md-login-texto h1 { order: 2; font-size: 1.65rem; max-width: none; margin: 12px 0 6px; }
+  .md-login-foto .md-login-intro { order: 3; font-size: .98rem; margin-bottom: 30px; }
+  .md-login-foto .md-login-form { order: 4; margin-top: 0; padding: 30px 20px 22px; }
+  .md-login-foto .md-login-ventajas { order: 5; margin-top: 22px; gap: 10px; }
+  .md-login-foto .md-login-acceso { order: 6; text-align: center; }
+  .md-ventaja { padding: 14px; border-radius: 16px; }
+  .md-ventaja > span { width: 38px; height: 38px; border-radius: 11px; }
+  .md-login-iso { width: 54px; height: 54px; top: -24px; right: 18px; }
+}
