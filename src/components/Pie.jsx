@@ -42,7 +42,6 @@ function Contacto({ icono: I, valor, href, etiqueta }) {
 
 export default function Pie() {
   const redes = [['Facebook', EMPRESA.facebook], ['Instagram', EMPRESA.instagram], ['TikTok', EMPRESA.tiktok]]
-  const subir = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   return (
     <footer className="pie">
       <div className="contenedor pie-grid">
@@ -105,6 +104,7 @@ export default function Pie() {
         </div>
       </div>
 
+      {/* Franja legal quitada a pedido (Q.F., autorización, RUC, Libro de Reclamaciones). Para volver a mostrarla, descomentar:
       <div className="pie-legal">
         <div className="contenedor pie-legal-fila">
           <div>
@@ -122,6 +122,7 @@ export default function Pie() {
           </div>
         </div>
       </div>
+      */}
     </footer>
   )
 }
