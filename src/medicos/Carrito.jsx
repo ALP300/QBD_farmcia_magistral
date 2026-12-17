@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { MAX_CANTIDAD, MAX_OBS_ITEM, useMedico } from './sesion.jsx'
 import { MensajeError } from './Portal.jsx'
+import { Ico, Icono } from './Pedidos.jsx'
 import { enlaceWhatsappSede, nombrePropio, soles } from './formato.js'
 
 /* ------------------------------ Carrito ------------------------------ */
@@ -191,18 +192,32 @@ export function Confirmar() {
 
   return (
     <form onSubmit={enviar} noValidate>
-      <a href="#/medicos/carrito" className="md-volver">← Carrito</a>
-      <h1 className="md-titulo">Confirmar pedido</h1>
-      <div className="md-dos-columnas">
+      <section className="md-encabezado md-encabezado-pasos">
+        <div>
+          <a href="#/medicos/carrito" className="md-volver-claro"><Icono d="M15 6l-6 6 6 6" tamano={16} /> Volver al carrito</a>
+          <h1>Confirmar pedido</h1>
+          <span>Revisa los datos y envíalo a QBD.</span>
+        </div>
+        <ol className="md-pasos" aria-label="Pasos del pedido">
+          <li className="hecho"><b><Icono d={Ico.check} tamano={14} /></b>Carrito</li>
+          <li className="actual"><b>2</b>Confirmar</li>
+          <li><b>3</b>Enviado</li>
+        </ol>
+      </section>
+      <div className="md-confirmar-grid">
         <div>
           {sedes.length > 1 && (
-            <section className="md-tarjeta md-seccion">
-              <h2>Sede</h2>
-              <p className="md-suave">La sede de QBD que preparará tu pedido.</p>
-              <div className="md-opciones">
+            <section className="md-tarjeta md-seccion md-paso">
+              <h2><span className="md-paso-num">1</span>Sede <small>La sede de QBD que preparará tu pedido</small></h2>
+              <div className="md-sedes-opciones" role="radiogroup" aria-label="Sede">
                 {visibles.map((x) => (
-                  <button key={x.id} type="button" className={`md-chip ${x.id === sedeId ? 'activo' : ''}`} aria-pressed={x.id === sedeId} onClick={() => elegirSede(x.id)}>
-                    {x.nombre}{x.registrado ? ' ✓' : ''}
+                  <button key={x.id} type="button" role="radio" className={`md-sede-opcion ${x.id === sedeId ? 'activo' : ''}`} aria-checked={x.id === sedeId} onClick={() => elegirSede(x.id)}>
+                    <span className="md-sede-opcion-icono"><Icono d={Ico.sede} tamano={20} /></span>
+                    <span className="md-sede-opcion-texto">
+                      <strong>{nombrePropio(x.nombre)}</strong>
+                      <small>{x.registrado ? 'Tu sede' : 'Otra sede'}</small>
+                    </span>
+                    <span className="md-radio" aria-hidden="true" />
                   </button>
                 ))}
               </div>
@@ -214,8 +229,8 @@ export function Confirmar() {
             </section>
           )}
 
-          <section className="md-tarjeta md-seccion">
-            <h2>Paciente <small className="md-suave">(opcional)</small></h2>
+          <section className="md-tarjeta md-seccion md-paso">
+            <h2><span className="md-paso-num">{sedes.length > 1 ? 2 : 1}</span>Paciente <small>Opcional</small></h2>
             {conBusqueda ? (
               <PacientePedido valor={paciente} alCambiar={cambiarPaciente} sedeId={sedeId} sedeNombre={sedeActual?.nombre} sedePropia={sedePropia} />
             ) : (
@@ -232,8 +247,8 @@ export function Confirmar() {
             )}
           </section>
 
-          <section className="md-tarjeta md-seccion">
-            <h2>Observación <small className="md-suave">(opcional)</small></h2>
+          <section className="md-tarjeta md-seccion md-paso">
+            <h2><span className="md-paso-num">{sedes.length > 1 ? 3 : 2}</span>Observación <small>Opcional</small></h2>
             <div className="campo">
               <label htmlFor="md-obs" className="sr-only">Observación del pedido</label>
               <textarea id="md-obs" rows={3} maxLength={1000} value={observacion} onChange={(e) => setObservacion(e.target.value)} placeholder="Indicaciones para QBD sobre este pedido" />
@@ -241,21 +256,30 @@ export function Confirmar() {
           </section>
         </div>
 
-        <aside className="md-tarjeta md-resumen">
-          <h2>Resumen</h2>
-          <ul className="md-resumen-items">
+        <aside className="md-tarjeta md-resumen2">
+          <div className="md-resumen2-cab">
+            <h2>Resumen del pedido</h2>
+            <span>{items.reduce((s, x) => s + x.cantidad, 0)} {items.reduce((s, x) => s + x.cantidad, 0) === 1 ? 'unidad' : 'unidades'}</span>
+          </div>
+          <ul className="md-resumen2-items">
             {items.map((x) => (
               <li key={x.producto.id}>
-                <span>{x.cantidad}× {x.producto.producto}</span>
+                <span className="md-resumen2-cant">{x.cantidad}×</span>
+                <span className="md-resumen2-nombre">{x.producto.producto}</span>
                 <strong>{x.producto.precio == null ? 'Consultar' : soles(x.producto.precio * x.cantidad)}</strong>
               </li>
             ))}
           </ul>
-          <p className="md-resumen-fila md-resumen-total"><span>Total estimado</span><strong>{soles(totalEstimado)}</strong></p>
+          {sedeActual && (
+            <p className="md-resumen2-dato"><Icono d={Ico.sede} tamano={16} /> Sede {nombrePropio(sedeActual.nombre)}</p>
+          )}
+          <div className="md-resumen2-total"><span>Total estimado</span><strong>{soles(totalEstimado)}</strong></div>
           <MensajeError texto={error} />
-          <button type="submit" className="md-btn md-btn-ancho md-btn-verde" disabled={enviando}>
-            {enviando ? 'Enviando…' : 'Enviar pedido'}
+          <button type="submit" className="md-btn md-btn-ancho md-btn-verde md-btn-enviar" disabled={enviando}>
+            {enviando ? 'Enviando…' : <>Enviar pedido <Icono d="M5 12h14M13 6l6 6-6 6" tamano={18} /></>}
           </button>
+          <a href="#/medicos/carrito" className="md-resumen2-editar">Editar productos</a>
+          <p className="md-nota">El precio final lo confirma QBD al preparar tu pedido.</p>
         </aside>
       </div>
     </form>
