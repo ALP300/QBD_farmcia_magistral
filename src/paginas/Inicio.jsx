@@ -14,12 +14,12 @@ const IcoCheck = () => (
 /* ---------------- Fotos (Unsplash, licencia libre: https://unsplash.com/license) ---------------- */
 const foto = (id, ancho = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${ancho}&q=70`
 const FOTO_AREA = {
-  formulas: 'photo-1486825586573-7131f7991bdd',
-  faciales: 'photo-1552046122-03184de85e08',
-  capilares: 'photo-1734111719430-fe4a3973f8af',
-  corporales: 'photo-1619451427882-6aaaded0cc61',
-  bebes: 'photo-1782944440232-e5d98ffeb11b',
-  vitaminas: 'photo-1707129785947-ddc627a8bab9',
+  formulas: 'photo-1492552085122-36706c238263',
+  faciales: 'photo-1655026392641-bf283a5f12d4',
+  capilares: 'photo-1522337360788-8b13dee7a37e',
+  corporales: 'photo-1601307003048-b8d446860618',
+  bebes: 'photo-1510154221590-ff63e90a136f',
+  vitaminas: 'photo-1664956618021-73c47736845e',
 }
 
 /** Aparición suave de los bloques al bajar por la página (respeta «reducir movimiento»). */
@@ -122,7 +122,7 @@ function Carrusel() {
             </div>
             <div className="slide-medicos-visual">
               <div className="slide-medicos-foto">
-                <img src={foto('photo-1758691463384-771db2f192b3', 900)} alt="Médico en su consultorio con una laptop" />
+                <img src={foto('photo-1758691463203-cce9d415b2b5', 900)} alt="Dos médicos revisando un pedido en una tableta" />
               </div>
               <div className="slide-medicos-tarjeta tarjeta-pedido">
                 <span className="tarjeta-icono"><IcoReceta width={20} height={20} /></span>
@@ -265,21 +265,21 @@ function Banners() {
     <section className="seccion seccion-sin-arriba">
       <div className="contenedor banners">
         <a href="#/formula-magistral" className="banner banner-azul banner-con-foto" data-revelar style={{ '--i': 0 }}>
-          <img className="banner-foto" src={foto('photo-1693004927824-f2623bbedc8b', 900)} alt="" loading="lazy" />
+          <img className="banner-foto" src={foto('photo-1552693673-1bf958298935', 900)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Laboratorio QBD</span>
           <strong>Fórmulas dermatológicas</strong>
           <span>Cremas y geles con la concentración exacta de tu receta</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
         <a href="#/formula-magistral" className="banner banner-verde banner-con-foto" data-revelar style={{ '--i': 1 }}>
-          <img className="banner-foto" src={foto('photo-1546877625-cb8c71916608', 700)} alt="" loading="lazy" />
+          <img className="banner-foto" src={foto('photo-1619218533116-f050e7d91d91', 700)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Tricología</span>
           <strong>Cuidado del cabello</strong>
           <span>Lociones y champús a medida para la caída</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
         <a href="#/formula-magistral" className="banner banner-claro banner-con-foto" data-revelar style={{ '--i': 2 }}>
-          <img className="banner-foto" src={foto('photo-1769063157885-767babf53f87', 700)} alt="" loading="lazy" />
+          <img className="banner-foto" src={foto('photo-1582486225644-aeacf6aa0b1b', 700)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Bebés y niños</span>
           <strong>Pieles delicadas</strong>
           <span>Jarabes pediátricos a medida y cuidado diario</span>
@@ -376,7 +376,7 @@ function BloqueMedicos() {
     <section className="seccion seccion-gris">
       <div className="contenedor bloque-medicos">
         <div className="bloque-medicos-foto" data-revelar>
-          <img src={foto('photo-1576091358783-a212ec293ff3', 900)} alt="Químico farmacéutico mostrando un frasco a una paciente" loading="lazy" />
+          <img src={foto('photo-1631217871099-88310a909a32', 900)} alt="Químico farmacéutico atendiendo a una paciente" loading="lazy" />
           <span className="bloque-medicos-sello">Pedidos en línea</span>
         </div>
         <div data-revelar style={{ '--i': 1 }}>

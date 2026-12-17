@@ -42,7 +42,7 @@ export const SEDES = [
     telefono: '[TELÉFONO SEDE CENTRAL]',
     mapa: '', // enlace de Google Maps
     // Foto de la sede: código de Unsplash o ruta propia (ej. 'img/sede-central.jpg'). Mejor una foto real de la sede.
-    foto: 'photo-1580281657527-47f249e8f4df',
+    foto: 'photo-1789108978116-2763682414a4',
     principal: true,
   },
   {
@@ -54,7 +54,7 @@ export const SEDES = [
     horario: '[HORARIO SEDE PUNO]',
     telefono: '[TELÉFONO SEDE PUNO]',
     mapa: '',
-    foto: 'photo-1758573467057-955f803660a9',
+    foto: 'photo-1631217868264-e5b90bb7e133',
   },
   {
     id: 'juliaca',
@@ -65,7 +65,7 @@ export const SEDES = [
     horario: '[HORARIO SEDE JULIACA]',
     telefono: '[TELÉFONO SEDE JULIACA]',
     mapa: '',
-    foto: 'photo-1580281657529-557a6abb6387',
+    foto: 'photo-1696861308115-54a5e5a134b0',
   },
 ]
 
