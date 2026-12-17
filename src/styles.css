@@ -194,7 +194,7 @@ main:focus { outline: none; }
 .total-fila strong { font: 700 1.3rem var(--f-titulo); color: var(--azul-osc); font-variant-numeric: tabular-nums; }
 
 /* ---------- Carrusel ---------- */
-.carrusel { position: relative; overflow: hidden; border-radius: 20px; margin-top: 20px; background: var(--azul-suave); }
+.carrusel { position: relative; overflow: hidden; background: var(--azul-suave); } /* a todo el ancho, pegado a la cabecera */
 .carrusel-pista { display: flex; transition: transform .6s cubic-bezier(.6, .05, .25, 1); }
 .carrusel-item { flex: 0 0 100%; min-width: 0; display: grid; }
 .slide { position: relative; min-height: clamp(260px, 30vw, 600px); display: grid; overflow: hidden; }
@@ -500,7 +500,7 @@ main:focus { outline: none; }
 a.canal:hover { border-color: var(--azul); }
 
 /* ---------- Pie ---------- */
-.pie { background: var(--azul-noche); color: #bcd3e4; position: relative; margin-top: 40px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.pie { background: var(--azul-noche); color: #bcd3e4; position: relative; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .pie-ola { height: 8px; background: linear-gradient(90deg, var(--azul) 0 60%, var(--verde) 60% 100%); }
 .pie-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; padding-block: 52px 36px; }
 .pie-logo { display: inline-block; background: #fff; border-radius: 14px; padding: 10px 16px; }
@@ -593,7 +593,7 @@ a.canal:hover { border-color: var(--azul); }
   .beneficio { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
   .banners { grid-template-columns: 1fr; }
   .pasos, .razones, .lineas-grid, .campo-fila { grid-template-columns: 1fr; }
-  .carrusel { border-radius: 14px; margin-top: 12px; }
+  /* carrusel a todo el ancho también en celular */
   .slide { min-height: 340px; }
   .slide-imagen img { object-position: 6% center; }
   .slide-imagen-cta { left: 20px; bottom: 44px; }

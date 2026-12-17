@@ -354,7 +354,7 @@ function SedesResumen() {
 export default function Inicio() {
   return (
     <>
-      <div className="contenedor"><Carrusel /></div>
+      <Carrusel />
       <Beneficios />
       {/* Tienda en pausa: <Categorias /> y <Vitrina /> */}
       <Areas />
