@@ -432,7 +432,7 @@ export default function Inicio() {
   return (
     <>
       <Carrusel />
-      <Beneficios />
+      {/* <Beneficios /> quitado de la landing */}
       {/* Tienda en pausa: <Categorias /> y <Vitrina /> */}
       <Areas />
       <Banners />
