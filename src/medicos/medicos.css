@@ -229,3 +229,4 @@
 }
 @media (prefers-reduced-motion: reduce) { .md-login-fondo, .md-login-iso, .md-login-foto .md-login-texto > *, .md-login-foto .md-login-form { animation: none; } }
 
+@media (max-width: 900px) { .md-login-foto .md-login-grid { grid-template-columns: 1fr; gap: 28px; } .md-login-foto .md-login-form { justify-self: stretch; max-width: none; } }
