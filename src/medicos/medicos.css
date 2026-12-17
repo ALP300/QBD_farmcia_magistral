@@ -197,7 +197,8 @@
 .md-login-foto > .contenedor { width: 100%; }
 .md-login-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; z-index: -2; animation: acercar 20s ease-in-out infinite alternate; }
 .md-login-velo { position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgb(3 40 66 / .96) 0%, rgb(3 58 94 / .88) 45%, rgb(1 86 139 / .55) 100%); }
-.md-login-foto .md-login-texto { padding-left: clamp(0px, 5vw, 120px); }
+.md-login-foto .md-login-grid { max-width: 1200px; margin-inline: auto; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); gap: clamp(32px, 6vw, 110px); }
+.md-login-foto .md-login-form { justify-self: center; }
 .md-login-foto .md-login-texto > * { animation: subir .8s cubic-bezier(.2, .7, .2, 1) both; }
 .md-login-foto .md-login-texto > :nth-child(2) { animation-delay: .08s; }
 .md-login-foto .md-login-texto > :nth-child(3) { animation-delay: .16s; }
