@@ -4,7 +4,7 @@ import { CATEGORIAS } from '../data/catalogo.js'
 import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
 import { ICONOS_CATEGORIA } from '../components/Producto.jsx'
 // import { ProductoCard } from '../components/Producto.jsx' // tienda en pausa
-import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoReceta, IcoPin, IcoReloj, IcoUsuario } from '../components/Iconos.jsx'
+import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoReceta, IcoPin, IcoReloj, IcoUsuario, IcoTel } from '../components/Iconos.jsx'
 // import { IcoCamion, IcoTarjeta } from '../components/Iconos.jsx' // tienda en pausa
 
 /* ---------------- Fotos (Unsplash, licencia libre: https://unsplash.com/license) ---------------- */
@@ -373,23 +373,52 @@ function BloqueMedicos() {
   )
 }
 
-/* ---------------- Sedes (resumen) ---------------- */
+/* ---------------- Sedes ---------------- */
+const fotoSede = (f) => (!f ? null : f.startsWith('photo-') ? foto(f, 800) : f)
+
 function SedesResumen() {
   return (
     <section className="seccion seccion-sedes">
       <div className="contenedor">
         <div className="seccion-cabeza">
-          <h2>Visítanos en nuestras sedes</h2>
-          <a href="#/sedes" className="ver-todo">Ver detalles <IcoFlecha width={16} height={16} /></a>
+          <div>
+            <span className="eyebrow">Nuestras sedes</span>
+            <h2>Visítanos, estamos cerca de ti</h2>
+            <p className="sedes-intro">Lleva tu receta a la sede más cercana o recoge ahí tu fórmula preparada.</p>
+          </div>
+          <a href="#/sedes" className="ver-todo">Ver todas las sedes <IcoFlecha width={16} height={16} /></a>
         </div>
-        <div className="sedes-mini">
-          {SEDES.map((s) => (
-            <a key={s.id} href="#/sedes" className="sede-mini" data-revelar style={{ '--i': SEDES.indexOf(s) }}>
-              <strong>{s.nombre}</strong>
-              <span><IcoPin width={16} height={16} /> <span className={esMarcador(s.direccion) ? 'marcador' : ''}>{s.direccion}</span></span>
-              <span><IcoReloj width={16} height={16} /> <span className={esMarcador(s.horario) ? 'marcador' : ''}>{s.horario}</span></span>
-            </a>
-          ))}
+        <div className="sedes-tarjetas">
+          {SEDES.map((s, n) => {
+            const mapa = s.mapa || (!esMarcador(s.direccion) ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`QBD Farmacia Magistral ${s.direccion} ${s.ciudad ?? ''}`)}` : null)
+            const tel = !esMarcador(s.telefono) ? `tel:${String(s.telefono).replace(/[^\d+]/g, '')}` : null
+            const img = fotoSede(s.foto)
+            return (
+              <article key={s.id} className="sede-tarjeta" data-revelar style={{ '--i': n }}>
+                <div className="sede-foto">
+                  {img && <img src={img} alt="" loading="lazy" />}
+                  <span className="sede-ciudad"><IcoPin width={14} height={14} /> {esMarcador(s.ciudad) ? s.nombre.replace(/^Sede /, '') : s.ciudad}</span>
+                  {s.principal && <span className="sede-principal">Sede principal</span>}
+                </div>
+                <div className="sede-cuerpo">
+                  <h3>{s.nombre}</h3>
+                  <ul className="sede-datos">
+                    <li><IcoPin width={18} height={18} /><span className={esMarcador(s.direccion) ? 'marcador' : ''}>{s.direccion}</span></li>
+                    <li><IcoReloj width={18} height={18} /><span className={esMarcador(s.horario) ? 'marcador' : ''}>{s.horario}</span></li>
+                    <li><IcoTel width={18} height={18} /><span className={esMarcador(s.telefono) ? 'marcador' : ''}>{s.telefono}</span></li>
+                  </ul>
+                  <div className="sede-acciones">
+                    {mapa ? (
+                      <a href={mapa} target="_blank" rel="noopener" className="btn btn-primario">Cómo llegar</a>
+                    ) : (
+                      <a href="#/sedes" className="btn btn-primario">Ver ubicación</a>
+                    )}
+                    {tel && <a href={tel} className="btn btn-contorno">Llamar</a>}
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>
