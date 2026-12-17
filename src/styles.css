@@ -809,7 +809,9 @@ a.canal:hover { border-color: var(--azul); }
 .slide-foto { position: relative; color: #fff; align-items: center; isolation: isolate; }
 .slide-foto-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; z-index: -2; }
 .slide-foto::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(3 40 66 / .92) 0%, rgb(3 58 94 / .78) 38%, rgb(1 86 139 / .25) 70%, transparent 100%); }
-.slide-foto-texto { display: flex; flex-direction: column; gap: 14px; padding-block: clamp(28px, 4vw, 56px); padding-left: clamp(36px, 4vw, 56px); }
+.slide-foto-texto { display: flex; flex-direction: column; gap: 14px; padding-block: clamp(28px, 4vw, 56px); padding-left: clamp(64px, 9vw, 180px); max-width: none; }
+.slide-foto-texto > * { max-width: 560px; }
+.slide-foto .slide-medicos-lista { color: #fff; }
 .slide-foto .slide-eyebrow { color: var(--verde); }
 .slide-foto h2 em { font-style: normal; color: var(--verde); }
 .slide-foto p { color: #dbe9f4; }
