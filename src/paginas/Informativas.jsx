@@ -171,8 +171,10 @@ export function FormulaMagistral() {
 
       <section className="seccion">
         <div className="contenedor">
+          <div className="faq-grid">
+          <div>
           <div className="seccion-cabeza"><h2>Preguntas frecuentes</h2></div>
-          <div className="acordeon">
+          <div className="acordeon acordeon-tarjetas">
             {[
               ['¿Necesito receta médica?', 'Sí. Preparamos a partir de la receta de un médico, odontólogo u obstetra.'],
               ['¿Cuánto demora?', <>Depende de la fórmula; al cotizar te confirmamos la fecha. Plazo habitual: <M v={EMPRESA.plazoPreparacion} />.</>],
@@ -184,6 +186,18 @@ export function FormulaMagistral() {
                 <p>{a}</p>
               </details>
             ))}
+          </div>
+          </div>
+          <aside className="faq-ayuda" data-revelar>
+            <img src={foto('photo-1576091358783-a212ec293ff3', 900)} alt="Químico farmacéutico atendiendo a una paciente" loading="lazy" />
+            <div className="faq-ayuda-texto">
+              <strong>¿Tienes otra pregunta?</strong>
+              <p>Escríbenos y un químico farmacéutico te responde.</p>
+              <a href={enlaceWhatsApp('Hola QBD, tengo una consulta sobre una fórmula magistral.') || '#/contacto'} className="btn btn-verde" target="_blank" rel="noopener">
+                <IcoWhatsApp width={18} height={18} /> Escríbenos por WhatsApp
+              </a>
+            </div>
+          </aside>
           </div>
         </div>
       </section>
