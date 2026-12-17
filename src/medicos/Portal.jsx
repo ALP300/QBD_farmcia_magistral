@@ -86,8 +86,12 @@ export function CampoContrasena({ id, etiqueta, valor, alCambiar, ...resto }) {
       <label htmlFor={id}>{etiqueta}</label>
       <div className="md-clave">
         <input id={id} type={ver ? 'text' : 'password'} value={valor} onChange={(e) => alCambiar(e.target.value)} {...resto} />
-        <button type="button" onClick={() => setVer((v) => !v)} aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
-          {ver ? 'Ocultar' : 'Ver'}
+        <button type="button" className="md-ojo" onClick={() => setVer((v) => !v)} title={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            {ver && <path d="M3 3l18 18" />}
+          </svg>
         </button>
       </div>
     </div>

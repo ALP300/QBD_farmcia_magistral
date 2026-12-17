@@ -18,9 +18,10 @@
   border: 1px solid var(--linea); border-radius: var(--radio-sm); padding: 10px 12px; min-height: 44px;
 }
 .md input:focus, .md select:focus, .md textarea:focus, .md-login input:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgb(0 118 190 / .15); }
-.md-clave { display: flex; gap: 0; }
-.md-clave input { flex: 1; border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.md-clave button { border: 1px solid var(--linea); border-left: 0; background: var(--azul-suave); color: var(--azul); font-weight: 700; padding: 0 14px; border-radius: 0 var(--radio-sm) var(--radio-sm) 0; cursor: pointer; }
+.md-clave { position: relative; display: flex; }
+.md-clave input { flex: 1; padding-right: 48px; }
+.md-clave .md-ojo { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: #7b8ea0; cursor: pointer; transition: color .2s, background .2s; }
+.md-clave .md-ojo:hover, .md-clave .md-ojo:focus-visible { color: var(--azul); background: var(--azul-suave); outline: none; }
 .md-con-boton { display: flex; gap: 8px; }
 .md-con-boton input { flex: 1; min-width: 0; }
 
