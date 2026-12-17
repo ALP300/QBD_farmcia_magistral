@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { useMedico } from './sesion.jsx'
 import { Avatar, MensajeError } from './Portal.jsx'
-import { identificacion, nombrePropio } from './formato.js'
+import { colorEstado, ESTADOS, fecha, identificacion, nombrePropio, soles } from './formato.js'
+import { Ico, Icono } from './Pedidos.jsx'
 
 const LADO_FOTO = 640
 
@@ -79,56 +80,105 @@ export function Cuenta() {
   const enCurso = lista.filter((p) => !['ENTREGADO', 'ANULADO'].includes(p.estado)).length
   const entregados = lista.filter((p) => p.estado === 'ENTREGADO').length
 
+  const cerrarSesion = () =>
+    confirmar('¿Cerrar sesión?', 'Tendrás que ingresar de nuevo con tu contraseña.', () => {
+      salir()
+      window.location.hash = '/medicos'
+    }, { aceptar: 'Cerrar sesión' })
+
   return (
-    <div className="md-dos-columnas">
-      <section className="md-tarjeta md-perfil">
-        <div className="md-perfil-foto">
-          <Avatar nombre={medico.nombre} foto={medico.fotoUrl} tamano={120} />
-          {editable && (
-            <div className="md-perfil-foto-acciones">
-              <input ref={archivo} type="file" accept="image/*" hidden onChange={alElegirFoto} />
-              <button type="button" className="md-enlace" onClick={() => archivo.current?.click()} disabled={subiendo}>
-                {subiendo ? 'Guardando…' : medico.fotoUrl ? 'Cambiar foto' : 'Agregar foto'}
-              </button>
-              {medico.fotoUrl && !subiendo && (
-                <button type="button" className="md-enlace md-enlace-peligro" onClick={quitarFoto}>Quitar foto</button>
-              )}
+    <div className="md-perfil-grid">
+      <section className="md-tarjeta md-perfil2">
+        <div className="md-perfil2-portada" aria-hidden="true" />
+        <div className="md-perfil2-cuerpo">
+          <div className="md-perfil2-foto">
+            <Avatar nombre={medico.nombre} foto={medico.fotoUrl} tamano={132} />
+            {editable && (
+              <>
+                <input ref={archivo} type="file" accept="image/*" hidden onChange={alElegirFoto} />
+                <button type="button" className="md-perfil2-camara" onClick={() => archivo.current?.click()} disabled={subiendo} title={medico.fotoUrl ? 'Cambiar foto' : 'Agregar foto'} aria-label={medico.fotoUrl ? 'Cambiar foto' : 'Agregar foto'}>
+                  <Icono d={Ico.camara} tamano={18} />
+                </button>
+              </>
+            )}
+          </div>
+          <div className="md-perfil2-datos">
+            <h1>{nombrePropio(medico.nombre)}</h1>
+            <div className="md-perfil2-chips">
+              <span className="md-chip-dato">{identificacion(medico)}</span>
+              {medico.especialidad && <span className="md-chip-dato md-chip-verde">{nombrePropio(medico.especialidad)}</span>}
             </div>
-          )}
+            {medico.presentacion && <p className="md-presentacion">{medico.presentacion}</p>}
+            {editable && (
+              <p className="md-perfil2-foto-acciones">
+                {subiendo ? 'Guardando foto…' : (
+                  <>
+                    <button type="button" className="md-enlace" onClick={() => archivo.current?.click()}>{medico.fotoUrl ? 'Cambiar foto' : 'Agregar foto'}</button>
+                    {medico.fotoUrl && <button type="button" className="md-enlace md-enlace-peligro" onClick={quitarFoto}>Quitar foto</button>}
+                  </>
+                )}
+              </p>
+            )}
+          </div>
         </div>
-        <h1>{nombrePropio(medico.nombre)}</h1>
-        <p className="md-suave">
-          {identificacion(medico)}
-          {medico.especialidad ? ` · ${medico.especialidad}` : ''}
-        </p>
-        {medico.presentacion && <p className="md-presentacion">{medico.presentacion}</p>}
         <MensajeError texto={error} />
-        <div className="md-resumenes">
-          <div><strong>{lista.length}</strong><span>Pedidos</span></div>
-          <div><strong>{enCurso}</strong><span>En curso</span></div>
-          <div><strong>{entregados}</strong><span>Entregados</span></div>
+        <div className="md-cifras md-cifras-perfil">
+          {[
+            [lista.length, Ico.caja, 'Pedidos', 'azul'],
+            [enCurso, Ico.reloj, 'En curso', 'ambar'],
+            [entregados, Ico.check, 'Entregados', 'verde'],
+          ].map(([n, d, t, tono]) => (
+            <a key={t} href="#/medicos/pedidos" className={`md-cifra md-cifra-${tono}`}>
+              <span className="md-cifra-icono"><Icono d={d} tamano={22} /></span>
+              <span><strong>{pedidos ? n : '…'}</strong><small>{t}</small></span>
+            </a>
+          ))}
+        </div>
+
+        <div className="md-ultimos">
+          <div className="md-ultimos-cab">
+            <h2>Últimos pedidos</h2>
+            <a href="#/medicos/pedidos">Ver todos <Icono d={Ico.flecha} tamano={16} /></a>
+          </div>
+          {pedidos && lista.length === 0 && <p className="md-suave">Aún no tienes pedidos. <a href="#/medicos">Ir al catálogo</a></p>}
+          <ul>
+            {lista.slice(0, 3).map((p) => (
+              <li key={p.id}>
+                <a href={`#/medicos/pedido/${p.id}`}>
+                  <span className="md-ultimos-punto" style={{ background: colorEstado(p.estado) }} />
+                  <strong>Pedido #{p.id}</strong>
+                  <small>{fecha(p.fechaCreacion)}</small>
+                  <em style={{ color: colorEstado(p.estado) }}>{ESTADOS[p.estado]?.texto ?? p.estado}</em>
+                  <b>{soles(p.total)}</b>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <aside className="md-tarjeta md-resumen">
-        <h2>Datos de contacto</h2>
-        <p className="md-resumen-fila"><span>Teléfono</span><strong>{medico.telefono || '—'}</strong></p>
-        <p className="md-resumen-fila"><span>Correo</span><strong>{medico.correo || '—'}</strong></p>
-        <p className="md-resumen-fila"><span>Consultorio</span><strong>{medico.consultorio || '—'}</strong></p>
-        {editable && <a href="#/medicos/editar-perfil" className="md-btn md-btn-ancho md-btn-fantasma">Editar perfil</a>}
-        <a href="#/medicos/contrasena" className="md-btn md-btn-ancho md-btn-fantasma">Cambiar contraseña</a>
-        <button
-          type="button"
-          className="md-btn md-btn-ancho md-btn-fantasma md-btn-peligro-texto"
-          onClick={() =>
-            confirmar('¿Cerrar sesión?', 'Tendrás que ingresar de nuevo con tu contraseña.', () => {
-              salir()
-              window.location.hash = '/medicos'
-            }, { aceptar: 'Cerrar sesión' })
-          }
-        >
-          Cerrar sesión
-        </button>
+      <aside className="md-perfil-lado">
+        <section className="md-tarjeta md-contacto">
+          <h2>Datos de contacto</h2>
+          {[
+            [Ico.telefono, 'Teléfono', medico.telefono],
+            [Ico.correo, 'Correo', medico.correo],
+            [Ico.consultorio, 'Consultorio', medico.consultorio],
+          ].map(([d, t, v]) => (
+            <div key={t} className="md-contacto-fila">
+              <span className="md-contacto-icono"><Icono d={d} tamano={18} /></span>
+              <span><small>{t}</small><strong className={v ? '' : 'md-vacio-dato'}>{v || 'Sin registrar'}</strong></span>
+            </div>
+          ))}
+        </section>
+
+        <nav className="md-tarjeta md-opciones" aria-label="Opciones de la cuenta">
+          {editable && (
+            <a href="#/medicos/editar-perfil"><span className="md-contacto-icono"><Icono d={Ico.lapiz} tamano={18} /></span>Editar perfil<Icono d={Ico.flecha} tamano={18} /></a>
+          )}
+          <a href="#/medicos/contrasena"><span className="md-contacto-icono"><Icono d={Ico.candado} tamano={18} /></span>Cambiar contraseña<Icono d={Ico.flecha} tamano={18} /></a>
+          <button type="button" className="md-opcion-salir" onClick={cerrarSesion}><span className="md-contacto-icono"><Icono d={Ico.salir} tamano={18} /></span>Cerrar sesión</button>
+        </nav>
         <p className="md-nota">Nombre, CMP y especialidad los administra QBD. Si alguno está mal, avisa a tu sede.</p>
       </aside>
     </div>
