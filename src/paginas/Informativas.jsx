@@ -248,24 +248,60 @@ export function Sedes() {
 
 /* ---------------- Contacto ---------------- */
 export function Contacto() {
+  useRevelar()
   const wa = enlaceWhatsApp('Hola QBD, tengo una consulta.')
+  const tel = !esMarcador(EMPRESA.telefono) ? `tel:${String(EMPRESA.telefono).replace(/[^\d+]/g, '')}` : null
+  const correo = !esMarcador(EMPRESA.correo) ? `mailto:${EMPRESA.correo}` : null
+  const canales = [
+    [IcoWhatsApp, 'WhatsApp', EMPRESA.whatsappVisible, 'Escríbenos', wa, 'canal-verde'],
+    [IcoTel, 'Teléfono', EMPRESA.telefono, 'Llámanos', tel, 'canal-azul'],
+    [IcoCorreo, 'Correo', EMPRESA.correo, 'Envíanos un correo', correo, 'canal-azul'],
+    [IcoPin, 'Sedes', SEDES.map((x) => x.nombre.replace('Sede ', '')).join(', '), 'Ver sedes', '#/sedes', 'canal-verde'],
+  ]
   return (
-    <div className="contenedor pagina">
-      <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Contacto</span></nav>
-      <h1 className="titulo-pagina">Contáctanos</h1>
-      <div className="contacto">
-        <div className="contacto-canales">
-          <a className="canal canal-wa" href={wa || '#/contacto'} {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
-            <IcoWhatsApp width={26} height={26} />
-            <span><small>WhatsApp</small><M v={EMPRESA.whatsappVisible} /></span>
-          </a>
-          <div className="canal"><IcoTel width={24} height={24} /><span><small>Teléfono</small><M v={EMPRESA.telefono} /></span></div>
-          <div className="canal"><IcoCorreo width={24} height={24} /><span><small>Correo</small><M v={EMPRESA.correo} /></span></div>
-          <a className="canal" href="#/sedes"><IcoPin width={24} height={24} /><span><small>Sedes</small>{SEDES.map((s) => s.nombre.replace('Sede ', '')).join(', ')}</span></a>
+    <>
+      <section className="sedes-hero">
+        <img className="cabecera-pagina-fondo" src={foto('photo-1580281657527-47f249e8f4df', 1800)} alt="" style={{ objectPosition: 'center 30%' }} />
+        <span className="cabecera-pagina-velo" aria-hidden="true" />
+        <div className="contenedor">
+          <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Contacto</span></nav>
+          <h1>Contáctanos</h1>
+          <p>¿Tienes una receta o una duda? Un químico farmacéutico te atiende por WhatsApp, teléfono o en nuestras sedes.</p>
         </div>
-        <FormCotizar />
-      </div>
-    </div>
+      </section>
+
+      <section className="sedes-lista-seccion">
+        <div className="contenedor contacto contacto-nuevo">
+          <div className="contacto-col">
+            <div className="canales-grid">
+              {canales.map(([I, t, v, accion, href, color], n) => {
+                const Etiqueta = href ? 'a' : 'div'
+                const extra = href && href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {}
+                return (
+                  <Etiqueta key={t} className={`canal-tarjeta ${color}`} href={href || undefined} {...extra} data-revelar style={{ '--i': n }}>
+                    <span className="canal-icono"><I width={24} height={24} /></span>
+                    <small>{t}</small>
+                    <strong><M v={v} /></strong>
+                    {href && <span className="canal-accion">{accion} →</span>}
+                  </Etiqueta>
+                )
+              })}
+            </div>
+            <div className="contacto-medico" data-revelar>
+              <img src={foto('photo-1758691463384-771db2f192b3', 700)} alt="" loading="lazy" />
+              <div>
+                <small>Médicos y clínicas</small>
+                <strong>¿Quieres pedir fórmulas para tus pacientes?</strong>
+                <a href="#/medicos" className="btn btn-blanco">Ingresar al portal</a>
+              </div>
+            </div>
+          </div>
+          <div className="contacto-form" data-revelar style={{ '--i': 1 }}>
+            <FormCotizar />
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
 
