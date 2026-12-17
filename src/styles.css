@@ -775,3 +775,33 @@ a.canal:hover { border-color: var(--azul); }
   .pie-legal-acciones { margin-right: 0; }
 }
 
+/* ---------- Diapositiva de médicos ---------- */
+.slide-medicos { background: radial-gradient(900px 500px at 85% 20%, rgb(43 222 115 / .35), transparent 60%), linear-gradient(115deg, #eefcf4 0%, #d4f7e3 50%, #b8f0d0 100%); color: var(--azul-noche); align-items: center; }
+.slide-medicos-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(24px, 4vw, 64px); padding-block: clamp(28px, 4vw, 56px); }
+.slide-medicos .slide-texto { padding: 0 0 0 clamp(36px, 4vw, 56px); }
+.slide-medicos .slide-eyebrow { color: var(--azul); }
+.slide-medicos h2 { max-width: 15ch; }
+.slide-medicos h2 em { color: var(--verde-btn); font-style: normal; }
+.slide-medicos-lista { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; font-weight: 600; }
+.slide-medicos-lista li { display: flex; align-items: center; gap: 10px; }
+.slide-medicos-lista svg { flex: none; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: var(--verde-btn); color: #fff; }
+.btn-contorno-osc { border: 2px solid var(--azul-noche); color: var(--azul-noche); background: transparent; }
+.btn-contorno-osc:hover { background: var(--azul-noche); color: #fff; }
+.slide-medicos-visual { position: relative; padding: 24px 24px 24px 40px; max-width: 560px; justify-self: center; width: 100%; }
+.slide-medicos-foto { border-radius: 28px; overflow: hidden; aspect-ratio: 5 / 4; box-shadow: 0 30px 60px -28px rgb(3 58 94 / .55); border: 6px solid #fff; }
+.slide-medicos-foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.slide-medicos-tarjeta { position: absolute; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 18px 36px -16px rgb(3 58 94 / .45); animation: flotar 4s ease-in-out infinite; }
+.slide-medicos-tarjeta small { display: block; font-size: .72rem; color: var(--texto-2); }
+.slide-medicos-tarjeta strong { display: block; font: 700 .9rem var(--f-titulo); color: var(--azul-noche); white-space: nowrap; }
+.tarjeta-pedido { left: 0; bottom: 14%; }
+.tarjeta-estado { right: 0; top: 10%; animation-delay: -2s; }
+.tarjeta-icono { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, var(--azul), var(--azul-osc)); color: #fff; }
+.tarjeta-punto { width: 12px; height: 12px; border-radius: 50%; background: var(--verde-btn); box-shadow: 0 0 0 5px rgb(22 176 82 / .2); }
+.slide-medicos-iso { position: absolute; right: -8px; bottom: -6px; width: 84px; height: 84px; object-fit: contain; background: #fff; border-radius: 50%; padding: 10px; box-shadow: 0 14px 28px -14px rgb(3 58 94 / .5); }
+@media (max-width: 900px) {
+  .slide-medicos-grid { grid-template-columns: 1fr; }
+  .slide-medicos .slide-texto { padding: 0 16px; }
+  .slide-medicos-visual { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .slide-medicos-tarjeta { animation: none; } }
+

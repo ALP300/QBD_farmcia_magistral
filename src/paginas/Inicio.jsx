@@ -7,6 +7,10 @@ import { ICONOS_CATEGORIA } from '../components/Producto.jsx'
 import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoReceta, IcoPin, IcoReloj, IcoUsuario, IcoTel } from '../components/Iconos.jsx'
 // import { IcoCamion, IcoTarjeta } from '../components/Iconos.jsx' // tienda en pausa
 
+const IcoCheck = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+)
+
 /* ---------------- Fotos (Unsplash, licencia libre: https://unsplash.com/license) ---------------- */
 const foto = (id, ancho = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${ancho}&q=70`
 const FOTO_AREA = {
@@ -100,17 +104,36 @@ function Carrusel() {
     {
       clave: 'medicos',
       contenido: (
-        <div className="slide slide-verde">
-          <div className="slide-texto">
-            <span className="slide-eyebrow">Para médicos y clínicas</span>
-            <h2>Haz tus pedidos de fórmulas en línea</h2>
-            <p>Catálogo con tu lista de precios, tus pacientes y el estado de cada pedido.</p>
-            <div className="slide-botones">
-              <a href="#/medicos" className="btn btn-azul-osc">Ingresar al portal</a>
+        <div className="slide slide-medicos">
+          <div className="contenedor slide-medicos-grid">
+            <div className="slide-texto">
+              <span className="slide-eyebrow">Portal para médicos y clínicas</span>
+              <h2>Haz tus pedidos de fórmulas <em>en línea</em></h2>
+              <p>Pide desde tu consultorio, sin llamadas ni recetas en papel.</p>
+              <ul className="slide-medicos-lista">
+                <li><IcoCheck /> Catálogo con tu lista de precios</li>
+                <li><IcoCheck /> Tus pacientes registrados o búscalos por DNI</li>
+                <li><IcoCheck /> Sigue el estado de cada pedido</li>
+              </ul>
+              <div className="slide-botones">
+                <a href="#/medicos" className="btn btn-azul-osc">Ingresar al portal</a>
+                <a href="#/contacto" className="btn btn-contorno-osc">Solicitar acceso</a>
+              </div>
             </div>
-          </div>
-          <div className="slide-arte slide-arte-iso">
-            <img src="img/isotipo-qbd.png" alt="" />
+            <div className="slide-medicos-visual">
+              <div className="slide-medicos-foto">
+                <img src={foto('photo-1758691463384-771db2f192b3', 900)} alt="Médico en su consultorio con una laptop" />
+              </div>
+              <div className="slide-medicos-tarjeta tarjeta-pedido">
+                <span className="tarjeta-icono"><IcoReceta width={20} height={20} /></span>
+                <span><small>Pedido enviado</small><strong>Crema despigmentante 30 g</strong></span>
+              </div>
+              <div className="slide-medicos-tarjeta tarjeta-estado">
+                <span className="tarjeta-punto" />
+                <span><small>Estado</small><strong>Listo para recoger</strong></span>
+              </div>
+              <img className="slide-medicos-iso" src="img/isotipo-qbd.png" alt="" />
+            </div>
           </div>
         </div>
       ),
