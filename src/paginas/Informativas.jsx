@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
 import { PRODUCTOS } from '../data/catalogo.js'
 import { useTienda } from '../tienda.jsx'
-import { PasosFormula, foto, useRevelar } from './Inicio.jsx'
+import { PasosFormula, foto, useRevelar, SedeTarjeta } from './Inicio.jsx'
 import { ProductoCard } from '../components/Producto.jsx'
 import { AvisoWhatsApp } from '../components/Carrito.jsx'
 import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin, IcoReloj, IcoRostro, IcoBebe, IcoHuella, IcoCapsula, IcoCabello, IcoCorazon } from '../components/Iconos.jsx'
@@ -207,38 +207,42 @@ export function FormulaMagistral() {
 
 /* ---------------- Sedes ---------------- */
 export function Sedes() {
+  useRevelar()
+  const wa = enlaceWhatsApp('Hola QBD, quiero saber en qué sede puedo recoger mi fórmula.')
   return (
-    <div className="contenedor pagina">
-      <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Sedes</span></nav>
-      <h1 className="titulo-pagina">Nuestras sedes</h1>
-      <p className="subtitulo-pagina">Lleva tu receta a cualquiera de nuestras sedes o envíala por WhatsApp y elige dónde recogerla.</p>
-      <div className="sedes-grid">
-        {SEDES.map((s) => (
-          <article key={s.id} className={`sede ${s.principal ? 'sede-principal' : ''}`}>
-            <div className="sede-mapa" aria-hidden="true">
-              <IcoPin width={34} height={34} />
+    <>
+      <section className="sedes-hero">
+        <img className="cabecera-pagina-fondo" src={foto('photo-1765031092161-a9ebe556117e', 1800)} alt="" />
+        <span className="cabecera-pagina-velo" aria-hidden="true" />
+        <div className="contenedor">
+          <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Sedes</span></nav>
+          <h1>Nuestras sedes</h1>
+          <p>Lleva tu receta a cualquiera de nuestras sedes o envíala por WhatsApp y elige dónde recogerla.</p>
+          <div className="sedes-hero-datos">
+            <span><IcoPin width={18} height={18} /> {SEDES.length} sedes</span>
+            <span><IcoReloj width={18} height={18} /> Atención presencial</span>
+            <span><IcoWhatsApp width={18} height={18} /> Cotiza por WhatsApp</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="sedes-lista-seccion">
+        <div className="contenedor">
+          <div className="sedes-tarjetas">
+            {SEDES.map((s, n) => <SedeTarjeta key={s.id} s={s} n={n} />)}
+          </div>
+          <div className="sedes-ayuda" data-revelar>
+            <div>
+              <strong>¿No sabes qué sede te queda mejor?</strong>
+              <p>Escríbenos y te ayudamos a elegir dónde dejar tu receta y recoger tu fórmula.</p>
             </div>
-            <div className="sede-cuerpo">
-              <div className="sede-titulo">
-                <h2>{s.nombre}</h2>
-                {s.principal && <span className="badge badge-nuevo">Principal</span>}
-              </div>
-              <p className="sede-ciudad"><M v={s.ciudad} /></p>
-              <ul className="sede-datos">
-                <li><IcoPin width={18} height={18} /> <span><M v={s.direccion} /><br /><small><M v={s.referencia} /></small></span></li>
-                <li><IcoReloj width={18} height={18} /> <M v={s.horario} /></li>
-                <li><IcoTel width={18} height={18} /> <M v={s.telefono} /></li>
-              </ul>
-              {s.mapa ? (
-                <a className="btn btn-contorno btn-chico" href={s.mapa} target="_blank" rel="noopener">Cómo llegar</a>
-              ) : (
-                <span className="marcador">[ENLACE GOOGLE MAPS]</span>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
+            <a href={wa || '#/contacto'} className="btn btn-verde" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
+              <IcoWhatsApp width={18} height={18} /> Escríbenos por WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
 
