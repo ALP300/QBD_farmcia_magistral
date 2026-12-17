@@ -157,6 +157,8 @@ main:focus { outline: none; }
   opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility 0s .15s;
 }
 .nav-desplegable:hover .submenu, .nav-desplegable:focus-within .submenu { opacity: 1; visibility: visible; transform: none; transition: opacity .15s, transform .15s; }
+.nav-desplegable.cerrado .submenu { opacity: 0; visibility: hidden; transform: translateY(6px); }
+.nav-desplegable.cerrado .nav-mas { transform: none; }
 .submenu a { display: flex; align-items: center; gap: 12px; padding: 10px 20px; text-decoration: none; font-weight: 600; white-space: nowrap; }
 .submenu a svg { color: var(--azul); flex: none; }
 .submenu a:hover { background: var(--azul-suave); color: var(--azul); }

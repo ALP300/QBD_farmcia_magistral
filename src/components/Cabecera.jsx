@@ -28,6 +28,13 @@ export default function Cabecera({ ruta }) {
   const { medico } = useMedico()
   const [q, setQ] = useState(ruta.query.q ?? '')
   const [menu, setMenu] = useState(false)
+  // Al elegir una opción del submenú se cierra, aunque el mouse siga encima (se vuelve a abrir al salir y entrar)
+  const [submenuCerrado, setSubmenuCerrado] = useState(false)
+  const cerrarSubmenu = (e) => {
+    if (!e.target.closest('a')) return
+    setSubmenuCerrado(true)
+    e.target.closest('a').blur()
+  }
 
   useEffect(() => {
     setMenu(false)
@@ -86,11 +93,11 @@ export default function Cabecera({ ruta }) {
 
         <nav className="nav-principal" aria-label="Principal">
           <ul>
-            <li className="nav-desplegable">
+            <li className={`nav-desplegable ${submenuCerrado ? 'cerrado' : ''}`} onMouseLeave={() => setSubmenuCerrado(false)} onFocus={() => setSubmenuCerrado(false)}>
               <a href="#/tienda" className={enTienda && !ruta.query.ofertas ? 'activo' : ''}>
                 Tienda <IcoMas width={14} height={14} className="nav-mas" />
               </a>
-              <ul className="submenu">
+              <ul className="submenu" onClick={cerrarSubmenu}>
                 {CATEGORIAS.map((c) => {
                   const I = ICONOS_CATEGORIA[c.icono]
                   return (
@@ -101,11 +108,11 @@ export default function Cabecera({ ruta }) {
                 })}
               </ul>
             </li>
-            <li className="nav-desplegable">
+            <li className={`nav-desplegable ${submenuCerrado ? 'cerrado' : ''}`} onMouseLeave={() => setSubmenuCerrado(false)} onFocus={() => setSubmenuCerrado(false)}>
               <a href="#/formula-magistral" className={ruta.pagina === 'formula-magistral' ? 'activo' : ''}>
                 Fórmula magistral <IcoMas width={14} height={14} className="nav-mas" />
               </a>
-              <ul className="submenu">
+              <ul className="submenu" onClick={cerrarSubmenu}>
                 <li><a href="#/formula-magistral">¿Qué es una fórmula magistral?</a></li>
                 <li><a href="#/formula-magistral">Cotizar mi receta</a></li>
                 <li><a href="#/tienda?cat=veterinaria">Veterinaria</a></li>
