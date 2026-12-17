@@ -242,7 +242,7 @@ function Banners() {
     <section className="seccion seccion-sin-arriba">
       <div className="contenedor banners">
         <a href="#/formula-magistral" className="banner banner-azul banner-con-foto" data-revelar style={{ '--i': 0 }}>
-          <img className="banner-foto" src={foto('photo-1608068811588-3a67006b7489', 900)} alt="" loading="lazy" />
+          <img className="banner-foto" src={foto('photo-1693004927824-f2623bbedc8b', 900)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Laboratorio QBD</span>
           <strong>Fórmulas dermatológicas</strong>
           <span>Cremas y geles con la concentración exacta de tu receta</span>
