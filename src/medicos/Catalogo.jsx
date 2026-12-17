@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { useMedico } from './sesion.jsx'
-import { MensajeError } from './Portal.jsx'
-import { nombrePropio, saludo, soles } from './formato.js'
+import { Avatar, MensajeError } from './Portal.jsx'
+import { Ico, Icono } from './Pedidos.jsx'
+import { identificacion, nombrePropio, saludo, soles } from './formato.js'
 
 const TAMANO = 30
 const FAMILIAS = [
@@ -27,6 +28,15 @@ export default function Catalogo() {
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState(null)
   const consulta = useRef(0)
+  const [enCurso, setEnCurso] = useState(null)
+
+  // Pedidos en curso para el acceso rápido
+  useEffect(() => {
+    api
+      .misPedidos()
+      .then((l) => setEnCurso(l.filter((p) => !['ENTREGADO', 'ANULADO'].includes(p.estado)).length))
+      .catch(() => {})
+  }, [])
 
   const sugeridas = medico?.especialidadesSugeridas ?? []
 
@@ -97,28 +107,36 @@ export default function Catalogo() {
 
   return (
     <>
-      <section className="md-bienvenida">
-        <img className="md-bienvenida-foto" src="https://images.unsplash.com/photo-1758691463384-771db2f192b3?auto=format&fit=crop&w=1400&q=70" alt="" />
-        <div className="md-bienvenida-texto">
-          <p>{saludo()},</p>
-          <h1>{nombrePropio(medico.nombre)}</h1>
-          <span>¿Qué fórmula preparamos hoy para tus pacientes?</span>
+      <section className="md-bienvenida2">
+        <img className="md-bienvenida2-foto" src="https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?auto=format&fit=crop&w=1400&q=70" alt="" />
+        <div className="md-bienvenida2-perfil">
+          <Avatar nombre={medico.nombre} foto={medico.fotoUrl} tamano={72} />
+          <div>
+            <p>{saludo()} 👋</p>
+            <h1>{nombrePropio(medico.nombre)}</h1>
+            <div className="md-bienvenida2-chips">
+              <span>{identificacion(medico)}</span>
+              {medico.especialidad && <span className="verde">{nombrePropio(medico.especialidad)}</span>}
+            </div>
+          </div>
         </div>
-        <div className="md-bienvenida-acciones">
-          {totalUnidades > 0 ? (
-            <a href="#/medicos/carrito" className="md-resumen-carrito">
-              <small>Tu pedido</small>
-              <strong>{totalUnidades} {totalUnidades === 1 ? 'producto' : 'productos'} · {soles(totalEstimado)}</strong>
-              <span>Ver carrito →</span>
-            </a>
-          ) : (
-            <a href="#/medicos/pedidos" className="md-resumen-carrito md-resumen-suave">
-              <small>Tus pedidos</small>
-              <strong>Revisa su estado</strong>
-              <span>Mis pedidos →</span>
-            </a>
-          )}
-        </div>
+        <nav className="md-accesos" aria-label="Accesos rápidos">
+          <a href="#/medicos/carrito" className={totalUnidades > 0 ? 'destacado' : ''}>
+            <span className="md-accesos-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2.5 3h2.6l2.4 11.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6" /></svg></span>
+            <strong>{totalUnidades > 0 ? soles(totalEstimado) : 'Vacío'}</strong>
+            <small>{totalUnidades > 0 ? `Carrito · ${totalUnidades} ${totalUnidades === 1 ? 'producto' : 'productos'}` : 'Tu carrito'}</small>
+          </a>
+          <a href="#/medicos/pedidos">
+            <span className="md-accesos-icono"><Icono d={Ico.reloj} tamano={22} /></span>
+            <strong>{enCurso ?? '…'}</strong>
+            <small>{enCurso === 1 ? 'Pedido en curso' : 'Pedidos en curso'}</small>
+          </a>
+          <button type="button" className={soloFavoritos ? 'destacado' : ''} aria-pressed={soloFavoritos} onClick={() => setSoloFavoritos((v) => !v)}>
+            <span className="md-accesos-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill={soloFavoritos ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" /></svg></span>
+            <strong>Favoritos</strong>
+            <small>{soloFavoritos ? 'Mostrando favoritos' : 'Ver mis favoritos'}</small>
+          </button>
+        </nav>
       </section>
 
       <div className="md-filtros md-tarjeta">
