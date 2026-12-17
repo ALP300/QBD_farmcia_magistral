@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
 import { PRODUCTOS } from '../data/catalogo.js'
 import { useTienda } from '../tienda.jsx'
-import { PasosFormula } from './Inicio.jsx'
+import { PasosFormula, foto, useRevelar } from './Inicio.jsx'
 import { ProductoCard } from '../components/Producto.jsx'
 import { AvisoWhatsApp } from '../components/Carrito.jsx'
 import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin, IcoReloj, IcoRostro, IcoBebe, IcoHuella, IcoCapsula, IcoCabello, IcoCorazon } from '../components/Iconos.jsx'
@@ -61,21 +61,36 @@ export function FormCotizar() {
 
 /* ---------------- Fórmula magistral ---------------- */
 const LINEAS = [
-  [IcoRostro, 'Dermatología', 'Cremas, geles y lociones para acné, manchas, rosácea y dermatitis.'],
-  [IcoBebe, 'Pediatría', 'Jarabes y suspensiones con dosis por peso, en sabores agradables.'],
+  [IcoRostro, 'Dermatología', 'Cremas, geles y lociones para acné, manchas, rosácea y dermatitis.', 'photo-1655026392641-bf283a5f12d4'],
+  [IcoBebe, 'Pediatría', 'Jarabes y suspensiones con dosis por peso, en sabores agradables.', 'photo-1510154221590-ff63e90a136f'],
   // [IcoHuella, 'Veterinaria', 'Dosis pequeñas y formas fáciles de dar a perros y gatos.'], // QBD no trabaja veterinaria
-  [IcoCapsula, 'Nutrición', 'Vitaminas y nutrientes combinados en una sola toma.'],
-  [IcoCabello, 'Tricología', 'Soluciones y champús para la caída del cabello.'],
-  [IcoCorazon, 'Adulto mayor', 'Menos tomas y formas más fáciles de tragar.'],
+  [IcoCapsula, 'Nutrición', 'Vitaminas y nutrientes combinados en una sola toma.', 'photo-1664956618021-73c47736845e'],
+  [IcoCabello, 'Tricología', 'Soluciones y champús para la caída del cabello.', 'photo-1522337360788-8b13dee7a37e'],
+  [IcoCorazon, 'Adulto mayor', 'Menos tomas y formas más fáciles de tragar.', 'photo-1576765608535-5f04d1e3f289'],
+]
+const RAZONES = [
+  [IcoCapsula, 'La dosis no existe', 'El producto comercial no viene en la concentración que te indicaron.'],
+  [IcoBebe, 'Hay que ajustarla', 'Por peso o edad, en niños o adultos mayores.'],
+  [IcoCorazon, 'Un componente te cae mal', 'Preparamos sin el colorante, azúcar o lactosa que no toleras.'],
+  [IcoRostro, 'Muchas tomas', 'Reunimos activos compatibles en un solo preparado.'],
+]
+const LABORATORIO = [
+  ['photo-1582719471384-894fbb16e074', 'Revisamos tu receta', 'Un químico farmacéutico valida la fórmula y las dosis.'],
+  ['photo-1578496479531-32e296d5c6e1', 'Pesamos y preparamos', 'Cada activo se mide con precisión, uno a uno.'],
+  ['photo-1608571702600-5a5419d31475', 'Envasamos y rotulamos', 'Tu preparado sale con su etiqueta e indicaciones.'],
 ]
 const FORMAS = ['Cápsulas', 'Cremas', 'Geles', 'Lociones', 'Soluciones', 'Jarabes', 'Suspensiones', 'Papelillos', 'Champús', 'Óvulos']
 
 export function FormulaMagistral() {
+  useRevelar()
   return (
     <>
-      <section className="cabecera-pagina">
+      <section className="cabecera-pagina cabecera-pagina-foto">
+        <img className="cabecera-pagina-fondo" src={foto('photo-1579154204601-01588f351e67', 1800)} alt="" />
+        <span className="cabecera-pagina-velo" aria-hidden="true" />
         <div className="contenedor cabecera-pagina-grid">
-          <div>
+          <div className="fm-hero-texto">
+            <span className="fm-sello"><IcoCapsula width={16} height={16} /> Preparado por químicos farmacéuticos</span>
             <nav className="migas migas-claro" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Fórmula magistral</span></nav>
             <h1>Fórmulas magistrales a la medida de tu receta</h1>
             <p>
@@ -83,7 +98,7 @@ export function FormulaMagistral() {
               indica tu médico. Lo elabora un químico farmacéutico en nuestro laboratorio.
             </p>
             <div className="chips">
-              {FORMAS.map((f) => <span key={f} className="chip">{f}</span>)}
+              {FORMAS.map((f, n) => <span key={f} className="chip chip-anim" style={{ '--i': n }}>{f}</span>)}
             </div>
           </div>
           <FormCotizar />
@@ -94,10 +109,14 @@ export function FormulaMagistral() {
         <div className="contenedor">
           <div className="seccion-cabeza"><h2>¿Cuándo conviene una fórmula magistral?</h2></div>
           <div className="razones">
-            <div><strong>La dosis no existe</strong><p>El producto comercial no viene en la concentración que te indicaron.</p></div>
-            <div><strong>Hay que ajustarla</strong><p>Por peso o edad, en niños o adultos mayores.</p></div>
-            <div><strong>Un componente te cae mal</strong><p>Preparamos sin el colorante, azúcar o lactosa que no toleras.</p></div>
-            <div><strong>Muchas tomas</strong><p>Reunimos activos compatibles en un solo preparado.</p></div>
+            {RAZONES.map(([Ic, t, d], n) => (
+              <div key={t} className="razon" data-revelar style={{ '--i': n }}>
+                <span className="razon-icono"><Ic width={26} height={26} /></span>
+                <span className="razon-num">0{n + 1}</span>
+                <strong>{t}</strong>
+                <p>{d}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -106,11 +125,14 @@ export function FormulaMagistral() {
         <div className="contenedor">
           <div className="seccion-cabeza"><h2>Especialidades</h2></div>
           <div className="lineas-grid">
-            {LINEAS.map(([I, t, d]) => (
-              <article key={t} className="linea-card">
-                <span className="cat-icono"><I width={28} height={28} /></span>
-                <strong>{t}</strong>
-                <p>{d}</p>
+            {LINEAS.map(([I, t, d, f], n) => (
+              <article key={t} className="linea-card linea-card-foto" data-revelar style={{ '--i': n }}>
+                <div className="linea-foto"><img src={foto(f, 600)} alt="" loading="lazy" /></div>
+                <div className="linea-cuerpo">
+                  <span className="cat-icono"><I width={26} height={26} /></span>
+                  <strong>{t}</strong>
+                  <p>{d}</p>
+                </div>
               </article>
             ))}
           </div>
@@ -118,8 +140,27 @@ export function FormulaMagistral() {
       </section>
 
       <section className="seccion">
+        <div className="contenedor">
+          <div className="seccion-cabeza">
+            <div>
+              <span className="eyebrow">Nuestro laboratorio</span>
+              <h2>Así preparamos tu fórmula</h2>
+            </div>
+          </div>
+          <div className="lab-galeria">
+            {LABORATORIO.map(([f, t, d], n) => (
+              <figure key={t} className="lab-foto" data-revelar style={{ '--i': n }}>
+                <img src={foto(f, 900)} alt={t} loading="lazy" />
+                <figcaption><span className="lab-paso">Paso {n + 1}</span><strong>{t}</strong><span>{d}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="seccion seccion-gris">
         <div className="contenedor bloque-pasos">
-          <div>
+          <div data-revelar>
             <span className="eyebrow">Cómo funciona</span>
             <h2>De tu receta a tus manos</h2>
             <p className="nota">Plazo habitual de preparación: <M v={EMPRESA.plazoPreparacion} /></p>
@@ -128,7 +169,7 @@ export function FormulaMagistral() {
         </div>
       </section>
 
-      <section className="seccion seccion-gris">
+      <section className="seccion">
         <div className="contenedor">
           <div className="seccion-cabeza"><h2>Preguntas frecuentes</h2></div>
           <div className="acordeon">

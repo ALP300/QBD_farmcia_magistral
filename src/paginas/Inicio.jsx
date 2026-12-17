@@ -12,7 +12,7 @@ const IcoCheck = () => (
 )
 
 /* ---------------- Fotos (Unsplash, licencia libre: https://unsplash.com/license) ---------------- */
-const foto = (id, ancho = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${ancho}&q=70`
+export const foto = (id, ancho = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${ancho}&q=70`
 const FOTO_AREA = {
   formulas: 'photo-1492552085122-36706c238263',
   faciales: 'photo-1655026392641-bf283a5f12d4',
@@ -23,7 +23,7 @@ const FOTO_AREA = {
 }
 
 /** Aparición suave de los bloques al bajar por la página (respeta «reducir movimiento»). */
-function useRevelar() {
+export function useRevelar() {
   useEffect(() => {
     const els = document.querySelectorAll('[data-revelar]')
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
