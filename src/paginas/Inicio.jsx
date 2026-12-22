@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIAS } from '../data/catalogo.js'
 // import { PRODUCTOS } from '../data/catalogo.js' // tienda en pausa
-import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
+import { EMPRESA, LABORATORIO_QBD, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
 import { ICONOS_CATEGORIA } from '../components/Producto.jsx'
 // import { ProductoCard } from '../components/Producto.jsx' // tienda en pausa
 import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoReceta, IcoPin, IcoReloj, IcoUsuario, IcoTel } from '../components/Iconos.jsx'
@@ -121,7 +121,7 @@ function Carrusel() {
             </ul>
             <div className="slide-botones">
               <a href="#/medicos" className="btn btn-verde">Ingresar al portal</a>
-              <a href="#/contacto" className="btn btn-blanco">Solicitar acceso</a>
+              <a href="#/acceso-medicos" className="btn btn-blanco">Solicitar acceso</a>
             </div>
           </div>
         </div>
@@ -359,6 +359,44 @@ function BloqueFormula() {
   )
 }
 
+/* ---------------- Fotos y video reales de QBD (config.js: LABORATORIO_QBD) ---------------- */
+function NuestroLaboratorio() {
+  const { fotos, video } = LABORATORIO_QBD
+  if (!video && fotos.length === 0) return null
+  const youtube = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/.exec(video)?.[1]
+  return (
+    <section className="seccion">
+      <div className="contenedor">
+        <div className="seccion-cabeza">
+          <div>
+            <span className="eyebrow">Por dentro</span>
+            <h2>Conoce nuestro laboratorio</h2>
+          </div>
+        </div>
+        {video && (
+          <div className="lab-video">
+            {youtube ? (
+              <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}`} title="Laboratorio de QBD" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            ) : (
+              <video src={video} controls preload="metadata" playsInline poster={fotos[0]?.src} />
+            )}
+          </div>
+        )}
+        {fotos.length > 0 && (
+          <div className="lab-propias">
+            {fotos.map((f, n) => (
+              <figure key={f.src} data-revelar style={{ '--i': n }}>
+                <img src={f.src} alt={f.texto ?? 'Laboratorio de QBD'} loading="lazy" />
+                {f.texto && <figcaption>{f.texto}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 /* ---------------- Médicos y clínicas ---------------- */
 function BloqueMedicos() {
   return (
@@ -379,7 +417,7 @@ function BloqueMedicos() {
           <p className="bloque-medicos-nota">Ingresa con tu CMP (o el código de tu clínica) y la contraseña que te dio QBD.</p>
           <div className="bloque-medicos-cta">
             <a href="#/medicos" className="btn btn-primario">Ingresar al portal de médicos</a>
-            <a href="#/contacto" className="btn btn-contorno">Quiero mi acceso</a>
+            <a href="#/acceso-medicos" className="btn btn-contorno">Quiero mi acceso</a>
           </div>
         </div>
       </div>
@@ -452,6 +490,7 @@ export default function Inicio() {
       <Areas />
       <Banners />
       <BloqueFormula />
+      <NuestroLaboratorio />
       <BloqueMedicos />
       <SedesResumen />
     </>

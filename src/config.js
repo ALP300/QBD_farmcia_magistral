@@ -6,6 +6,8 @@
 
 export const EMPRESA = {
   nombre: 'QBD Farmacia Magistral',
+  // Dirección de la web publicada, ej. 'https://www.midominio.pe'. Se usa para Google (sitemap) y al compartir el enlace.
+  sitioWeb: '',
   // WhatsApp en formato internacional, solo dígitos. Ej. Perú: '51987654321'
   whatsapp: '[WHATSAPP]',
   // Como se muestra en pantalla. Ej: '987 654 321'
@@ -28,6 +30,13 @@ export const EMPRESA = {
   coberturaEnvio: '[ZONAS DE ENVÍO]', // ej. 'Puno, Juliaca y alrededores'
   mediosPago: '[MEDIOS DE PAGO]', // ej. 'Yape, Plin, transferencia y efectivo'
   plazoPreparacion: '[PLAZO DE PREPARACIÓN]', // ej. '24 a 48 horas'
+}
+
+// Fotos y video reales de QBD (sección «Conoce nuestro laboratorio» del inicio).
+// Pon los archivos en public/img/ y agrégalos aquí. Mientras esté vacío, la sección no aparece.
+export const LABORATORIO_QBD = {
+  fotos: [], // ej. [{ src: 'img/laboratorio-1.jpg', texto: 'Área de pesado' }]
+  video: '', // 'img/laboratorio.mp4' o un enlace de YouTube
 }
 
 // Sedes. Agrega o quita objetos para sumar más sedes.

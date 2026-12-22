@@ -53,11 +53,14 @@ export function SesionMedicoProvider({ children }) {
   })
   const [items, setItems] = useState(() => (medico ? leer(claveCarrito(medico.cmp)) ?? [] : []))
   const [dialogo, setDialogo] = useState(null)
+  /** Al repetir un pedido: { pedidoId, sedeId, paciente } para proponerlos en Confirmar. Solo en memoria. */
+  const [sugerido, setSugerido] = useState(null)
 
   const salir = useCallback(() => {
     usarToken(null)
     setMedico(null)
     setItems([])
+    setSugerido(null)
     borrar(CLAVE_SESION)
   }, [])
 
@@ -98,6 +101,11 @@ export function SesionMedicoProvider({ children }) {
     return () => alSesionInvalida(null)
   }, [salir])
 
+  // Sin productos ya no aplica el paciente del pedido repetido
+  useEffect(() => {
+    if (items.length === 0) setSugerido(null)
+  }, [items])
+
   // Carrito por médico, guardado en el navegador
   useEffect(() => {
     if (medico) guardar(claveCarrito(medico.cmp), items)
@@ -125,7 +133,26 @@ export function SesionMedicoProvider({ children }) {
     [],
   )
   const quitar = useCallback((id) => setItems((prev) => prev.filter((x) => x.producto.id !== id)), [])
-  const vaciar = useCallback(() => setItems([]), [])
+  const vaciar = useCallback(() => {
+    setItems([])
+    setSugerido(null)
+  }, [])
+  /** Lleva varios productos al carrito: reemplaza lo que había o lo suma. */
+  const cargarCarrito = useCallback((nuevos, { reemplazar = false, sugerido: s = null } = {}) => {
+    setItems((prev) => {
+      const lista = reemplazar ? [] : [...prev]
+      for (const n of nuevos) {
+        const i = lista.findIndex((x) => x.producto.id === n.producto.id)
+        const observacion = (n.observacion ?? '').slice(0, MAX_OBS_ITEM)
+        if (i >= 0) {
+          const juntas = [...new Set([lista[i].observacion, observacion].filter(Boolean))].join(' / ').slice(0, MAX_OBS_ITEM)
+          lista[i] = { ...lista[i], cantidad: limitar(lista[i].cantidad + n.cantidad), observacion: juntas }
+        } else if (lista.length < MAX_ITEMS) lista.push({ producto: n.producto, cantidad: limitar(n.cantidad), observacion })
+      }
+      return lista
+    })
+    if (reemplazar) setSugerido(s)
+  }, [])
   /** Pone al día precio y nombre de los productos que ya están en el carrito. */
   const actualizarProductos = useCallback((lista) => {
     const porId = new Map(lista.map((p) => [p.id, p]))
@@ -147,11 +174,11 @@ export function SesionMedicoProvider({ children }) {
       medico, ingresar, actualizar, actualizarPerfil, salir,
       items, totalUnidades, totalEstimado,
       hayPrecioPorConsultar: items.some((x) => x.producto.precio == null),
-      agregar, cambiarCantidad, cambiarObservacion, quitar, vaciar, actualizarProductos,
+      agregar, cambiarCantidad, cambiarObservacion, quitar, vaciar, actualizarProductos, cargarCarrito, sugerido,
       cantidadDe: (id) => items.find((x) => x.producto.id === id)?.cantidad ?? 0,
       avisar, confirmar,
     }
-  }, [medico, ingresar, actualizar, actualizarPerfil, salir, items, agregar, cambiarCantidad, cambiarObservacion, quitar, vaciar, actualizarProductos, avisar, confirmar])
+  }, [medico, ingresar, actualizar, actualizarPerfil, salir, items, agregar, cambiarCantidad, cambiarObservacion, quitar, vaciar, actualizarProductos, cargarCarrito, sugerido, avisar, confirmar])
 
   return (
     <Ctx.Provider value={valor}>

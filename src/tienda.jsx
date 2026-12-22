@@ -3,7 +3,8 @@ import { productoPorId } from './data/catalogo.js'
 
 /* ---------------- Rutas por hash: #/tienda?cat=faciales ---------------- */
 function leerRuta() {
-  const h = window.location.hash.replace(/^#\/?/, '')
+  // QBD_RUTA la ponen las páginas de especialidad (especialidades/*.html)
+  const h = window.location.hash.replace(/^#\/?/, '') || (window.location.hash ? '' : window.QBD_RUTA ?? '')
   const [camino, qs = ''] = h.split('?')
   const partes = camino.split('/').filter(Boolean)
   return { pagina: partes[0] || 'inicio', id: partes[1], partes, query: Object.fromEntries(new URLSearchParams(qs)) }

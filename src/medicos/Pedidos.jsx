@@ -3,6 +3,7 @@ import { api } from './api.js'
 import { useMedico } from './sesion.jsx'
 import { MensajeError } from './Portal.jsx'
 import { colorEstado, enlaceWhatsappSede, ESTADOS, fecha, nombrePropio, soles } from './formato.js'
+import { BotonRepetir, GuardarFrecuente, lineasDePedido, Seguimiento, useLlevarAlCarrito } from './Repetir.jsx'
 
 function Estado({ estado }) {
   const color = colorEstado(estado)
@@ -21,6 +22,7 @@ export const Ico = {
   flecha: 'M9 6l6 6-6 6',
   refrescar: 'M20 11a8 8 0 0 0-14.9-3.9L4 9M4 4v5h5M4 13a8 8 0 0 0 14.9 3.9L20 15M20 20v-5h-5',
   mas: 'M12 5v14M5 12h14',
+  marcador: 'M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z',
   usuario: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0',
   sede: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   telefono: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
@@ -49,6 +51,7 @@ export function MisPedidos() {
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(false)
   const [filtro, setFiltro] = useState('todos')
+  const { repetir, cargando: repitiendo, error: errorRepetir } = useLlevarAlCarrito()
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -112,7 +115,7 @@ export function MisPedidos() {
         </div>
       )}
 
-      <MensajeError texto={error} />
+      <MensajeError texto={error ?? errorRepetir} />
       {pedidos === null && !error && <p className="md-suave">Cargando pedidos…</p>}
       {pedidos?.length === 0 && (
         <div className="md-vacio md-tarjeta">
@@ -127,7 +130,7 @@ export function MisPedidos() {
       )}
       <ul className="md-lista">
         {visibles.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="md-pedido-item">
             <a href={`#/medicos/pedido/${p.id}`} className="md-pedido-fila" style={{ '--c': colorEstado(p.estado) }}>
               <span className="md-pedido-icono"><Icono d={Ico.caja} tamano={24} /></span>
               <div className="md-pedido-info">
@@ -149,6 +152,10 @@ export function MisPedidos() {
                 <span>Ver detalle <Icono d={Ico.flecha} tamano={16} /></span>
               </div>
             </a>
+            <div className="md-pedido-pie">
+              <Seguimiento estado={p.estado} compacto />
+              <BotonRepetir pedido={p} repetir={repetir} cargando={repitiendo} />
+            </div>
           </li>
         ))}
       </ul>
@@ -161,6 +168,7 @@ export function DetallePedido({ id }) {
   const [pedido, setPedido] = useState(null)
   const [error, setError] = useState(null)
   const [anulando, setAnulando] = useState(false)
+  const { repetir, cargando: repitiendo, error: errorRepetir } = useLlevarAlCarrito()
 
   useEffect(() => {
     if (!Number.isFinite(id)) return setError('Pedido no válido.')
@@ -198,7 +206,7 @@ export function DetallePedido({ id }) {
   return (
     <>
       <a href="#/medicos/pedidos" className="md-volver">← Mis pedidos</a>
-      <MensajeError texto={error} />
+      <MensajeError texto={error ?? errorRepetir} />
       {!pedido && !error && <p className="md-suave">Cargando pedido…</p>}
       {pedido && (
         <div className="md-dos-columnas">
@@ -211,6 +219,7 @@ export function DetallePedido({ id }) {
               Creado el {fecha(pedido.fechaCreacion)}
               {pedido.fechaModificacion && pedido.fechaModificacion !== pedido.fechaCreacion ? ` · Actualizado el ${fecha(pedido.fechaModificacion)}` : ''}
             </p>
+            <Seguimiento estado={pedido.estado} />
             {pedido.respuesta && <p className="md-respuesta">Mensaje de QBD: {pedido.respuesta}</p>}
             <div className="md-tabla-scroll">
             <table className="md-tabla">
@@ -243,6 +252,8 @@ export function DetallePedido({ id }) {
             <p className="md-resumen-fila"><span>Paciente</span><strong>{pedido.pacienteNombre ? nombrePropio(pedido.pacienteNombre) : 'Sin paciente'}</strong></p>
             {pedido.pacienteDni && <p className="md-resumen-fila"><span>Documento</span><strong>{pedido.pacienteDni}</strong></p>}
             {pedido.observacion && <p className="md-nota">Observación: {pedido.observacion}</p>}
+            <BotonRepetir pedido={pedido} repetir={repetir} cargando={repitiendo} className="md-btn md-btn-ancho" />
+            {pedido.detalles?.length > 0 && <GuardarFrecuente lineas={lineasDePedido(pedido)} />}
             {wa && (
               <a href={wa} target="_blank" rel="noopener noreferrer" className="md-btn md-btn-ancho md-btn-verde">
                 Avisar a la sede por WhatsApp

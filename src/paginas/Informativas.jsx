@@ -3,6 +3,8 @@ import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
 import { PRODUCTOS } from '../data/catalogo.js'
 import { useTienda } from '../tienda.jsx'
 import { PasosFormula, foto, useRevelar, SedeTarjeta } from './Inicio.jsx'
+import { enlaceEspecialidad } from './Especialidad.jsx'
+import { ESPECIALIDADES } from '../data/especialidades.js'
 import { ProductoCard } from '../components/Producto.jsx'
 import { AvisoWhatsApp } from '../components/Carrito.jsx'
 import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin, IcoReloj, IcoRostro, IcoBebe, IcoHuella, IcoCapsula, IcoCabello, IcoCorazon } from '../components/Iconos.jsx'
@@ -126,14 +128,15 @@ export function FormulaMagistral() {
           <div className="seccion-cabeza"><h2>Especialidades</h2></div>
           <div className="lineas-grid">
             {LINEAS.map(([I, t, d, f], n) => (
-              <article key={t} className="linea-card linea-card-foto" data-revelar style={{ '--i': n }}>
+              <a key={t} href={enlaceEspecialidad(ESPECIALIDADES.find((e) => e.nombre === t).id)} className="linea-card linea-card-foto" data-revelar style={{ '--i': n }}>
                 <div className="linea-foto"><img src={foto(f, 600)} alt="" loading="lazy" /></div>
                 <div className="linea-cuerpo">
                   <span className="cat-icono"><I width={26} height={26} /></span>
                   <strong>{t}</strong>
                   <p>{d}</p>
+                  <span className="linea-mas">Conocer más →</span>
                 </div>
-              </article>
+              </a>
             ))}
           </div>
         </div>
@@ -292,7 +295,10 @@ export function Contacto() {
               <div>
                 <small>Médicos y clínicas</small>
                 <strong>¿Quieres pedir fórmulas para tus pacientes?</strong>
-                <a href="#/medicos" className="btn btn-blanco">Ingresar al portal</a>
+                <div className="contacto-medico-botones">
+                  <a href="#/medicos" className="btn btn-blanco">Ingresar al portal</a>
+                  <a href="#/acceso-medicos" className="btn btn-verde">Solicitar acceso</a>
+                </div>
               </div>
             </div>
           </div>

@@ -42,6 +42,21 @@ en computadoras compartidas el médico debe cerrar sesión.
 
 El código está en `src/medicos/`.
 
+## Repetir, frecuentes, historial y avisos (portal)
+
+- **Repetir pedido** (Mis pedidos, detalle e historial): llena el carrito con el precio de hoy y propone sede y paciente.
+- **Fórmulas frecuentes** (`#/medicos/frecuentes`): se guardan en el navegador del médico, no en el servidor.
+- **Pacientes** (`#/medicos/pacientes`): historial armado con los últimos 200 pedidos del médico.
+- **Avisos** (campana): revisa los pedidos cada 2 minutos mientras el portal está abierto.
+
+## Google, solicitud de acceso, asistente y fotos propias
+
+- `EMPRESA.sitioWeb` en `src/config.js`: con el dominio real, el build genera `sitemap.xml` y los enlaces canónicos.
+- `src/data/especialidades.js`: textos por especialidad. El build crea `especialidades/<id>.html` para Google.
+- `#/acceso-medicos`: solicitud de acceso; llega al WhatsApp de `EMPRESA.whatsapp`.
+- **Asistente**: usa `POST api/web/asistente` del backend; si no está disponible, responde con textos fijos (`src/components/Asistente.jsx`).
+- `LABORATORIO_QBD` en `src/config.js`: fotos y video reales. La sección del inicio aparece al agregar el primero.
+
 ## Fotos
 
 Las fotos del inicio (áreas, banners y bloque de médicos) son de [Unsplash](https://unsplash.com/license)

@@ -1,5 +1,7 @@
 import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
 // import { CATEGORIAS } from '../data/catalogo.js' // tienda en pausa
+import { ESPECIALIDADES } from '../data/especialidades.js'
+import { enlaceEspecialidad } from '../paginas/Especialidad.jsx'
 import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin } from './Iconos.jsx'
 
 const M = ({ v }) => <span className={esMarcador(v) ? 'marcador marcador-osc' : ''}>{v}</span>
@@ -85,6 +87,10 @@ export default function Pie() {
             <li><a href="#/contacto">Contacto</a></li>
             {/* <li><a href="#/tienda?ofertas=1">Ofertas</a></li> tienda en pausa */}
           </ul>
+          <h4 className="pie-h4-sep">Especialidades</h4>
+          <ul className="pie-enlaces">
+            {ESPECIALIDADES.map((e) => <li key={e.id}><a href={enlaceEspecialidad(e.id)}>{e.nombre}</a></li>)}
+          </ul>
           {/* Tienda en pausa: columna «Categorías» con enlaces a la tienda (CATEGORIAS de data/catalogo.js) */}
         </div>
 
@@ -93,7 +99,7 @@ export default function Pie() {
           <ul className="pie-enlaces">
             <li><a href="#/medicos">Ingresar al portal</a></li>
             <li><a href="#/medicos/pedidos">Mis pedidos</a></li>
-            <li><a href="#/contacto">Solicitar mi acceso</a></li>
+            <li><a href="#/acceso-medicos">Solicitar mi acceso</a></li>
           </ul>
           <h4 className="pie-h4-sep">Sedes</h4>
           <ul className="pie-enlaces">

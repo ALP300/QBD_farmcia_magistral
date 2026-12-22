@@ -946,3 +946,75 @@ a.canal-tarjeta:hover .canal-icono { transform: rotate(-8deg) scale(1.08); }
 @media (max-width: 900px) { .contacto-medico > div { max-width: none; } }
 @media (max-width: 520px) { .canales-grid { gap: 10px; } .canal-tarjeta { padding: 14px; border-radius: 16px; } .canal-icono { width: 40px; height: 40px; margin-bottom: 6px; } .canal-tarjeta strong { font-size: .9rem; overflow-wrap: anywhere; } }
 
+
+/* ---------- Especialidades, solicitud de acceso, fotos propias y asistente ---------- */
+a.linea-card { text-decoration: none; color: inherit; }
+.linea-mas { margin-top: auto; padding-top: 6px; color: var(--azul); font-weight: 700; font-size: .9rem; }
+@media (min-width: 761px) { .razones-tres { grid-template-columns: repeat(3, 1fr); } }
+.esp-nota { margin-top: 20px; }
+.esp-otras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.esp-otras a { display: flex; align-items: center; gap: 14px; padding: 10px; border: 1px solid var(--linea); border-radius: 16px; background: #fff; text-decoration: none; color: var(--azul-noche); transition: border-color .2s, box-shadow .2s; }
+.esp-otras a:hover { border-color: var(--azul); box-shadow: var(--sombra); }
+.esp-otras img { width: 64px; height: 64px; border-radius: 11px; object-fit: cover; flex-shrink: 0; }
+.esp-otras strong { font: 600 1rem var(--f-titulo); }
+@media (max-width: 960px) { .esp-otras { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .esp-otras a { flex-direction: column; align-items: flex-start; gap: 8px; } .esp-otras img { width: 100%; height: 84px; } }
+
+.acceso-pasos { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; }
+.acceso-pasos li { display: flex; align-items: center; gap: 14px; color: #fff; }
+.acceso-pasos b { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--verde); color: var(--azul-noche); font: 700 1rem var(--f-titulo); }
+.fm-hero-texto .acceso-ya { margin-top: 26px; }
+.acceso-ya a { color: var(--verde); font-weight: 700; }
+.acceso-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--gris); }
+.acceso-tipo button { border: 0; border-radius: 9px; padding: 10px; background: transparent; color: var(--texto-2); font: 600 .95rem var(--f-titulo); cursor: pointer; }
+.acceso-tipo button.activo { background: #fff; color: var(--azul-osc); box-shadow: var(--sombra); }
+.contacto-medico-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.lab-video { border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--azul-noche); margin-bottom: 18px; }
+.lab-video iframe, .lab-video video { width: 100%; height: 100%; border: 0; display: block; }
+.lab-propias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.lab-propias figure { margin: 0; }
+.lab-propias img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; display: block; }
+.lab-propias figcaption { margin-top: 8px; color: var(--texto-2); font-weight: 600; font-size: .92rem; }
+
+.asis-boton { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 91; width: 60px; height: 60px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--azul); color: #fff; box-shadow: 0 10px 24px -6px rgb(0 0 0 / .35); cursor: pointer; transition: transform .15s, background .15s; }
+.asis-boton:hover { transform: scale(1.06); background: var(--azul-osc); }
+.asis-panel { position: fixed; right: calc(94px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 95; width: 370px; height: min(560px, calc(100dvh - 120px)); display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linea); border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px -16px rgb(3 40 66 / .45); animation: entrar .2s ease; }
+.asis-panel header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--azul-osc); color: #fff; }
+.asis-panel header img { width: 38px; height: 38px; padding: 5px; border-radius: 50%; background: #fff; object-fit: contain; }
+.asis-panel header div { flex: 1; line-height: 1.25; }
+.asis-panel header strong { display: block; font: 600 1rem var(--f-titulo); }
+.asis-panel header small { color: #cfe3f2; }
+.asis-panel header button { width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 1.05rem; cursor: pointer; }
+.asis-panel header button:hover { background: rgb(255 255 255 / .15); }
+.asis-lista { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--gris); }
+.asis-msj { max-width: 86%; margin: 0; padding: 10px 14px; border-radius: 16px; font-size: .94rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.asis-msj.qbd { align-self: flex-start; background: #fff; border: 1px solid var(--linea); border-bottom-left-radius: 5px; }
+.asis-msj.yo { align-self: flex-end; background: var(--azul); color: #fff; border-bottom-right-radius: 5px; }
+.asis-msj a { display: block; margin-top: 6px; font-weight: 700; color: var(--azul); }
+.asis-pensando { display: flex; gap: 5px; padding: 14px; }
+.asis-pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--texto-2); animation: asis-punto 1s infinite alternate; }
+.asis-pensando i:nth-child(2) { animation-delay: .2s; }
+.asis-pensando i:nth-child(3) { animation-delay: .4s; }
+@keyframes asis-punto { from { opacity: .25; } to { opacity: 1; } }
+.asis-temas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.asis-temas button, .asis-temas a { padding: 9px 13px; border: 1px solid var(--azul); border-radius: 999px; background: #fff; color: var(--azul-osc); font: 600 .86rem var(--f-texto); text-align: left; text-decoration: none; cursor: pointer; }
+.asis-temas button:hover, .asis-temas a:hover { background: var(--azul-claro); }
+.asis-panel form { display: flex; gap: 8px; padding: 12px 12px 6px; border-top: 1px solid var(--linea); }
+.asis-panel form input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; font: 400 1rem var(--f-texto); color: var(--texto); }
+.asis-panel form input:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-claro); }
+.asis-panel form button { width: 44px; height: 44px; border: 0; border-radius: 12px; display: grid; place-items: center; background: var(--verde-btn); color: #fff; cursor: pointer; }
+.asis-panel form button:disabled { opacity: .5; cursor: not-allowed; }
+.asis-nota { margin: 0; padding: 0 12px 10px; color: var(--texto-2); font-size: .78rem; text-align: center; }
+@media (max-width: 640px) {
+  .asis-boton { width: 54px; height: 54px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); right: calc(23px + env(safe-area-inset-right, 0px)); }
+  .asis-panel { inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px; width: auto; height: min(560px, calc(100dvh - 90px)); }
+}
+@media (prefers-reduced-motion: reduce) { .asis-panel, .asis-pensando i { animation: none; } }
+/* En tablet el menú va más junto para no partirse en dos líneas */
+@media (min-width: 961px) and (max-width: 1240px) {
+  .cabecera.cabecera-blanca .cabecera-landing { column-gap: 12px; }
+  .cabecera.cabecera-blanca .nav-principal > ul { flex-wrap: nowrap; gap: 0; }
+  .cabecera.cabecera-blanca .nav-principal > ul > li > a { padding-inline: 9px; font-size: .88rem; white-space: nowrap; }
+  .cabecera.cabecera-blanca .accion-cotizar, .cabecera.cabecera-blanca .accion-medico { padding-inline: 12px; font-size: .85rem; white-space: nowrap; }
+}

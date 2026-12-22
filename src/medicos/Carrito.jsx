@@ -3,6 +3,7 @@ import { api } from './api.js'
 import { MAX_CANTIDAD, MAX_OBS_ITEM, useMedico } from './sesion.jsx'
 import { MensajeError } from './Portal.jsx'
 import { Ico, Icono } from './Pedidos.jsx'
+import { GuardarFrecuente } from './Repetir.jsx'
 import { enlaceWhatsappSede, nombrePropio, soles } from './formato.js'
 
 /* ------------------------------ Carrito ------------------------------ */
@@ -85,6 +86,7 @@ export function CarritoMedico() {
           </p>
           <a href="#/medicos/confirmar" className="md-btn md-btn-ancho md-btn-verde">Continuar con el pedido</a>
           <a href="#/medicos" className="md-btn md-btn-ancho md-btn-fantasma">Seguir agregando</a>
+          <GuardarFrecuente lineas={items.map((x) => ({ productoId: x.producto.id, nombre: x.producto.producto, cantidad: x.cantidad, observacion: x.observacion }))} />
         </aside>
       </div>
     </>
@@ -110,11 +112,11 @@ function errorPaciente(p, puedeBuscar) {
 }
 
 export function Confirmar() {
-  const { medico, items, totalEstimado, vaciar, avisar, confirmar } = useMedico()
+  const { medico, items, totalEstimado, vaciar, avisar, confirmar, sugerido } = useMedico()
   const [sedes, setSedes] = useState([])
-  const [sedeId, setSedeId] = useState(medico?.sedeId ?? null)
+  const [sedeId, setSedeId] = useState(sugerido?.sedeId ?? medico?.sedeId ?? null)
   const [verTodasSedes, setVerTodasSedes] = useState(false)
-  const [paciente, setPaciente] = useState(PACIENTE_VACIO)
+  const [paciente, setPaciente] = useState(() => (sugerido?.paciente ? { ...PACIENTE_VACIO, modo: 'nuevo', ...sugerido.paciente } : PACIENTE_VACIO))
   const [observacion, setObservacion] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
@@ -231,6 +233,12 @@ export function Confirmar() {
 
           <section className="md-tarjeta md-seccion md-paso">
             <h2><span className="md-paso-num">{sedes.length > 1 ? 2 : 1}</span>Paciente <small>Opcional</small></h2>
+            {sugerido?.paciente && paciente.dni === sugerido.paciente.dni && paciente.nombre === sugerido.paciente.nombre && (
+              <div className="md-sugerido">
+                <span>Es el paciente del pedido #{sugerido.pedidoId}. ¿Es para otra persona?</span>
+                <button type="button" className="md-enlace" onClick={() => setPaciente(PACIENTE_VACIO)}>Cambiar paciente</button>
+              </div>
+            )}
             {conBusqueda ? (
               <PacientePedido valor={paciente} alCambiar={cambiarPaciente} sedeId={sedeId} sedeNombre={sedeActual?.nombre} sedePropia={sedePropia} />
             ) : (

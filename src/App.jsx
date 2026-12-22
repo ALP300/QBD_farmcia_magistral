@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { TiendaProvider, useRuta } from './tienda.jsx'
 import Cabecera from './components/Cabecera.jsx'
 import Pie, { WhatsAppFlotante } from './components/Pie.jsx'
@@ -6,6 +7,10 @@ import Pie, { WhatsAppFlotante } from './components/Pie.jsx'
 // import Tienda from './paginas/Tienda.jsx'
 // import Detalle from './paginas/Detalle.jsx'
 import Inicio from './paginas/Inicio.jsx'
+import Especialidad from './paginas/Especialidad.jsx'
+import AccesoMedicos from './paginas/Acceso.jsx'
+import Asistente from './components/Asistente.jsx'
+import { ESPECIALIDADES } from './data/especialidades.js'
 import { FormulaMagistral, Sedes, Contacto } from './paginas/Informativas.jsx'
 // import { Favoritos } from './paginas/Informativas.jsx'
 import { SesionMedicoProvider } from './medicos/sesion.jsx'
@@ -17,6 +22,8 @@ function Pagina({ ruta }) {
     // case 'tienda': return <Tienda ruta={ruta} />
     // case 'producto': return <Detalle id={ruta.id} />
     case 'formula-magistral': return <FormulaMagistral />
+    case 'especialidad': return <Especialidad id={ruta.id} />
+    case 'acceso-medicos': return <AccesoMedicos />
     case 'sedes': return <Sedes />
     case 'contacto': return <Contacto />
     // case 'favoritos': return <Favoritos />
@@ -26,8 +33,15 @@ function Pagina({ ruta }) {
   }
 }
 
+const TITULO = 'QBD Farmacia Magistral | Fórmulas magistrales'
+const TITULOS = { 'formula-magistral': 'Fórmula magistral', sedes: 'Sedes', contacto: 'Contacto', 'acceso-medicos': 'Solicitar acceso', medicos: 'Portal de médicos' }
+
 export default function App() {
   const ruta = useRuta()
+  useEffect(() => {
+    const t = ruta.pagina === 'especialidad' ? (ESPECIALIDADES.find((e) => e.id === ruta.id) ?? ESPECIALIDADES[0]).titulo : TITULOS[ruta.pagina]
+    document.title = t ? `${t} | QBD Farmacia Magistral` : TITULO
+  }, [ruta.pagina, ruta.id])
   return (
     <TiendaProvider>
       <SesionMedicoProvider>
@@ -41,6 +55,7 @@ export default function App() {
       <Pie />
       {/* Tienda en pausa: <PanelCarrito /> <AvisoAgregado /> */}
       {ruta.pagina !== 'medicos' && <WhatsAppFlotante />}
+      {ruta.pagina !== 'medicos' && <Asistente />}
       </SesionMedicoProvider>
     </TiendaProvider>
   )

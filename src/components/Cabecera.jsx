@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react'
 import { IcoMenu, IcoCerrar, IcoReceta, IcoUsuario } from './Iconos.jsx'
 import { useMedico } from '../medicos/sesion.jsx'
 import { Avatar } from '../medicos/Portal.jsx'
+import { Campana } from '../medicos/Avisos.jsx'
 import { identificacion, nombrePropio } from '../medicos/formato.js'
 
 /* Logo a color (fondo claro) o en blanco y verde (sobre la cabecera azul) */
@@ -22,6 +23,8 @@ export function Logo({ blanco = false }) {
 const ENLACES_MEDICO = [
   ['medicos', 'Catálogo', ['']],
   ['medicos/pedidos', 'Mis pedidos', ['pedidos', 'pedido']],
+  ['medicos/frecuentes', 'Frecuentes', ['frecuentes']],
+  ['medicos/pacientes', 'Pacientes', ['pacientes']],
   ['medicos/cuenta', 'Mi perfil', ['cuenta', 'editar-perfil', 'contrasena']],
 ]
 
@@ -130,6 +133,7 @@ export default function Cabecera({ ruta }) {
               <IcoCarrito />
               {totalUnidades > 0 && <span className="accion-carrito-num">{totalUnidades}</span>}
             </a>
+            <Campana key={medico.cmp} cmp={medico.cmp} />
             <MenuPerfil medico={medico} salir={salir} />
           </div>
         ) : (

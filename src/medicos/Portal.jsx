@@ -6,11 +6,12 @@ import Catalogo from './Catalogo.jsx'
 import { CarritoMedico, Confirmar } from './Carrito.jsx'
 import { MisPedidos, DetallePedido } from './Pedidos.jsx'
 import { Cuenta, EditarPerfil } from './Cuenta.jsx'
+import { Frecuentes, Pacientes } from './Repetir.jsx'
 import './medicos.css'
 
 /**
  * Portal para médicos y clínicas: #/medicos, #/medicos/carrito, #/medicos/confirmar, #/medicos/pedidos,
- * #/medicos/pedido/12, #/medicos/cuenta, #/medicos/editar-perfil, #/medicos/contrasena.
+ * #/medicos/pedido/12, #/medicos/frecuentes, #/medicos/pacientes, #/medicos/cuenta, #/medicos/editar-perfil, #/medicos/contrasena.
  * Usa la misma API que la app QBD Médicos (api/app-medico).
  */
 export default function PortalMedicos({ ruta }) {
@@ -26,6 +27,8 @@ export default function PortalMedicos({ ruta }) {
     case 'confirmar': pagina = <Confirmar />; break
     case 'pedidos': pagina = <MisPedidos />; break
     case 'pedido': pagina = <DetallePedido id={Number(ruta.partes[2])} />; break
+    case 'frecuentes': pagina = <Frecuentes />; break
+    case 'pacientes': pagina = <Pacientes />; break
     case 'cuenta': pagina = <Cuenta />; break
     case 'editar-perfil': pagina = <EditarPerfil />; break
     case 'contrasena': pagina = <CambiarContrasena />; break
@@ -124,7 +127,7 @@ function Login() {
               </div>
             ))}
           </div>
-          <p className="md-login-acceso">¿Aún no tienes acceso? <a href="#/contacto">Solicítalo aquí</a></p>
+          <p className="md-login-acceso">¿Aún no tienes acceso? <a href="#/acceso-medicos">Solicítalo aquí</a></p>
         </div>
         <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
           <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
