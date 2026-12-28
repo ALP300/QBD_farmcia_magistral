@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
+import { EMPRESA, enlaceWhatsApp, esMarcador } from '../config.js'
+import { sedesActuales } from '../sedes.js'
 import { API_URL } from '../medicos/api.js'
 
 const si = (v) => (esMarcador(v) ? null : v)
@@ -30,8 +31,9 @@ const TEMAS = [
     pregunta: '¿Dónde están?',
     claves: /sede|donde (est|qued|se ub)|direccion|ubica|horario|que hora|abren|atienden|telefono/,
     responder: () => {
-      const datos = SEDES.map((s) => `${s.nombre}${[si(s.direccion), si(s.horario)].filter(Boolean).map((x) => ` · ${x}`).join('')}`)
-      return `Tenemos ${SEDES.length} sedes:\n${datos.join('\n')}${SEDES.some((s) => !si(s.horario)) ? '\nConfirma el horario con nosotros antes de venir.' : ''}`
+      const sedes = sedesActuales()
+      const datos = sedes.map((s) => [s.nombre, s.direccion, s.telefono, s.horario?.join(', ')].filter(Boolean).join(' · '))
+      return `Tenemos ${sedes.length} sedes:\n${datos.join('\n')}${sedes.some((s) => !s.horario?.length) ? '\nConfirma el horario con nosotros antes de venir.' : ''}`
     },
     enlace: ['Ver sedes', '#/sedes'],
   },

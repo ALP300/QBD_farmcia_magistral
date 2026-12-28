@@ -1,4 +1,5 @@
-import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
+import { EMPRESA, enlaceWhatsApp, esMarcador } from '../config.js'
+import { useSedes } from '../sedes.js'
 // import { CATEGORIAS } from '../data/catalogo.js' // tienda en pausa
 import { ESPECIALIDADES } from '../data/especialidades.js'
 import { enlaceEspecialidad } from '../paginas/Especialidad.jsx'
@@ -43,6 +44,7 @@ function Contacto({ icono: I, valor, href, etiqueta }) {
 }
 
 export default function Pie() {
+  const sedes = useSedes()
   const redes = [['Facebook', EMPRESA.facebook], ['Instagram', EMPRESA.instagram], ['TikTok', EMPRESA.tiktok]]
   return (
     <footer className="pie">
@@ -103,7 +105,7 @@ export default function Pie() {
           </ul>
           <h4 className="pie-h4-sep">Sedes</h4>
           <ul className="pie-enlaces">
-            {SEDES.map((s) => (
+            {sedes.map((s) => (
               <li key={s.id}><a href="#/sedes"><IcoPin width={15} height={15} /> {s.nombre}</a></li>
             ))}
           </ul>

@@ -39,42 +39,60 @@ export const LABORATORIO_QBD = {
   video: '', // 'img/laboratorio.mp4' o un enlace de YouTube
 }
 
-// Sedes. Agrega o quita objetos para sumar más sedes.
+// Sedes. Los datos salen del sistema (Administración > Sede): nombre, dirección, teléfono y horario
+// se leen de la API al abrir la web (ver src/sedes.js), y las sedes nuevas aparecen solas.
+// Esta lista solo pone la foto y la ciudad (por el id de la sede en el sistema), el orden,
+// y sirve de respaldo mientras la API responde o si no está disponible.
+// Foto: código de Unsplash o ruta propia (ej. 'img/sede-central.jpg'). Mejor una foto real de la sede.
 export const SEDES = [
   {
-    id: 'central',
+    id: 15,
     nombre: 'Sede Central',
-    ciudad: '[CIUDAD]',
-    direccion: '[DIRECCIÓN SEDE CENTRAL]',
-    referencia: '[REFERENCIA]',
-    horario: '[HORARIO SEDE CENTRAL]',
-    telefono: '[TELÉFONO SEDE CENTRAL]',
-    mapa: '', // enlace de Google Maps
-    // Foto de la sede: código de Unsplash o ruta propia (ej. 'img/sede-central.jpg'). Mejor una foto real de la sede.
+    ciudad: 'Lima',
+    direccion: 'Jr. Guardia civil sur, Urb. Villa Alegre, Surco. - LIMA',
+    telefono: '995575050',
     foto: 'photo-1789108978116-2763682414a4',
     principal: true,
   },
   {
-    id: 'puno',
+    id: 1,
+    nombre: 'Sede Lima',
+    ciudad: 'Lima',
+    direccion: 'SANTIAGO DE SURCO - LIMA',
+    telefono: '',
+    foto: 'photo-1576091358783-a212ec293ff3',
+  },
+  {
+    id: 3,
     nombre: 'Sede Puno',
     ciudad: 'Puno',
-    direccion: '[DIRECCIÓN SEDE PUNO]',
-    referencia: '[REFERENCIA]',
-    horario: '[HORARIO SEDE PUNO]',
-    telefono: '[TELÉFONO SEDE PUNO]',
-    mapa: '',
+    direccion: 'Jr. Tacna Nro. 802 - PUNO',
+    telefono: '995996009',
     foto: 'photo-1631217868264-e5b90bb7e133',
   },
   {
-    id: 'juliaca',
+    id: 2,
     nombre: 'Sede Juliaca',
     ciudad: 'Juliaca',
-    direccion: '[DIRECCIÓN SEDE JULIACA]',
-    referencia: '[REFERENCIA]',
-    horario: '[HORARIO SEDE JULIACA]',
-    telefono: '[TELÉFONO SEDE JULIACA]',
-    mapa: '',
+    direccion: 'Jr. Ica 159 JULIACA - PUNO',
+    telefono: '995996006',
     foto: 'photo-1696861308115-54a5e5a134b0',
+  },
+  {
+    id: 4,
+    nombre: 'Sede Tacna',
+    ciudad: 'Tacna',
+    direccion: 'ASOC. LAS PALMERAS Mz. A LtE 2 - TACNA',
+    telefono: '940423958',
+    foto: 'photo-1631217871099-88310a909a32',
+  },
+  {
+    id: 12,
+    nombre: 'Sede Sicuani',
+    ciudad: 'Sicuani',
+    direccion: 'Av. Manuel Callo Nro. 222, SICUANI - CUSCO',
+    telefono: '984369646',
+    foto: 'photo-1582719471384-894fbb16e074',
   },
 ]
 

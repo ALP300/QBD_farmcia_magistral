@@ -99,7 +99,7 @@ En la web aparecen resaltados en amarillo, como `[WHATSAPP]`.
 | Autorización sanitaria, razón social, RUC | `registroSanitario`, `razonSocial`, `ruc` |
 | Facebook, Instagram, TikTok | `facebook`, `instagram`, `tiktok` |
 | Libro de Reclamaciones virtual (obligatorio en Perú) | `libroReclamaciones` |
-| Por sede: ciudad (Central), dirección, referencia, horario, teléfono, enlace de Google Maps | `SEDES` |
+| Sedes: dirección, teléfono y horario salen del sistema QBD (Administración > Sede, `GET api/web/sedes`); aquí solo la foto, la ciudad y el respaldo | `SEDES` |
 
 ### 3. Imágenes
 El logo y los banners están en `public/img/` y salen de los archivos del sistema interno (`logo_qbd34.png`, `logo_qbd32.png`, `logo_farmacia.png`). Si tienes el logo en mejor calidad (SVG o PNG con fondo transparente), reemplaza `public/img/logo-qbd.png`.

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
+import { EMPRESA, enlaceWhatsApp, esMarcador } from '../config.js'
+import { useSedes } from '../sedes.js'
 import { PRODUCTOS } from '../data/catalogo.js'
 import { useTienda } from '../tienda.jsx'
 import { PasosFormula, foto, useRevelar, SedeTarjeta } from './Inicio.jsx'
@@ -13,7 +14,8 @@ const M = ({ v }) => <span className={esMarcador(v) ? 'marcador' : ''}>{v}</span
 
 /* ---------------- Formulario de cotización (reutilizable) ---------------- */
 export function FormCotizar() {
-  const [d, setD] = useState({ nombre: '', para: 'Persona', sede: SEDES[0]?.nombre ?? '', detalle: '' })
+  const sedes = useSedes()
+  const [d, setD] = useState({ nombre: '', para: 'Persona', sede: sedes[0]?.nombre ?? '', detalle: '' })
   const [res, setRes] = useState(null)
   const cambiar = (e) => setD((x) => ({ ...x, [e.target.name]: e.target.value }))
   const enviar = (e) => {
@@ -46,7 +48,7 @@ export function FormCotizar() {
         <div className="campo">
           <label htmlFor="ct-sede">Entrega</label>
           <select id="ct-sede" name="sede" value={d.sede} onChange={cambiar}>
-            {SEDES.map((s) => <option key={s.id}>{s.nombre}</option>)}
+            {sedes.map((s) => <option key={s.id}>{s.nombre}</option>)}
             <option>Delivery</option>
           </select>
         </div>
@@ -210,6 +212,7 @@ export function FormulaMagistral() {
 
 /* ---------------- Sedes ---------------- */
 export function Sedes() {
+  const sedes = useSedes()
   useRevelar()
   const wa = enlaceWhatsApp('Hola QBD, quiero saber en qué sede puedo recoger mi fórmula.')
   return (
@@ -222,7 +225,7 @@ export function Sedes() {
           <h1>Nuestras sedes</h1>
           <p>Lleva tu receta a cualquiera de nuestras sedes o envíala por WhatsApp y elige dónde recogerla.</p>
           <div className="sedes-hero-datos">
-            <span><IcoPin width={18} height={18} /> {SEDES.length} sedes</span>
+            <span><IcoPin width={18} height={18} /> {sedes.length} sedes</span>
             <span><IcoReloj width={18} height={18} /> Atención presencial</span>
             <span><IcoWhatsApp width={18} height={18} /> Cotiza por WhatsApp</span>
           </div>
@@ -232,7 +235,7 @@ export function Sedes() {
       <section className="sedes-lista-seccion">
         <div className="contenedor">
           <div className="sedes-tarjetas">
-            {SEDES.map((s, n) => <SedeTarjeta key={s.id} s={s} n={n} />)}
+            {sedes.map((s, n) => <SedeTarjeta key={s.id} s={s} n={n} />)}
           </div>
           <div className="sedes-ayuda" data-revelar>
             <div>
@@ -251,6 +254,7 @@ export function Sedes() {
 
 /* ---------------- Contacto ---------------- */
 export function Contacto() {
+  const sedes = useSedes()
   useRevelar()
   const wa = enlaceWhatsApp('Hola QBD, tengo una consulta.')
   const tel = !esMarcador(EMPRESA.telefono) ? `tel:${String(EMPRESA.telefono).replace(/[^\d+]/g, '')}` : null
@@ -259,7 +263,7 @@ export function Contacto() {
     [IcoWhatsApp, 'WhatsApp', EMPRESA.whatsappVisible, 'Escríbenos', wa, 'canal-verde'],
     [IcoTel, 'Teléfono', EMPRESA.telefono, 'Llámanos', tel, 'canal-azul'],
     [IcoCorreo, 'Correo', EMPRESA.correo, 'Envíanos un correo', correo, 'canal-azul'],
-    [IcoPin, 'Sedes', SEDES.map((x) => x.nombre.replace('Sede ', '')).join(', '), 'Ver sedes', '#/sedes', 'canal-verde'],
+    [IcoPin, 'Sedes', sedes.map((x) => x.nombre.replace('Sede ', '')).join(', '), 'Ver sedes', '#/sedes', 'canal-verde'],
   ]
   return (
     <>

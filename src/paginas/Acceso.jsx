@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { SEDES, enlaceWhatsApp } from '../config.js'
+import { enlaceWhatsApp } from '../config.js'
+import { sedesActuales, useSedes } from '../sedes.js'
 import { AvisoWhatsApp } from '../components/Carrito.jsx'
 import { IcoWhatsApp } from '../components/Iconos.jsx'
 import { foto, useRevelar } from './Inicio.jsx'
 
-const VACIO = { nombre: '', numero: '', especialidad: '', contacto: '', celular: '', correo: '', sede: SEDES[0]?.nombre ?? '' }
+const VACIO = { nombre: '', numero: '', especialidad: '', contacto: '', celular: '', correo: '', sede: '' }
 
 /** Solicitud de acceso al portal para médicos y clínicas nuevas: llega a QBD por WhatsApp. */
 export default function AccesoMedicos() {
   useRevelar()
   const [clinica, setClinica] = useState(false)
-  const [d, setD] = useState(VACIO)
+  const sedes = useSedes()
+  const [d, setD] = useState(() => ({ ...VACIO, sede: sedesActuales()[0]?.nombre ?? '' }))
   const [res, setRes] = useState(null)
   const cambiar = (e) => {
     setD((x) => ({ ...x, [e.target.name]: e.target.value }))
@@ -94,7 +96,7 @@ export default function AccesoMedicos() {
           <div className="campo">
             <label htmlFor="ac-sede">Sede de QBD más cercana</label>
             <select id="ac-sede" name="sede" value={d.sede} onChange={cambiar}>
-              {SEDES.map((s) => <option key={s.id}>{s.nombre}</option>)}
+              {sedes.map((s) => <option key={s.id}>{s.nombre}</option>)}
             </select>
           </div>
           <button type="submit" className="btn btn-verde btn-bloque"><IcoWhatsApp width={18} height={18} /> Enviar solicitud</button>

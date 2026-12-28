@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTienda } from '../tienda.jsx'
 import { soles } from '../data/catalogo.js'
-import { EMPRESA, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
+import { EMPRESA, enlaceWhatsApp, esMarcador } from '../config.js'
+import { useSedes } from '../sedes.js'
 import { ProductoImagen } from './Producto.jsx'
 import { IcoCerrar, IcoMas, IcoMenos, IcoBasura, IcoWhatsApp, IcoCarrito } from './Iconos.jsx'
 
@@ -84,8 +85,9 @@ export function PanelCarrito() {
 
 /* Página #/carrito: resumen y pedido por WhatsApp */
 export function PaginaCarrito() {
+  const sedes = useSedes()
   const { lineas, subtotal, hayCotizar, vaciar } = useTienda()
-  const [datos, setDatos] = useState({ nombre: '', entrega: SEDES[0]?.nombre ?? 'Delivery', direccion: '', nota: '' })
+  const [datos, setDatos] = useState({ nombre: '', entrega: sedes[0]?.nombre ?? 'Delivery', direccion: '', nota: '' })
   const [resultado, setResultado] = useState(null)
   const cambiar = (e) => setDatos((d) => ({ ...d, [e.target.name]: e.target.value }))
   const esDelivery = datos.entrega === 'Delivery'
@@ -130,7 +132,7 @@ export function PaginaCarrito() {
             <div className="campo">
               <label htmlFor="co-entrega">Entrega</label>
               <select id="co-entrega" name="entrega" value={datos.entrega} onChange={cambiar}>
-                {SEDES.map((s) => <option key={s.id} value={s.nombre}>Recojo en {s.nombre}</option>)}
+                {sedes.map((s) => <option key={s.id} value={s.nombre}>Recojo en {s.nombre}</option>)}
                 <option value="Delivery">Delivery</option>
               </select>
             </div>

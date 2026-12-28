@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIAS } from '../data/catalogo.js'
 // import { PRODUCTOS } from '../data/catalogo.js' // tienda en pausa
-import { EMPRESA, LABORATORIO_QBD, SEDES, enlaceWhatsApp, esMarcador } from '../config.js'
+import { EMPRESA, LABORATORIO_QBD, enlaceWhatsApp, esMarcador } from '../config.js'
+import { useSedes } from '../sedes.js'
 import { ICONOS_CATEGORIA } from '../components/Producto.jsx'
 // import { ProductoCard } from '../components/Producto.jsx' // tienda en pausa
 import { IcoFlecha, IcoWhatsApp, IcoEscudo, IcoReceta, IcoPin, IcoReloj, IcoUsuario, IcoTel } from '../components/Iconos.jsx'
@@ -24,6 +25,7 @@ const FOTO_AREA = {
 
 /** Aparición suave de los bloques al bajar por la página (respeta «reducir movimiento»). */
 export function useRevelar() {
+  const sedes = useSedes() // las sedes que llegan de la API agregan bloques nuevos
   useEffect(() => {
     const els = document.querySelectorAll('[data-revelar]')
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -42,7 +44,7 @@ export function useRevelar() {
     )
     els.forEach((e) => obs.observe(e))
     return () => obs.disconnect()
-  }, [])
+  }, [sedes])
 }
 
 /* ---------------- Carrusel principal ---------------- */
@@ -443,9 +445,10 @@ export function SedeTarjeta({ s, n = 0 }) {
       <div className="sede-cuerpo">
         <h3>{s.nombre}</h3>
         <ul className="sede-lista">
-          <li><IcoPin width={18} height={18} /><span className={esMarcador(s.direccion) ? 'marcador' : ''}>{s.direccion}</span></li>
-          <li><IcoReloj width={18} height={18} /><span className={esMarcador(s.horario) ? 'marcador' : ''}>{s.horario}</span></li>
-          <li><IcoTel width={18} height={18} /><span className={esMarcador(s.telefono) ? 'marcador' : ''}>{s.telefono}</span></li>
+          {/* Un dato que falta en el sistema no se muestra */}
+          {s.direccion && <li><IcoPin width={18} height={18} /><span>{s.direccion}</span></li>}
+          {s.horario?.length > 0 && <li><IcoReloj width={18} height={18} /><span>{s.horario.map((h) => <span key={h} className="sede-horario">{h}</span>)}</span></li>}
+          {s.telefono && <li><IcoTel width={18} height={18} /><span>{s.telefono}</span></li>}
         </ul>
         <div className="sede-acciones">
           {mapa ? (
@@ -461,6 +464,7 @@ export function SedeTarjeta({ s, n = 0 }) {
 }
 
 function SedesResumen() {
+  const sedes = useSedes()
   return (
     <section className="seccion seccion-sedes">
       <div className="contenedor">
@@ -473,7 +477,7 @@ function SedesResumen() {
           <a href="#/sedes" className="ver-todo">Ver todas las sedes <IcoFlecha width={16} height={16} /></a>
         </div>
         <div className="sedes-tarjetas">
-          {SEDES.map((s, n) => <SedeTarjeta key={s.id} s={s} n={n} />)}
+          {sedes.map((s, n) => <SedeTarjeta key={s.id} s={s} n={n} />)}
         </div>
       </div>
     </section>
