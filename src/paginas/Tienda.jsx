@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CATEGORIAS, PRODUCTOS, categoriaPorId } from '../data/catalogo.js'
 import { ProductoCard } from '../components/Producto.jsx'
-import { ir } from '../tienda.jsx'
+import { ir } from '../rutas.js'
 
 const normalizar = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
@@ -35,7 +35,7 @@ export default function Tienda({ ruta }) {
   return (
     <div className="contenedor pagina">
       <nav className="migas" aria-label="Ruta">
-        <a href="#/">Inicio</a> / <a href="#/tienda">Tienda</a>
+        <a href="/">Inicio</a> / <a href="/tienda">Tienda</a>
         {(categoria || ofertas) && <> / <span>{titulo}</span></>}
       </nav>
       <div className="tienda-cabeza">
@@ -84,7 +84,7 @@ export default function Tienda({ ruta }) {
           <div className="filtros-promo">
             <strong>¿No encuentras tu producto?</strong>
             <p>Lo preparamos con tu receta.</p>
-            <a href="#/formula-magistral" className="btn btn-verde btn-chico">Cotizar receta</a>
+            <a href="/formula-magistral" className="btn btn-verde btn-chico">Cotizar receta</a>
           </div>
         </aside>
 
@@ -97,7 +97,7 @@ export default function Tienda({ ruta }) {
             <div className="vacio">
               <p><strong>No encontramos productos con esos filtros.</strong></p>
               <p>Prueba con otra búsqueda o cotiza una fórmula magistral.</p>
-              <a href="#/tienda" className="btn btn-primario">Ver todos</a>
+              <a href="/tienda" className="btn btn-primario">Ver todos</a>
             </div>
           )}
         </section>

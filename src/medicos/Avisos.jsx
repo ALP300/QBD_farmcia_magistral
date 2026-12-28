@@ -1,3 +1,4 @@
+import { ir } from '../rutas.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { Ico, Icono } from './Pedidos.jsx'
@@ -67,7 +68,7 @@ export function Campana({ cmp }) {
           const n = new Notification(`Pedido #${a.id}`, { body: TEXTO[a.estado], icon: 'favicon.png', tag: a.clave })
           n.onclick = () => {
             window.focus()
-            window.location.hash = `/medicos/pedido/${a.id}`
+            ir(`/medicos/pedido?id=${a.id}`)
             n.close()
           }
         } catch {
@@ -125,7 +126,7 @@ export function Campana({ cmp }) {
             <ul>
               {avisos.map((a) => (
                 <li key={a.clave}>
-                  <a href={`#/medicos/pedido/${a.id}`} className={a.leido ? '' : 'nuevo'} onClick={() => abrirAviso(a)}>
+                  <a href={`/medicos/pedido?id=${a.id}`} className={a.leido ? '' : 'nuevo'} onClick={() => abrirAviso(a)}>
                     <span style={{ color: colorEstado(a.estado) }}><Icono d={a.estado === 'LISTO' || a.estado === 'ENTREGADO' ? Ico.check : Ico.caja} tamano={18} /></span>
                     <span><strong>Pedido #{a.id} · {ESTADOS[a.estado]?.texto}</strong><small>{TEXTO[a.estado]}</small></span>
                   </a>

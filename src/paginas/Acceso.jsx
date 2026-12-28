@@ -46,7 +46,7 @@ export default function AccesoMedicos() {
       <span className="cabecera-pagina-velo" aria-hidden="true" />
       <div className="contenedor cabecera-pagina-grid">
         <div className="fm-hero-texto">
-          <nav className="migas migas-claro" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Solicitar acceso</span></nav>
+          <nav className="migas migas-claro" aria-label="Ruta"><a href="/">Inicio</a> / <span>Solicitar acceso</span></nav>
           <h1>Quiero ser médico QBD</h1>
           <p>Solicita tu acceso al portal y pide las fórmulas de tus pacientes en línea.</p>
           <ol className="acceso-pasos">
@@ -54,7 +54,7 @@ export default function AccesoMedicos() {
             <li><b>2</b><span>QBD verifica tu CMP o los datos de tu clínica.</span></li>
             <li><b>3</b><span>Recibes tu contraseña temporal e ingresas al portal.</span></li>
           </ol>
-          <p className="acceso-ya">¿Ya tienes acceso? <a href="#/medicos">Ingresa aquí</a></p>
+          <p className="acceso-ya">¿Ya tienes acceso? <a href="/medicos">Ingresa aquí</a></p>
         </div>
         <form className="form-tarjeta" onSubmit={enviar}>
           <h2>Solicita tu acceso</h2>

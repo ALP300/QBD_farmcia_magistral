@@ -121,12 +121,12 @@ export default function Catalogo() {
           </div>
         </div>
         <nav className="md-accesos" aria-label="Accesos rápidos">
-          <a href="#/medicos/carrito" className={totalUnidades > 0 ? 'destacado' : ''}>
+          <a href="/medicos/carrito" className={totalUnidades > 0 ? 'destacado' : ''}>
             <span className="md-accesos-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2.5 3h2.6l2.4 11.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6" /></svg></span>
             <strong>{totalUnidades > 0 ? soles(totalEstimado) : 'Vacío'}</strong>
             <small>{totalUnidades > 0 ? `Carrito · ${totalUnidades} ${totalUnidades === 1 ? 'producto' : 'productos'}` : 'Tu carrito'}</small>
           </a>
-          <a href="#/medicos/pedidos">
+          <a href="/medicos/pedidos">
             <span className="md-accesos-icono"><Icono d={Ico.reloj} tamano={22} /></span>
             <strong>{enCurso ?? '…'}</strong>
             <small>{enCurso === 1 ? 'Pedido en curso' : 'Pedidos en curso'}</small>

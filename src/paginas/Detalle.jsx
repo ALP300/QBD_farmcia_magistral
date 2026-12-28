@@ -14,7 +14,7 @@ export default function Detalle({ id }) {
     return (
       <div className="contenedor pagina vacio">
         <p><strong>No encontramos este producto.</strong></p>
-        <a href="#/tienda" className="btn btn-primario">Volver a la tienda</a>
+        <a href="/tienda" className="btn btn-primario">Volver a la tienda</a>
       </div>
     )
   }
@@ -28,7 +28,7 @@ export default function Detalle({ id }) {
   return (
     <div className="contenedor pagina">
       <nav className="migas" aria-label="Ruta">
-        <a href="#/">Inicio</a> / <a href={`#/tienda?cat=${p.categoria}`}>{cat?.nombre}</a> / <span>{p.nombre}</span>
+        <a href="/">Inicio</a> / <a href={`/tienda?cat=${p.categoria}`}>{cat?.nombre}</a> / <span>{p.nombre}</span>
       </nav>
       <div className="detalle">
         <div className="detalle-media">
@@ -36,7 +36,7 @@ export default function Detalle({ id }) {
           {dcto > 0 && <span className="badge badge-oferta detalle-badge">-{dcto}%</span>}
         </div>
         <div className="detalle-info">
-          <a href={`#/tienda?cat=${p.categoria}`} className="card-cat">{cat?.nombre}</a>
+          <a href={`/tienda?cat=${p.categoria}`} className="card-cat">{cat?.nombre}</a>
           <h1>{p.nombre}</h1>
           <p className="detalle-pres">Presentación: <strong>{p.presentacion}</strong></p>
           <div className="detalle-precio">
@@ -53,7 +53,7 @@ export default function Detalle({ id }) {
 
           {cotizar ? (
             <div className="detalle-acciones">
-              <a href="#/formula-magistral" className="btn btn-primario"><IcoReceta width={18} height={18} /> Cotizar con mi receta</a>
+              <a href="/formula-magistral" className="btn btn-primario"><IcoReceta width={18} height={18} /> Cotizar con mi receta</a>
             </div>
           ) : (
             <div className="detalle-acciones">
@@ -70,7 +70,7 @@ export default function Detalle({ id }) {
               </button>
             </div>
           )}
-          <a href={wa || '#/contacto'} className="detalle-wa" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
+          <a href={wa || '/contacto'} className="detalle-wa" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
             <IcoWhatsApp width={18} height={18} /> ¿Dudas? Consulta a un químico farmacéutico
           </a>
           <ul className="detalle-garantias">

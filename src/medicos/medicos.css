@@ -1,4 +1,4 @@
-/* Portal de médicos y clínicas (#/medicos). Usa la paleta y las variables de styles.css. */
+/* Portal de médicos y clínicas (/medicos). Usa la paleta y las variables de styles.css. */
 .md { background: var(--gris); min-height: 70vh; }
 .md-cuerpo { padding-block: 28px 56px; }
 .md h1 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); }

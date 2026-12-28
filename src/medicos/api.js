@@ -16,6 +16,11 @@ export class ApiError extends Error {
 let token = null
 let alExpirar = null
 
+/** Token del médico con sesión (lo usa también el módulo Clínica). */
+export const tokenMedico = () => token
+/** El servidor rechazó el token del médico: cierra su sesión. */
+export const medicoVencido = () => alExpirar?.()
+
 export function usarToken(t) {
   token = t
 }
@@ -25,12 +30,13 @@ export function alSesionInvalida(fn) {
   alExpirar = fn
 }
 
-async function pedir(metodo, ruta, cuerpo) {
+/** Petición a la API. `ruta` va después de /api/. Sirve para todas las sesiones (médico, asistente, paciente). */
+export async function enviar(metodo, ruta, cuerpo, { token, alVencer } = {}) {
   const controlador = new AbortController()
   const temporizador = setTimeout(() => controlador.abort(), TIEMPO_ESPERA_MS)
   let res
   try {
-    res = await fetch(`${API_URL}/app-medico/${ruta}`, {
+    res = await fetch(`${API_URL}/${ruta}`, {
       method: metodo,
       headers: {
         Accept: 'application/json',
@@ -62,7 +68,7 @@ async function pedir(metodo, ruta, cuerpo) {
   }
 
   if (!res.ok) {
-    if (res.status === 401 && token && ruta !== 'login') alExpirar?.()
+    if (res.status === 401 && token) alVencer?.()
     const mensaje =
       (datos && (datos.message || datos.title)) ||
       (res.status === 401
@@ -75,7 +81,10 @@ async function pedir(metodo, ruta, cuerpo) {
   return datos
 }
 
-function query(params) {
+const pedir = (metodo, ruta, cuerpo) =>
+  enviar(metodo, `app-medico/${ruta}`, cuerpo, { token, alVencer: ruta === 'login' ? undefined : alExpirar })
+
+export function query(params) {
   const partes = Object.entries(params)
     .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)

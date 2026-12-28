@@ -1,3 +1,4 @@
+import { ir } from '../rutas.js'
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { MAX_CANTIDAD, MAX_OBS_ITEM, useMedico } from './sesion.jsx'
@@ -15,7 +16,7 @@ export function CarritoMedico() {
       <div className="md-vacio md-tarjeta">
         <h1>Tu carrito está vacío</h1>
         <p className="md-suave">Agrega productos desde el catálogo para armar tu pedido.</p>
-        <a href="#/medicos" className="md-btn">Ir al catálogo</a>
+        <a href="/medicos" className="md-btn">Ir al catálogo</a>
       </div>
     )
   }
@@ -44,7 +45,7 @@ export function CarritoMedico() {
                     {soles(x.producto.precio)} c/u
                   </p>
                 </div>
-                <button type="button" className="md-enlace md-enlace-peligro" onClick={() => quitar(x.producto.id)} aria-label={`Quitar ${x.producto.producto}`}>
+                <button type="button" className="md-enlace md-enlace-peligro" onClick={() => confirmar('¿Quitar este producto?', `«${x.producto.producto}» saldrá de tu carrito.`, () => quitar(x.producto.id), { aceptar: 'Quitar', destructivo: true })} aria-label={`Quitar ${x.producto.producto}`}>
                   Quitar
                 </button>
               </div>
@@ -84,8 +85,8 @@ export function CarritoMedico() {
           <p className="md-nota">
             Precio de tu lista. QBD confirma el precio final{hayPrecioPorConsultar ? ' y el de los productos "Consultar"' : ''}.
           </p>
-          <a href="#/medicos/confirmar" className="md-btn md-btn-ancho md-btn-verde">Continuar con el pedido</a>
-          <a href="#/medicos" className="md-btn md-btn-ancho md-btn-fantasma">Seguir agregando</a>
+          <a href="/medicos/confirmar" className="md-btn md-btn-ancho md-btn-verde">Continuar con el pedido</a>
+          <a href="/medicos" className="md-btn md-btn-ancho md-btn-fantasma">Seguir agregando</a>
           <GuardarFrecuente lineas={items.map((x) => ({ productoId: x.producto.id, nombre: x.producto.producto, cantidad: x.cantidad, observacion: x.observacion }))} />
         </aside>
       </div>
@@ -137,7 +138,7 @@ export function Confirmar() {
     return (
       <div className="md-vacio md-tarjeta">
         <h1>No hay productos para pedir</h1>
-        <a href="#/medicos" className="md-btn">Ir al catálogo</a>
+        <a href="/medicos" className="md-btn">Ir al catálogo</a>
       </div>
     )
   }
@@ -155,13 +156,24 @@ export function Confirmar() {
     cambiarPaciente({ elegido: null }) // cada sede tiene sus pacientes
   }
 
-  async function enviar(e) {
+  function enviar(e) {
     e.preventDefault()
     const buscarEnSede = conBusqueda && sedePropia
     const errorDePaciente = errorPaciente(paciente, buscarEnSede)
     if (errorDePaciente) return setError(errorDePaciente)
     const registrado = buscarEnSede && paciente.modo === 'registrado'
     setError(null)
+    const unidades = items.reduce((s, x) => s + x.cantidad, 0)
+    const nombre = registrado ? paciente.elegido?.nombre : paciente.nombre.trim()
+    confirmar(
+      '¿Enviar el pedido?',
+      [`${unidades} ${unidades === 1 ? 'unidad' : 'unidades'}`, `total estimado ${soles(totalEstimado)}`, sedeActual && `sede ${nombrePropio(sedeActual.nombre)}`, nombre && `paciente ${nombrePropio(nombre)}`].filter(Boolean).join(' · '),
+      () => crear(registrado),
+      { aceptar: 'Sí, enviar', cancelar: 'Revisar', verde: true },
+    )
+  }
+
+  async function crear(registrado) {
     setEnviando(true)
     try {
       const pedido = await api.crearPedido({
@@ -173,7 +185,7 @@ export function Confirmar() {
         items: items.map((x) => ({ productoId: x.producto.id, cantidad: x.cantidad, observacion: x.observacion.trim() || null })),
       })
       vaciar()
-      window.location.hash = `/medicos/pedido/${pedido.id}`
+      ir(`/medicos/pedido?id=${pedido.id}`)
       const wa = enlaceWhatsappSede(pedido, medico)
       if (wa) {
         confirmar(
@@ -196,7 +208,7 @@ export function Confirmar() {
     <form onSubmit={enviar} noValidate>
       <section className="md-encabezado md-encabezado-pasos">
         <div>
-          <a href="#/medicos/carrito" className="md-volver-claro"><Icono d="M15 6l-6 6 6 6" tamano={16} /> Volver al carrito</a>
+          <a href="/medicos/carrito" className="md-volver-claro"><Icono d="M15 6l-6 6 6 6" tamano={16} /> Volver al carrito</a>
           <h1>Confirmar pedido</h1>
           <span>Revisa los datos y envíalo a QBD.</span>
         </div>
@@ -286,7 +298,7 @@ export function Confirmar() {
           <button type="submit" className="md-btn md-btn-ancho md-btn-verde md-btn-enviar" disabled={enviando}>
             {enviando ? 'Enviando…' : <>Enviar pedido <Icono d="M5 12h14M13 6l6 6-6 6" tamano={18} /></>}
           </button>
-          <a href="#/medicos/carrito" className="md-resumen2-editar">Editar productos</a>
+          <a href="/medicos/carrito" className="md-resumen2-editar">Editar productos</a>
           <p className="md-nota">El precio final lo confirma QBD al preparar tu pedido.</p>
         </aside>
       </div>

@@ -1,32 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
 import { productoPorId } from './data/catalogo.js'
 
-/* ---------------- Rutas por hash: #/tienda?cat=faciales ---------------- */
-function leerRuta() {
-  // QBD_RUTA la ponen las páginas de especialidad (especialidades/*.html)
-  const h = window.location.hash.replace(/^#\/?/, '') || (window.location.hash ? '' : window.QBD_RUTA ?? '')
-  const [camino, qs = ''] = h.split('?')
-  const partes = camino.split('/').filter(Boolean)
-  return { pagina: partes[0] || 'inicio', id: partes[1], partes, query: Object.fromEntries(new URLSearchParams(qs)) }
-}
-
-export function useRuta() {
-  const [ruta, setRuta] = useState(leerRuta)
-  useEffect(() => {
-    const cambio = () => {
-      setRuta(leerRuta())
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }
-    window.addEventListener('hashchange', cambio)
-    return () => window.removeEventListener('hashchange', cambio)
-  }, [])
-  return ruta
-}
-
-export const ir = (destino) => {
-  window.location.hash = destino
-}
-
 /* ---------------- Carrito y favoritos (se guardan en el navegador) ---------------- */
 const Ctx = createContext(null)
 

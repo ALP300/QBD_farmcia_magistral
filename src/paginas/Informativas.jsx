@@ -95,7 +95,7 @@ export function FormulaMagistral() {
         <div className="contenedor cabecera-pagina-grid">
           <div className="fm-hero-texto">
             <span className="fm-sello"><IcoCapsula width={16} height={16} /> Preparado por químicos farmacéuticos</span>
-            <nav className="migas migas-claro" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Fórmula magistral</span></nav>
+            <nav className="migas migas-claro" aria-label="Ruta"><a href="/">Inicio</a> / <span>Fórmula magistral</span></nav>
             <h1>Fórmulas magistrales a la medida de tu receta</h1>
             <p>
               Un medicamento preparado de forma individual para ti, con la dosis, la forma y la base que
@@ -198,7 +198,7 @@ export function FormulaMagistral() {
             <div className="faq-ayuda-texto">
               <strong>¿Tienes otra pregunta?</strong>
               <p>Escríbenos y un químico farmacéutico te responde.</p>
-              <a href={enlaceWhatsApp('Hola QBD, tengo una consulta sobre una fórmula magistral.') || '#/contacto'} className="btn btn-verde" target="_blank" rel="noopener">
+              <a href={enlaceWhatsApp('Hola QBD, tengo una consulta sobre una fórmula magistral.') || '/contacto'} className="btn btn-verde" target="_blank" rel="noopener">
                 <IcoWhatsApp width={18} height={18} /> Escríbenos por WhatsApp
               </a>
             </div>
@@ -221,7 +221,7 @@ export function Sedes() {
         <img className="cabecera-pagina-fondo" src={foto('photo-1765031092161-a9ebe556117e', 1800)} alt="" />
         <span className="cabecera-pagina-velo" aria-hidden="true" />
         <div className="contenedor">
-          <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Sedes</span></nav>
+          <nav className="migas" aria-label="Ruta"><a href="/">Inicio</a> / <span>Sedes</span></nav>
           <h1>Nuestras sedes</h1>
           <p>Lleva tu receta a cualquiera de nuestras sedes o envíala por WhatsApp y elige dónde recogerla.</p>
           <div className="sedes-hero-datos">
@@ -242,7 +242,7 @@ export function Sedes() {
               <strong>¿No sabes qué sede te queda mejor?</strong>
               <p>Escríbenos y te ayudamos a elegir dónde dejar tu receta y recoger tu fórmula.</p>
             </div>
-            <a href={wa || '#/contacto'} className="btn btn-verde" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
+            <a href={wa || '/contacto'} className="btn btn-verde" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
               <IcoWhatsApp width={18} height={18} /> Escríbenos por WhatsApp
             </a>
           </div>
@@ -264,7 +264,7 @@ export function Contacto() {
     [IcoTel, 'Teléfono', EMPRESA.telefono, 'Llámanos', tel, 'canal-azul'],
     correo && [IcoCorreo, 'Correo', EMPRESA.correo, 'Envíanos un correo', correo, 'canal-azul'],
     EMPRESA.facebook && [IcoFacebook, 'Facebook', EMPRESA.nombre, 'Visítanos', EMPRESA.facebook, 'canal-azul'],
-    [IcoPin, 'Sedes', sedes.map((x) => x.nombre.replace('Sede ', '')).join(', '), 'Ver sedes', '#/sedes', 'canal-verde'],
+    [IcoPin, 'Sedes', sedes.map((x) => x.nombre.replace('Sede ', '')).join(', '), 'Ver sedes', '/sedes', 'canal-verde'],
   ].filter(Boolean)
   return (
     <>
@@ -272,7 +272,7 @@ export function Contacto() {
         <img className="cabecera-pagina-fondo" src={foto('photo-1580281657527-47f249e8f4df', 1800)} alt="" style={{ objectPosition: 'center 30%' }} />
         <span className="cabecera-pagina-velo" aria-hidden="true" />
         <div className="contenedor">
-          <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Contacto</span></nav>
+          <nav className="migas" aria-label="Ruta"><a href="/">Inicio</a> / <span>Contacto</span></nav>
           <h1>Contáctanos</h1>
           <p>¿Tienes una receta o una duda? Un químico farmacéutico te atiende por WhatsApp, teléfono o en nuestras sedes.</p>
         </div>
@@ -301,8 +301,8 @@ export function Contacto() {
                 <small>Médicos y clínicas</small>
                 <strong>¿Quieres pedir fórmulas para tus pacientes?</strong>
                 <div className="contacto-medico-botones">
-                  <a href="#/medicos" className="btn btn-blanco">Ingresar al portal</a>
-                  <a href="#/acceso-medicos" className="btn btn-verde">Solicitar acceso</a>
+                  <a href="/medicos" className="btn btn-blanco">Ingresar al portal</a>
+                  <a href="/acceso-medicos" className="btn btn-verde">Solicitar acceso</a>
                 </div>
               </div>
             </div>
@@ -322,7 +322,7 @@ export function Favoritos() {
   const lista = PRODUCTOS.filter((p) => favoritos.includes(p.id))
   return (
     <div className="contenedor pagina">
-      <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Favoritos</span></nav>
+      <nav className="migas" aria-label="Ruta"><a href="/">Inicio</a> / <span>Favoritos</span></nav>
       <h1 className="titulo-pagina">Mis favoritos</h1>
       {lista.length ? (
         <div className="grid-productos">{lista.map((p) => <ProductoCard key={p.id} producto={p} />)}</div>
@@ -330,7 +330,7 @@ export function Favoritos() {
         <div className="vacio">
           <p><strong>Aún no tienes favoritos.</strong></p>
           <p>Toca el corazón de un producto para guardarlo aquí.</p>
-          <a href="#/tienda" className="btn btn-primario">Ir a la tienda</a>
+          <a href="/tienda" className="btn btn-primario">Ir a la tienda</a>
         </div>
       )}
     </div>

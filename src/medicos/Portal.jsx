@@ -1,3 +1,4 @@
+import { ir } from '../rutas.js'
 import { useState } from 'react'
 import { useMedico } from './sesion.jsx'
 import { api } from './api.js'
@@ -7,26 +8,34 @@ import { CarritoMedico, Confirmar } from './Carrito.jsx'
 import { MisPedidos, DetallePedido } from './Pedidos.jsx'
 import { Cuenta, EditarPerfil } from './Cuenta.jsx'
 import { Frecuentes, Pacientes } from './Repetir.jsx'
+import { AsistenteEnPortal, SeccionClinica, esDeClinica } from '../clinica/Profesional.jsx'
+import { useClinica } from '../clinica/sesion.jsx'
 import './medicos.css'
 
 /**
- * Portal para médicos y clínicas: #/medicos, #/medicos/carrito, #/medicos/confirmar, #/medicos/pedidos,
- * #/medicos/pedido/12, #/medicos/frecuentes, #/medicos/pacientes, #/medicos/cuenta, #/medicos/editar-perfil, #/medicos/contrasena.
+ * Portal para médicos y clínicas: /medicos, /medicos/carrito, /medicos/confirmar, /medicos/pedidos,
+ * /medicos/pedido?id=12, /medicos/frecuentes, /medicos/pacientes, /medicos/cuenta, /medicos/editar-perfil, /medicos/contrasena.
  * Usa la misma API que la app QBD Médicos (api/app-medico).
+ * Clínica (src/clinica): /medicos/agenda, /historias, /historia?id=, /receta?paciente=, /horario y /asistentes.
+ * El asistente de un médico entra por aquí mismo y solo ve agenda, pacientes y horario.
  */
 export default function PortalMedicos({ ruta }) {
   const { medico } = useMedico()
+  const { asistente } = useClinica()
   const sub = ruta.partes[1] ?? ''
 
+  if (!medico && asistente) return <AsistenteEnPortal ruta={ruta} />
   if (!medico) return <Login />
   if (medico.debeCambiarContrasena) return <PrimeraContrasena />
+
+  if (esDeClinica(sub)) return <SeccionClinica ruta={ruta} />
 
   let pagina
   switch (sub) {
     case 'carrito': pagina = <CarritoMedico />; break
     case 'confirmar': pagina = <Confirmar />; break
     case 'pedidos': pagina = <MisPedidos />; break
-    case 'pedido': pagina = <DetallePedido id={Number(ruta.partes[2])} />; break
+    case 'pedido': pagina = <DetallePedido id={Number(ruta.query.id)} />; break
     case 'frecuentes': pagina = <Frecuentes />; break
     case 'pacientes': pagina = <Pacientes />; break
     case 'cuenta': pagina = <Cuenta />; break
@@ -77,7 +86,10 @@ export function CampoContrasena({ id, etiqueta, valor, alCambiar, ...resto }) {
 /* ------------------------------ Login ------------------------------ */
 function Login() {
   const { ingresar } = useMedico()
-  const [clinica, setClinica] = useState(false)
+  const { ingresarAsistente } = useClinica()
+  const [modo, setModo] = useState('medico')
+  const clinica = modo === 'clinica'
+  const asistente = modo === 'asistente'
   const [cmp, setCmp] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -86,13 +98,13 @@ function Login() {
   async function enviar(e) {
     e.preventDefault()
     if (!cmp.trim() || !contrasena) {
-      setError(clinica ? 'Ingresa el código de tu clínica y tu contraseña.' : 'Ingresa tu CMP y tu contraseña.')
+      setError(asistente ? 'Ingresa tu documento y tu contraseña.' : clinica ? 'Ingresa el código de tu clínica y tu contraseña.' : 'Ingresa tu CMP y tu contraseña.')
       return
     }
     setError(null)
     setCargando(true)
     try {
-      await ingresar(cmp.toUpperCase(), contrasena)
+      await (asistente ? ingresarAsistente : ingresar)(cmp.trim().toUpperCase(), contrasena)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -101,7 +113,7 @@ function Login() {
   }
 
   const tipo = (valor) => () => {
-    setClinica(valor)
+    setModo(valor)
     setError(null)
   }
 
@@ -127,26 +139,27 @@ function Login() {
               </div>
             ))}
           </div>
-          <p className="md-login-acceso">¿Aún no tienes acceso? <a href="#/acceso-medicos">Solicítalo aquí</a></p>
+          <p className="md-login-acceso">¿Aún no tienes acceso? <a href="/acceso-medicos">Solicítalo aquí</a></p>
         </div>
         <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
           <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
-          <h2>{clinica ? '¡Bienvenidos!' : '¡Bienvenido, doctor!'}</h2>
+          <h2>{clinica ? '¡Bienvenidos!' : asistente ? '¡Te damos la bienvenida!' : '¡Bienvenido, doctor!'}</h2>
           <p className="md-suave">
-            {clinica ? 'Ingresa con el código de tu clínica.' : 'Ingresa con tu CMP.'}
+            {clinica ? 'Ingresa con el código de tu clínica.' : asistente ? 'Ingresa con tu DNI.' : 'Ingresa con tu CMP.'}
           </p>
           <div className="md-segmento" role="radiogroup" aria-label="Tipo de ingreso">
-            <button type="button" role="radio" aria-checked={!clinica} className={!clinica ? 'activo' : ''} onClick={tipo(false)}>Médico</button>
-            <button type="button" role="radio" aria-checked={clinica} className={clinica ? 'activo' : ''} onClick={tipo(true)}>Clínica</button>
+            <button type="button" role="radio" aria-checked={modo === 'medico'} className={modo === 'medico' ? 'activo' : ''} onClick={tipo('medico')}>Médico</button>
+            <button type="button" role="radio" aria-checked={clinica} className={clinica ? 'activo' : ''} onClick={tipo('clinica')}>Clínica</button>
+            <button type="button" role="radio" aria-checked={asistente} className={asistente ? 'activo' : ''} onClick={tipo('asistente')}>Asistente</button>
           </div>
           <MensajeError texto={error} />
           <div className="campo">
-            <label htmlFor="md-cmp">{clinica ? 'Código de la clínica' : 'CMP'}</label>
+            <label htmlFor="md-cmp">{clinica ? 'Código de la clínica' : asistente ? 'DNI o carné' : 'CMP'}</label>
             <input
               id="md-cmp"
               value={cmp}
               onChange={(e) => setCmp(e.target.value)}
-              placeholder={clinica ? 'Ej. CL0001' : 'Ej. 091379'}
+              placeholder={clinica ? 'Ej. CL0001' : asistente ? 'Ej. 45678912' : 'Ej. 091379'}
               autoComplete="username"
               autoCapitalize="characters"
               spellCheck={false}
@@ -156,7 +169,8 @@ function Login() {
           <button className="md-btn md-btn-ancho" type="submit" disabled={cargando}>
             {cargando ? 'Ingresando…' : 'Ingresar'}
           </button>
-          <p className="md-nota">¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.</p>
+          <p className="md-nota">{asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
+          <p className="md-suave">¿Eres paciente? <a href="/clinica">Reserva tu consulta aquí</a></p>
         </form>
       </div>
     </section>
@@ -166,23 +180,30 @@ function Login() {
 /* ------------------------------ Contraseñas ------------------------------ */
 const MIN_CONTRASENA = 6 // AppMedicoReglas.MinContrasena
 
-function FormContrasena({ titulo, intro, etiquetaActual = 'Contraseña actual', alTerminar, pie }) {
-  const { actualizar } = useMedico()
+/** `cambiar(actual, nueva)`: por defecto la del médico; asistentes y pacientes pasan la suya. */
+export function FormContrasena({ titulo, intro, etiquetaActual = 'Contraseña actual', alTerminar, pie, preguntar = false, cambiar }) {
+  const { actualizar, confirmar } = useMedico()
   const [actual, setActual] = useState('')
   const [nueva, setNueva] = useState('')
   const [repetir, setRepetir] = useState('')
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState(null)
 
-  async function guardar(e) {
+  function enviar(e) {
     e.preventDefault()
     if (!actual || !nueva) return setError('Completa todos los campos.')
     if (nueva.trim().length < MIN_CONTRASENA) return setError(`La contraseña nueva debe tener al menos ${MIN_CONTRASENA} caracteres.`)
     if (nueva !== repetir) return setError('Las contraseñas nuevas no coinciden.')
     setError(null)
+    if (!preguntar) return guardar()
+    confirmar('¿Cambiar tu contraseña?', 'La contraseña actual dejará de funcionar.', guardar, { aceptar: 'Sí, cambiar' })
+  }
+
+  async function guardar() {
     setCargando(true)
     try {
-      actualizar(await api.cambiarContrasena(actual, nueva))
+      if (cambiar) await cambiar(actual, nueva)
+      else actualizar(await api.cambiarContrasena(actual, nueva))
       alTerminar?.()
     } catch (err) {
       setError(err.message)
@@ -192,7 +213,7 @@ function FormContrasena({ titulo, intro, etiquetaActual = 'Contraseña actual', 
   }
 
   return (
-    <form className="md-tarjeta md-angosto" onSubmit={guardar} noValidate>
+    <form className="md-tarjeta md-angosto" onSubmit={enviar} noValidate>
       <h2>{titulo}</h2>
       {intro && <p className="md-suave">{intro}</p>}
       <MensajeError texto={error} />
@@ -208,14 +229,14 @@ function FormContrasena({ titulo, intro, etiquetaActual = 'Contraseña actual', 
 }
 
 function PrimeraContrasena() {
-  const { salir } = useMedico()
+  const { cerrarSesion } = useMedico()
   return (
     <div className="contenedor md-cuerpo">
       <FormContrasena
         titulo="Crea tu contraseña"
         intro="QBD te dio una contraseña temporal. Para continuar, crea una contraseña propia."
         etiquetaActual="Contraseña temporal"
-        pie={<button type="button" className="md-enlace md-centro" onClick={salir}>Cerrar sesión</button>}
+        pie={<button type="button" className="md-enlace md-centro" onClick={cerrarSesion}>Cerrar sesión</button>}
       />
     </div>
   )
@@ -225,11 +246,12 @@ function CambiarContrasena() {
   const { avisar } = useMedico()
   return (
     <>
-      <a href="#/medicos/cuenta" className="md-volver">← Mi cuenta</a>
+      <a href="/medicos/cuenta" className="md-volver">← Mi cuenta</a>
       <FormContrasena
         titulo="Cambiar contraseña"
+        preguntar
         alTerminar={() => {
-          window.location.hash = '/medicos/cuenta'
+          ir('/medicos/cuenta')
           avisar('Contraseña actualizada', 'Usa tu contraseña nueva la próxima vez que ingreses.', { tono: 'exito' })
         }}
       />

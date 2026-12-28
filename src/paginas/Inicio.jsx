@@ -62,8 +62,8 @@ function Carrusel() {
             <h2>Fórmulas magistrales <em>hechas para ti</em></h2>
             <p>Preparamos en nuestro laboratorio el medicamento exacto que indica tu receta.</p>
             <div className="slide-botones">
-              <a href="#/formula-magistral" className="btn btn-verde">Cotizar mi receta</a>
-              <a href="#/sedes" className="btn btn-blanco">Ver sedes</a>
+              <a href="/formula-magistral" className="btn btn-verde">Cotizar mi receta</a>
+              <a href="/sedes" className="btn btn-blanco">Ver sedes</a>
             </div>
           </div>
         </div>
@@ -80,8 +80,8 @@ function Carrusel() {
             <h2>Tu tratamiento, preparado <em>a tu medida</em></h2>
             <p>Envíanos la foto de tu receta y un químico farmacéutico te cotiza hoy mismo.</p>
             <div className="slide-botones">
-              <a href="#/formula-magistral" className="btn btn-verde">Cotizar mi receta</a>
-              <a href={wa || '#/contacto'} className="btn btn-blanco" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
+              <a href="/formula-magistral" className="btn btn-verde">Cotizar mi receta</a>
+              <a href={wa || '/contacto'} className="btn btn-blanco" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
                 <IcoWhatsApp width={18} height={18} /> WhatsApp
               </a>
             </div>
@@ -99,7 +99,7 @@ function Carrusel() {
     //         <h2>Cuidado de la piel y vitaminas con descuento</h2>
     //         <p>Protectores solares, sérums, multivitamínicos y más.</p>
     //         <div className="slide-botones">
-    //           <a href="#/tienda?ofertas=1" className="btn btn-azul-osc">Ver ofertas</a>
+    //           <a href="/tienda?ofertas=1" className="btn btn-azul-osc">Ver ofertas</a>
     //         </div>
     //       </div>
     //       <div className="slide-arte slide-arte-iso">
@@ -122,8 +122,8 @@ function Carrusel() {
               <li><IcoCheck /> Sigue el estado de cada pedido</li>
             </ul>
             <div className="slide-botones">
-              <a href="#/medicos" className="btn btn-verde">Ingresar al portal</a>
-              <a href="#/acceso-medicos" className="btn btn-blanco">Solicitar acceso</a>
+              <a href="/medicos" className="btn btn-verde">Ingresar al portal</a>
+              <a href="/acceso-medicos" className="btn btn-blanco">Solicitar acceso</a>
             </div>
           </div>
         </div>
@@ -165,13 +165,13 @@ function Carrusel() {
 /* ---------------- Beneficios ---------------- */
 function Beneficios() {
   const items = [
-    [IcoReceta, 'Fórmulas a medida', 'Preparadas una a una según tu receta', '#/formula-magistral'],
-    [IcoEscudo, 'Q.F. responsable', 'Control de calidad en cada preparado', '#/formula-magistral'],
+    [IcoReceta, 'Fórmulas a medida', 'Preparadas una a una según tu receta', '/formula-magistral'],
+    [IcoEscudo, 'Q.F. responsable', 'Control de calidad en cada preparado', '/formula-magistral'],
     // Tienda en pausa:
     // [IcoCamion, 'Envíos', EMPRESA.coberturaEnvio],
     // [IcoTarjeta, 'Paga fácil', EMPRESA.mediosPago],
-    [IcoPin, 'Atención en sedes', 'Recoge tu fórmula en la sede que elijas', '#/sedes'],
-    [IcoUsuario, 'Portal para médicos', 'Pedidos en línea para médicos y clínicas', '#/medicos'],
+    [IcoPin, 'Atención en sedes', 'Recoge tu fórmula en la sede que elijas', '/sedes'],
+    [IcoUsuario, 'Portal para médicos', 'Pedidos en línea para médicos y clínicas', '/medicos'],
   ]
   return (
     <section className="beneficios">
@@ -200,14 +200,14 @@ function Beneficios() {
 //       <div className="contenedor">
 //         <div className="seccion-cabeza">
 //           <h2>Compra por categoría</h2>
-//           <a href="#/tienda" className="ver-todo">Ver todo <IcoFlecha width={16} height={16} /></a>
+//           <a href="/tienda" className="ver-todo">Ver todo <IcoFlecha width={16} height={16} /></a>
 //         </div>
 //         <div className="cats-grid">
 //           {CATEGORIAS.map((c) => {
 //             const I = ICONOS_CATEGORIA[c.icono]
 //             const n = PRODUCTOS.filter((p) => p.categoria === c.id).length
 //             return (
-//               <a key={c.id} href={c.id === 'formulas' ? '#/formula-magistral' : `#/tienda?cat=${c.id}`} className={`cat-card ${c.id === 'formulas' ? 'cat-card-destacada' : ''}`}>
+//               <a key={c.id} href={c.id === 'formulas' ? '/formula-magistral' : `/tienda?cat=${c.id}`} className={`cat-card ${c.id === 'formulas' ? 'cat-card-destacada' : ''}`}>
 //                 <span className="cat-icono"><I width={30} height={30} /></span>
 //                 <strong>{c.corto}</strong>
 //                 <small>{c.id === 'formulas' ? 'Cotiza tu receta' : `${n} productos`}</small>
@@ -227,13 +227,13 @@ function Areas() {
       <div className="contenedor">
         <div className="seccion-cabeza">
           <h2>Fórmulas para cada necesidad</h2>
-          <a href="#/formula-magistral" className="ver-todo">Cotizar mi receta <IcoFlecha width={16} height={16} /></a>
+          <a href="/formula-magistral" className="ver-todo">Cotizar mi receta <IcoFlecha width={16} height={16} /></a>
         </div>
         <div className="areas-grid">
           {CATEGORIAS.map((c, n) => {
             const I = ICONOS_CATEGORIA[c.icono]
             return (
-              <a key={c.id} href="#/formula-magistral" className="area-card" data-revelar style={{ '--i': n }}>
+              <a key={c.id} href="/formula-magistral" className="area-card" data-revelar style={{ '--i': n }}>
                 {FOTO_AREA[c.id] && <img src={foto(FOTO_AREA[c.id], 480)} alt="" loading="lazy" />}
                 <span className="area-velo" aria-hidden="true" />
                 <span className="area-texto">
@@ -255,21 +255,21 @@ function Banners() {
   return (
     <section className="seccion seccion-sin-arriba">
       <div className="contenedor banners">
-        <a href="#/formula-magistral" className="banner banner-azul banner-con-foto" data-revelar style={{ '--i': 0 }}>
+        <a href="/formula-magistral" className="banner banner-azul banner-con-foto" data-revelar style={{ '--i': 0 }}>
           <img className="banner-foto" src={foto('photo-1552693673-1bf958298935', 900)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Laboratorio QBD</span>
           <strong>Fórmulas dermatológicas</strong>
           <span>Cremas y geles con la concentración exacta de tu receta</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
-        <a href="#/formula-magistral" className="banner banner-verde banner-con-foto" data-revelar style={{ '--i': 1 }}>
+        <a href="/formula-magistral" className="banner banner-verde banner-con-foto" data-revelar style={{ '--i': 1 }}>
           <img className="banner-foto" src={foto('photo-1619218533116-f050e7d91d91', 700)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Tricología</span>
           <strong>Cuidado del cabello</strong>
           <span>Lociones y champús a medida para la caída</span>
           <span className="banner-link">Cotizar <IcoFlecha width={16} height={16} /></span>
         </a>
-        <a href="#/formula-magistral" className="banner banner-claro banner-con-foto" data-revelar style={{ '--i': 2 }}>
+        <a href="/formula-magistral" className="banner banner-claro banner-con-foto" data-revelar style={{ '--i': 2 }}>
           <img className="banner-foto" src={foto('photo-1582486225644-aeacf6aa0b1b', 700)} alt="" loading="lazy" />
           <span className="banner-eyebrow">Bebés y niños</span>
           <strong>Pieles delicadas</strong>
@@ -309,7 +309,7 @@ function Banners() {
 //           {lista.map((p) => <ProductoCard key={p.id} producto={p} />)}
 //         </div>
 //         <div className="centrado">
-//           <a href="#/tienda" className="btn btn-contorno">Ver todos los productos</a>
+//           <a href="/tienda" className="btn btn-contorno">Ver todos los productos</a>
 //         </div>
 //       </div>
 //     </section>
@@ -351,7 +351,7 @@ function BloqueFormula() {
             médico. Ideal cuando el producto comercial no existe en la concentración que necesitas.
           </p>
           <PasosFormula />
-          <a href="#/formula-magistral" className="btn btn-primario">Cotizar mi receta</a>
+          <a href="/formula-magistral" className="btn btn-primario">Cotizar mi receta</a>
         </div>
         <div className="bloque-formula-img" data-revelar style={{ '--i': 1 }}>
           <img src="img/cuidamos-tu-salud.png" alt="QBD Farmacia Magistral. Cuidamos tu salud." loading="lazy" />
@@ -418,8 +418,8 @@ function BloqueMedicos() {
           </ul>
           <p className="bloque-medicos-nota">Ingresa con tu CMP (o el código de tu clínica) y la contraseña que te dio QBD.</p>
           <div className="bloque-medicos-cta">
-            <a href="#/medicos" className="btn btn-primario">Ingresar al portal de médicos</a>
-            <a href="#/acceso-medicos" className="btn btn-contorno">Quiero mi acceso</a>
+            <a href="/medicos" className="btn btn-primario">Ingresar al portal de médicos</a>
+            <a href="/acceso-medicos" className="btn btn-contorno">Quiero mi acceso</a>
           </div>
         </div>
       </div>
@@ -454,7 +454,7 @@ export function SedeTarjeta({ s, n = 0 }) {
           {mapa ? (
             <a href={mapa} target="_blank" rel="noopener" className="btn btn-primario">Cómo llegar</a>
           ) : (
-            <a href="#/sedes" className="btn btn-primario">Ver ubicación</a>
+            <a href="/sedes" className="btn btn-primario">Ver ubicación</a>
           )}
           {tel && <a href={tel} className="btn btn-contorno">Llamar</a>}
         </div>
@@ -474,7 +474,7 @@ function SedesResumen() {
             <h2>Visítanos, estamos cerca de ti</h2>
             <p className="sedes-intro">Lleva tu receta a la sede más cercana o recoge ahí tu fórmula preparada.</p>
           </div>
-          <a href="#/sedes" className="ver-todo">Ver todas las sedes <IcoFlecha width={16} height={16} /></a>
+          <a href="/sedes" className="ver-todo">Ver todas las sedes <IcoFlecha width={16} height={16} /></a>
         </div>
         <div className="sedes-tarjetas">
           {sedes.map((s, n) => <SedeTarjeta key={s.id} s={s} n={n} />)}

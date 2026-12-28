@@ -5,7 +5,7 @@
 //  antes de publicar la web.
 //
 //  Campos de cada producto:
-//   id        texto único, se usa en la URL (#/producto/id)
+//   id        texto único, se usa en la URL (/producto/id)
 //   nombre    nombre visible
 //   categoria id de una categoría de CATEGORIAS
 //   precio    precio en soles (número). null = "Cotizar" (fórmulas a medida)

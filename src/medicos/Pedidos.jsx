@@ -86,7 +86,7 @@ export function MisPedidos() {
             <span className={cargando ? 'md-girando' : ''}><Icono d={Ico.refrescar} tamano={18} /></span>
             {cargando ? 'Actualizando…' : 'Actualizar'}
           </button>
-          <a href="#/medicos" className="md-btn md-btn-verde"><Icono d={Ico.mas} tamano={18} /> Nuevo pedido</a>
+          <a href="/medicos" className="md-btn md-btn-verde"><Icono d={Ico.mas} tamano={18} /> Nuevo pedido</a>
         </div>
       </section>
 
@@ -122,7 +122,7 @@ export function MisPedidos() {
           <span className="md-vacio-icono"><Icono d={Ico.caja} tamano={30} /></span>
           <h2>Aún no tienes pedidos</h2>
           <p className="md-suave">Cuando hagas un pedido, aquí verás su estado y la respuesta de QBD.</p>
-          <a href="#/medicos" className="md-btn">Ir al catálogo</a>
+          <a href="/medicos" className="md-btn">Ir al catálogo</a>
         </div>
       )}
       {pedidos?.length > 0 && visibles.length === 0 && (
@@ -131,7 +131,7 @@ export function MisPedidos() {
       <ul className="md-lista">
         {visibles.map((p) => (
           <li key={p.id} className="md-pedido-item">
-            <a href={`#/medicos/pedido/${p.id}`} className="md-pedido-fila" style={{ '--c': colorEstado(p.estado) }}>
+            <a href={`/medicos/pedido?id=${p.id}`} className="md-pedido-fila" style={{ '--c': colorEstado(p.estado) }}>
               <span className="md-pedido-icono"><Icono d={Ico.caja} tamano={24} /></span>
               <div className="md-pedido-info">
                 <div className="md-pedido-titulo">
@@ -205,7 +205,7 @@ export function DetallePedido({ id }) {
 
   return (
     <>
-      <a href="#/medicos/pedidos" className="md-volver">← Mis pedidos</a>
+      <a href="/medicos/pedidos" className="md-volver">← Mis pedidos</a>
       <MensajeError texto={error ?? errorRepetir} />
       {!pedido && !error && <p className="md-suave">Cargando pedido…</p>}
       {pedido && (

@@ -2,8 +2,7 @@ import { ESPECIALIDADES } from '../data/especialidades.js'
 import { FormCotizar } from './Informativas.jsx'
 import { PasosFormula, foto, useRevelar } from './Inicio.jsx'
 
-/** En la web publicada cada especialidad tiene su propio archivo (lo crea vite.config.js); al desarrollar, va por hash. */
-export const enlaceEspecialidad = (id) => (import.meta.env.DEV ? `#/especialidad/${id}` : `especialidades/${id}.html`)
+export const enlaceEspecialidad = (id) => `/especialidades/${id}`
 
 export default function Especialidad({ id }) {
   useRevelar()
@@ -15,7 +14,7 @@ export default function Especialidad({ id }) {
         <span className="cabecera-pagina-velo" aria-hidden="true" />
         <div className="contenedor cabecera-pagina-grid">
           <div className="fm-hero-texto">
-            <nav className="migas migas-claro" aria-label="Ruta"><a href="#/">Inicio</a> / <a href="#/formula-magistral">Fórmula magistral</a> / <span>{e.nombre}</span></nav>
+            <nav className="migas migas-claro" aria-label="Ruta"><a href="/">Inicio</a> / <a href="/formula-magistral">Fórmula magistral</a> / <span>{e.nombre}</span></nav>
             <h1>{e.titulo}</h1>
             <p>{e.intro}</p>
             <div className="chips">

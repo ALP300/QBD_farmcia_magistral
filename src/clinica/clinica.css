@@ -1,0 +1,101 @@
+/* Módulo Clínica: se apoya en medicos.css (.md-*) */
+.cl-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--linea); }
+.cl-tabs a, .cl-tabs button { background: none; border: 0; font: inherit; cursor: pointer; padding: 10px 14px; font-weight: 700; color: var(--texto-2); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.cl-tabs .activo { color: var(--azul); border-bottom-color: var(--azul); }
+.cl-tabs .cl-salir { margin-left: auto; color: var(--oferta); }
+.cl-quien { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cl-quien small { display: block; color: var(--texto-2); }
+.cl-cargando { padding: 24px 0; }
+.cl-pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.cl-horas { min-width: 0; }
+.cl-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cl-fila > .cl-derecha { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.cl-acciones { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.cl-texto { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; }
+.cl-texto b, .receta-hoja b { color: var(--azul-noche); }
+.cl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+
+/* Citas */
+.cl-cita { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 18px; }
+.cl-cita-hora { font: 700 1.05rem var(--f-titulo); color: var(--azul-osc); }
+.cl-cita-hora small { display: block; font: 600 .78rem var(--f-texto); color: var(--texto-2); }
+.cl-cita-botones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.cl-cita p { margin: 2px 0; }
+.cl-dia-grupo { font-size: 1rem; margin: 18px 0 8px; }
+
+/* Días y horas */
+.cl-dias { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; }
+.cl-dia { flex: 0 0 62px; display: grid; justify-items: center; border: 1px solid var(--linea); background: #fff; border-radius: var(--radio-sm); padding: 8px 4px; cursor: pointer; color: var(--texto); }
+.cl-dia strong { font: 700 1.2rem var(--f-titulo); }
+.cl-dia small { color: var(--texto-2); }
+.cl-dia.activo { background: var(--azul); border-color: var(--azul); color: #fff; }
+.cl-dia.activo small { color: #d6e9f7; }
+.cl-dia-titulo { font-weight: 800; color: var(--azul-noche); margin: 8px 0; }
+
+/* Horario */
+.cl-horario { display: grid; gap: 10px; }
+.cl-horario-dia { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.cl-horario-dia > strong { padding-top: 10px; }
+.cl-turno { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.cl-turno input { width: 130px; }
+.cl-turno select { flex: 1; min-width: 160px; max-width: 260px; }
+.cl-interruptor { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; cursor: pointer; }
+.md .cl-interruptor input, .cl-acepto input { width: 20px; height: 20px; min-height: 0; flex-shrink: 0; margin-top: 2px; }
+.cl-interruptor small { display: block; font-weight: 400; color: var(--texto-2); }
+
+/* Historia y receta */
+.cl-historia { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.cl-historia li { border-left: 3px solid var(--azul); padding: 2px 0 2px 14px; }
+.cl-alerta { background: #fff4e5; border: 1px solid #ffd9a0; color: #7a4b00; border-radius: var(--radio-sm); padding: 10px 14px; }
+.cl-formula { border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px; display: grid; gap: 12px; background: var(--azul-suave); }
+.cl-formula-grid { display: grid; grid-template-columns: 90px 1.3fr 1fr 90px; gap: 10px; }
+.cl-formula-grid2 { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; }
+.cl-sugerencias { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid var(--linea); border-radius: var(--radio-sm); background: #fff; max-height: 220px; overflow: auto; }
+.cl-sugerencias button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linea); padding: 10px 12px; cursor: pointer; }
+.cl-sugerencias button:hover, .cl-sugerencias button:focus-visible { background: var(--azul-suave); }
+.cl-clave { font: 700 1.5rem ui-monospace, Consolas, monospace; letter-spacing: .06em; background: var(--azul-suave); border: 1px dashed var(--azul); border-radius: var(--radio-sm); padding: 14px; text-align: center; user-select: all; }
+
+/* Ventana */
+.cl-ventana-fondo { position: fixed; inset: 0; z-index: 290; background: rgb(3 58 94 / .55); display: grid; place-items: center; padding: 16px; overflow: auto; }
+.cl-ventana { background: #fff; border-radius: 18px; padding: 22px; width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; display: grid; gap: 14px; box-shadow: var(--sombra-alta); }
+.cl-ventana.ancha { width: min(760px, 100%); }
+.cl-ventana-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cl-x { border: 0; background: var(--gris); width: 38px; height: 38px; border-radius: 50%; font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--texto-2); flex-shrink: 0; }
+
+/* Pacientes: elegir médico */
+.cl-hero { background: linear-gradient(135deg, var(--azul-osc), var(--azul-noche)); color: #fff; padding-block: clamp(36px, 5vw, 64px); }
+.cl-hero h1 { color: #fff; font-size: clamp(1.8rem, 3.6vw, 2.8rem); margin: 12px 0; max-width: 20ch; }
+.cl-hero p { color: #dbe9f4; max-width: 56ch; }
+.cl-hero .cl-fila { margin-top: 20px; }
+.cl-medicos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.cl-medico { display: flex; flex-direction: column; gap: 8px; }
+.cl-medico .md-btn { margin-top: auto; }
+.cl-general { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-color: var(--verde-btn); margin-bottom: 26px; }
+.cl-acepto { display: flex; gap: 10px; font-size: .9rem; cursor: pointer; }
+
+/* Receta impresa */
+.receta-hoja { display: grid; gap: 14px; }
+.receta-hoja header { display: flex; justify-content: space-between; gap: 16px; align-items: center; border-bottom: 2px solid var(--azul); padding-bottom: 12px; }
+.receta-hoja header div { display: grid; text-align: right; }
+.receta-paciente { display: flex; gap: 6px 20px; flex-wrap: wrap; }
+.receta-hoja ol { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
+.receta-hoja li strong, .receta-hoja li span { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.receta-firma { justify-self: end; border-top: 1px solid var(--texto-2); padding-top: 6px; margin-top: 60px; width: 240px; text-align: center; color: var(--texto-2); }
+@media print {
+  body:has(.receta-hoja) * { visibility: hidden; }
+  body:has(.receta-hoja) .receta-hoja, body:has(.receta-hoja) .receta-hoja * { visibility: visible; }
+  body:has(.receta-hoja) :is(header.cabecera, main > *:not(:has(.receta-hoja)), footer.pie) { display: none; }
+  .cl-ventana-fondo { position: static; padding: 0; display: block; }
+  .cl-ventana { box-shadow: none; max-height: none; width: 100% !important; padding: 0; overflow: visible; }
+  .receta-hoja { position: absolute; inset: 0 0 auto 0; }
+  .no-imprimir { display: none !important; }
+}
+
+@media (max-width: 720px) {
+  .cl-cita { grid-template-columns: 1fr; gap: 8px; }
+  .cl-cita-botones { justify-content: flex-start; }
+  .cl-formula-grid { grid-template-columns: 1fr 1fr; }
+  .cl-formula-grid2 { grid-template-columns: 1fr; }
+  .cl-horario-dia { grid-template-columns: 1fr; gap: 4px; }
+  .cl-tabs .cl-salir { margin-left: 0; }
+}

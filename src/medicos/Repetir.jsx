@@ -1,3 +1,4 @@
+import { ir } from '../rutas.js'
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import { MAX_ITEMS, useMedico } from './sesion.jsx'
@@ -48,7 +49,7 @@ export function useLlevarAlCarrito() {
         hay.map((l) => ({ producto: actuales.get(l.productoId), cantidad: l.cantidad, observacion: l.observacion })),
         { reemplazar, sugerido },
       )
-      window.location.hash = '/medicos/carrito'
+      ir('/medicos/carrito')
       if (faltan.length > 0) {
         avisar('Faltan productos', `Ya no están en tu catálogo y no se agregaron: ${faltan.join(', ')}.`, { tono: 'atencion' })
       }
@@ -187,7 +188,7 @@ export function Frecuentes() {
           <span className="md-vacio-icono"><Icono d={Ico.marcador} tamano={30} /></span>
           <h2>Aún no guardas fórmulas</h2>
           <p className="md-suave">Arma un carrito y toca «Guardar como frecuente». También puedes hacerlo desde un pedido anterior.</p>
-          <a href="#/medicos" className="md-btn">Ir al catálogo</a>
+          <a href="/medicos" className="md-btn">Ir al catálogo</a>
         </div>
       ) : (
         <>
@@ -316,7 +317,7 @@ export function Pacientes() {
                   {g.pedidos.map((p) => (
                     <li key={p.id}>
                       <div>
-                        <p><strong>{soloFecha(p.fechaCreacion)}</strong> · <a href={`#/medicos/pedido/${p.id}`}>Pedido #{p.id}</a>{p.estado === 'ANULADO' && <em> · Anulado</em>}</p>
+                        <p><strong>{soloFecha(p.fechaCreacion)}</strong> · <a href={`/medicos/pedido?id=${p.id}`}>Pedido #{p.id}</a>{p.estado === 'ANULADO' && <em> · Anulado</em>}</p>
                         <ul>{(p.detalles ?? []).map((d) => <li key={d.id}>{d.cantidad}× {d.producto}{d.observacion && <small> — {d.observacion}</small>}</li>)}</ul>
                       </div>
                       <BotonRepetir pedido={p} repetir={repetir} cargando={cargando} texto="Repetir" />

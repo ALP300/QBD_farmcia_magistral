@@ -46,7 +46,7 @@ export default function Pie() {
     <footer className="pie">
       <div className="contenedor pie-grid">
         <div className="pie-marca">
-          <a href="#/" className="pie-logo" aria-label="QBD Farmacia Magistral, ir al inicio">
+          <a href="/" className="pie-logo" aria-label="QBD Farmacia Magistral, ir al inicio">
             <img src="img/logo-qbd-blanco.png" alt="QBD Farmacia Magistral" width="220" height="83" />
           </a>
           <p>Fórmulas magistrales preparadas una a una, a la medida de tu receta, para ti y tu familia.</p>
@@ -74,12 +74,12 @@ export default function Pie() {
         <div>
           <h4>Explora</h4>
           <ul className="pie-enlaces">
-            <li><a href="#/">Inicio</a></li>
-            <li><a href="#/formula-magistral">¿Qué es una fórmula magistral?</a></li>
-            <li><a href="#/formula-magistral">Cotizar mi receta</a></li>
-            <li><a href="#/sedes">Nuestras sedes</a></li>
-            <li><a href="#/contacto">Contacto</a></li>
-            {/* <li><a href="#/tienda?ofertas=1">Ofertas</a></li> tienda en pausa */}
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/formula-magistral">¿Qué es una fórmula magistral?</a></li>
+            <li><a href="/formula-magistral">Cotizar mi receta</a></li>
+            <li><a href="/sedes">Nuestras sedes</a></li>
+            <li><a href="/contacto">Contacto</a></li>
+            {/* <li><a href="/tienda?ofertas=1">Ofertas</a></li> tienda en pausa */}
           </ul>
           <h4 className="pie-h4-sep">Especialidades</h4>
           <ul className="pie-enlaces">
@@ -91,14 +91,14 @@ export default function Pie() {
         <div>
           <h4>Médicos y clínicas</h4>
           <ul className="pie-enlaces">
-            <li><a href="#/medicos">Ingresar al portal</a></li>
-            <li><a href="#/medicos/pedidos">Mis pedidos</a></li>
-            <li><a href="#/acceso-medicos">Solicitar mi acceso</a></li>
+            <li><a href="/medicos">Ingresar al portal</a></li>
+            <li><a href="/medicos/pedidos">Mis pedidos</a></li>
+            <li><a href="/acceso-medicos">Solicitar mi acceso</a></li>
           </ul>
           <h4 className="pie-h4-sep">Sedes</h4>
           <ul className="pie-enlaces">
             {sedes.map((s) => (
-              <li key={s.id}><a href="#/sedes"><IcoPin width={15} height={15} /> {s.nombre}</a></li>
+              <li key={s.id}><a href="/sedes"><IcoPin width={15} height={15} /> {s.nombre}</a></li>
             ))}
           </ul>
         </div>
@@ -130,7 +130,7 @@ export default function Pie() {
 export function WhatsAppFlotante() {
   const wa = enlaceWhatsApp('Hola QBD, tengo una consulta.')
   return (
-    <a className="wa-flotante" href={wa || '#/contacto'} aria-label="Escríbenos por WhatsApp" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
+    <a className="wa-flotante" href={wa || '/contacto'} aria-label="Escríbenos por WhatsApp" {...(wa ? { target: '_blank', rel: 'noopener' } : {})}>
       <IcoWhatsApp width={30} height={30} />
       <span className="wa-burbuja">¿Necesitas ayuda?</span>
     </a>

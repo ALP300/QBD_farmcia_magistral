@@ -129,7 +129,7 @@ export function ProductoCard({ producto }) {
   return (
     <article className="card-prod">
       <div className="card-prod-media">
-        <a href={`#/producto/${producto.id}`} tabIndex={-1} aria-hidden="true">
+        <a href={`/producto/${producto.id}`} tabIndex={-1} aria-hidden="true">
           <ProductoImagen producto={producto} />
         </a>
         <div className="card-badges">
@@ -150,7 +150,7 @@ export function ProductoCard({ producto }) {
       <div className="card-prod-cuerpo">
         <span className="card-cat">{cat?.corto}</span>
         <h3>
-          <a href={`#/producto/${producto.id}`}>{producto.nombre}</a>
+          <a href={`/producto/${producto.id}`}>{producto.nombre}</a>
         </h3>
         <span className="card-pres">{producto.presentacion}</span>
         <div className="card-precio">
@@ -165,7 +165,7 @@ export function ProductoCard({ producto }) {
         </div>
       </div>
       {cotizar ? (
-        <a className="btn btn-contorno btn-bloque" href="#/formula-magistral">
+        <a className="btn btn-contorno btn-bloque" href="/formula-magistral">
           <IcoReceta width={18} height={18} /> Cotizar receta
         </a>
       ) : (

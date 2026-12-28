@@ -43,7 +43,23 @@ function ficha() {
   return `<script type="application/ld+json">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>`
 }
 
-/** Páginas propias por especialidad, sitemap.xml y robots.txt (Google no indexa las rutas con #). */
+// Páginas de la web: el build crea un archivo por cada una, para que /sedes abra directo sin configurar el hosting.
+const PAGINAS = [
+  ['formula-magistral', 'Fórmula magistral', 'Qué es una fórmula magistral, cómo se prepara y cómo cotizar tu receta en QBD.'],
+  ['sedes', 'Sedes', 'Direcciones, teléfonos y horarios de las sedes de QBD Farmacia Magistral.'],
+  ['contacto', 'Contacto', 'Escríbenos por WhatsApp, llámanos o visítanos en una de nuestras sedes.'],
+  ['acceso-medicos', 'Solicitar acceso', 'Solicita tu acceso al portal de pedidos de QBD para médicos y clínicas.'],
+  ['clinica', 'Clínica', 'Reserva tu consulta dermatológica con un médico de tu elección o con el primero disponible.'],
+  ['medicos', 'Portal de médicos', 'Portal de pedidos de QBD para médicos y clínicas.'],
+]
+// Pantallas que piden iniciar sesión: no van a Google
+const PRIVADAS = [
+  ...['carrito', 'confirmar', 'pedidos', 'pedido', 'frecuentes', 'pacientes', 'cuenta', 'editar-perfil', 'contrasena',
+    'agenda', 'horario', 'historias', 'historia', 'receta', 'asistentes'].map((p) => `medicos/${p}`),
+  ...['reservar', 'ingresar', 'registro', 'citas', 'historial', 'cuenta'].map((p) => `clinica/${p}`),
+]
+
+/** Un archivo por página, sitemap.xml y robots.txt. */
 function paginasParaGoogle() {
   return {
     name: 'qbd-paginas-para-google',
@@ -59,8 +75,21 @@ function paginasParaGoogle() {
         if (!patron.test(html)) this.error(`index.html cambió: no se encontró ${patron}`)
         return html.replace(patron, () => nuevo)
       }
+      const sinIndexar = (html) => cambiar(html, /<!--seo-->[\s\S]*?<!--\/seo-->/, '<meta name="robots" content="noindex" />')
+      const crear = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
+      for (const [ruta, nombre, descripcion] of PAGINAS) {
+        const titulo = `${nombre} | ${EMPRESA.nombre}`
+        let html = cambiar(base, /<title>[^<]*<\/title>/, `<title>${esc(titulo)}</title>`)
+        html = cambiar(html, /(name="description"\s+content=")[^"]*"/, `name="description" content="${esc(descripcion)}"`)
+        html = cambiar(html, /<!--seo-->[\s\S]*?<!--\/seo-->/, etiquetas({ titulo, descripcion, ruta }))
+        crear(`${ruta}.html`, html)
+        // «medicos» y «clinica» también son carpetas (medicos/pedidos.html): con su index abren igual en cualquier hosting
+        if (ruta === 'medicos' || ruta === 'clinica') crear(`${ruta}/index.html`, html)
+      }
+      for (const p of PRIVADAS) crear(`${p}.html`, sinIndexar(base))
+      crear('404.html', sinIndexar(base)) // dirección desconocida: abre el inicio
       for (const e of ESPECIALIDADES) {
-        const ruta = `especialidades/${e.id}.html`
+        const ruta = `especialidades/${e.id}`
         const titulo = `${e.titulo} | ${EMPRESA.nombre}`
         const descripcion = `${e.intro} Con receta médica.`
         const imagen = `https://images.unsplash.com/${e.foto}?auto=format&fit=crop&w=1200&h=630&q=70`
@@ -69,19 +98,18 @@ function paginasParaGoogle() {
           `<main><h1>${esc(e.titulo)}</h1><p>${esc(e.intro)}</p><ul>`,
           ...e.puntos.map(([t, d]) => `<li><strong>${esc(t)}</strong>: ${esc(d)}</li>`),
           `</ul><p>Formas: ${esc(e.formas.join(', '))}.</p>`,
-          `<p>${ESPECIALIDADES.filter((x) => x !== e).map((x) => `<a href="especialidades/${x.id}.html">${esc(x.nombre)}</a>`).join(' · ')}</p>`,
-          `<p><a href="#/formula-magistral">Cotizar mi receta</a></p></main>`,
+          `<p>${ESPECIALIDADES.filter((x) => x !== e).map((x) => `<a href="/especialidades/${x.id}">${esc(x.nombre)}</a>`).join(' · ')}</p>`,
+          `<p><a href="/formula-magistral">Cotizar mi receta</a></p></main>`,
         ].join('')
-        let html = cambiar(base, /<meta charset="UTF-8" \/>/, `<meta charset="UTF-8" />\n    <base href="../" />\n    <script>window.QBD_RUTA = 'especialidad/${e.id}'</script>`)
-        html = cambiar(html, /<title>[^<]*<\/title>/, `<title>${esc(titulo)}</title>`)
+        let html = cambiar(base, /<title>[^<]*<\/title>/, `<title>${esc(titulo)}</title>`)
         html = cambiar(html, /(name="description"\s+content=")[^"]*"/, `name="description" content="${esc(descripcion)}"`)
         html = cambiar(html, /<!--seo-->[\s\S]*?<!--\/seo-->/, etiquetas({ titulo, descripcion, ruta, imagen }))
         html = cambiar(html, /<div id="root"><\/div>/, `<div id="root">${contenido}</div>`)
-        this.emitFile({ type: 'asset', fileName: ruta, source: html })
+        crear(`${ruta}.html`, html)
       }
       const robots = ['User-agent: *', 'Allow: /']
       if (SITIO) {
-        const urls = ['', ...ESPECIALIDADES.map((e) => `especialidades/${e.id}.html`)]
+        const urls = ['', ...PAGINAS.map(([ruta]) => ruta), ...ESPECIALIDADES.map((e) => `especialidades/${e.id}`)]
         this.emitFile({
           type: 'asset',
           fileName: 'sitemap.xml',
@@ -98,6 +126,6 @@ function paginasParaGoogle() {
 
 export default defineConfig({
   plugins: [react(), paginasParaGoogle()],
-  // Rutas relativas: el build (carpeta dist/) funciona en cualquier hosting o subcarpeta.
-  base: './',
+  // La web va en la raíz del dominio (qbdfm.com)
+  base: '/',
 })

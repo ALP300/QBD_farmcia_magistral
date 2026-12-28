@@ -1,0 +1,63 @@
+// Módulo Clínica (api/clinica del backend de QBD): pacientes, asistentes y la parte clínica del médico.
+import { enviar, medicoVencido, query, tokenMedico } from '../medicos/api.js'
+
+const sesiones = { paciente: { token: null, alVencer: null }, asistente: { token: null, alVencer: null } }
+
+export function usarTokenClinica(tipo, token) {
+  sesiones[tipo].token = token
+}
+/** Se llama cuando el servidor responde 401 con esa sesión (vencida o revocada). */
+export function alVencerClinica(tipo, fn) {
+  sesiones[tipo].alVencer = fn
+}
+
+const libre = (metodo, ruta, cuerpo) => enviar(metodo, `clinica/${ruta}`, cuerpo)
+const pac = (metodo, ruta, cuerpo) => enviar(metodo, `clinica/paciente/${ruta}`, cuerpo, sesiones.paciente)
+/** Médico (con su sesión del portal) o su asistente. */
+const prof = (metodo, ruta, cuerpo) =>
+  enviar(metodo, `clinica/profesional/${ruta}`, cuerpo, tokenMedico() ? { token: tokenMedico(), alVencer: medicoVencido } : sesiones.asistente)
+
+export const clinicaApi = {
+  // Sin sesión
+  medicos: () => libre('GET', 'medicos'),
+  /** { cmp, sedeId, desde, dias }. Sin cmp: consulta general. */
+  horas: (f) => libre('GET', `horas${query(f)}`),
+  registrar: (d) => libre('POST', 'paciente/registro', d),
+  loginPaciente: (documento, contrasena) => libre('POST', 'paciente/login', { documento, contrasena }),
+  loginAsistente: (documento, contrasena) => libre('POST', 'asistente/login', { documento, contrasena }),
+
+  // Paciente
+  perfil: () => pac('GET', 'perfil'),
+  editarPerfil: (d) => pac('PUT', 'perfil', d),
+  contrasenaPaciente: (actual, nueva) => pac('POST', 'contrasena', { actual, nueva }),
+  misCitas: () => pac('GET', 'citas'),
+  reservar: (d) => pac('POST', 'citas', d),
+  cancelarCita: (id) => pac('POST', `citas/${id}/cancelar`),
+  miHistoria: () => pac('GET', 'historia'),
+
+  // Médico o asistente
+  asistente: () => prof('GET', 'asistente'),
+  contrasenaAsistente: (actual, nueva) => prof('POST', 'asistente/contrasena', { actual, nueva }),
+  agenda: () => prof('GET', 'agenda'),
+  guardarAgenda: (d) => prof('PUT', 'agenda', d),
+  misHoras: (f) => prof('GET', `horas${query(f)}`),
+  citas: (desde, hasta) => prof('GET', `citas${query({ desde, hasta })}`),
+  reservarPara: (d) => prof('POST', 'citas', d),
+  estadoCita: (id, estado, respuesta) => prof('PATCH', `citas/${id}`, { estado, respuesta }),
+  pacientes: (texto) => prof('GET', `pacientes${query({ texto })}`),
+  nombrePorDocumento: (documento) => prof('POST', 'pacientes/documento', { documento }),
+  verificar: (id) => prof('POST', `pacientes/${id}/verificar`),
+
+  // Solo el médico
+  historia: (id) => prof('GET', `pacientes/${id}/historia`),
+  antecedentes: (id, d) => prof('PUT', `pacientes/${id}/antecedentes`, d),
+  atender: (d) => prof('POST', 'atenciones', d),
+  editarAtencion: (id, d) => prof('PUT', `atenciones/${id}`, d),
+  recetar: (d) => prof('POST', 'recetas', d),
+  enviarReceta: (id, sedeId) => prof('POST', `recetas/${id}/enviar?sedeId=${sedeId}`),
+  anularReceta: (id) => prof('POST', `recetas/${id}/anular`),
+  asistentes: () => prof('GET', 'asistentes'),
+  crearAsistente: (d) => prof('POST', 'asistentes', d),
+  restablecerAsistente: (id) => prof('POST', `asistentes/${id}/contrasena`),
+  activarAsistente: (id, valor) => prof('PATCH', `asistentes/${id}/activo?valor=${valor}`),
+}

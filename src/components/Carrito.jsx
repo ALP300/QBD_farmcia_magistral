@@ -23,9 +23,9 @@ export function LineasCarrito() {
     <ul className="lineas">
       {lineas.map(({ id, cant, producto }) => (
         <li key={id} className="linea-carrito">
-          <a href={`#/producto/${id}`}><ProductoImagen producto={producto} className="mini" /></a>
+          <a href={`/producto/${id}`}><ProductoImagen producto={producto} className="mini" /></a>
           <div className="linea-info">
-            <a href={`#/producto/${id}`} className="linea-nombre">{producto.nombre}</a>
+            <a href={`/producto/${id}`} className="linea-nombre">{producto.nombre}</a>
             <span className="linea-pres">{producto.presentacion}</span>
             <div className="linea-fila">
               <Cantidad id={id} cant={cant} />
@@ -48,7 +48,7 @@ function Vacio() {
       <span className="vacio-icono"><IcoCarrito width={36} height={36} /></span>
       <p><strong>Tu carrito está vacío</strong></p>
       <p>Explora la tienda o cotiza tu fórmula magistral.</p>
-      <a href="#/tienda" className="btn btn-primario" onClick={() => setCarritoAbierto(false)}>Ir a la tienda</a>
+      <a href="/tienda" className="btn btn-primario" onClick={() => setCarritoAbierto(false)}>Ir a la tienda</a>
     </div>
   )
 }
@@ -73,8 +73,8 @@ export function PanelCarrito() {
             <div className="cajon-cuerpo"><LineasCarrito /></div>
             <div className="cajon-pie">
               <div className="total-fila"><span>Subtotal</span><strong>{soles(subtotal)}</strong></div>
-              <a href="#/carrito" className="btn btn-verde btn-bloque" onClick={() => setCarritoAbierto(false)}>Finalizar pedido</a>
-              <a href="#/tienda" className="btn btn-contorno btn-bloque" onClick={() => setCarritoAbierto(false)}>Seguir comprando</a>
+              <a href="/carrito" className="btn btn-verde btn-bloque" onClick={() => setCarritoAbierto(false)}>Finalizar pedido</a>
+              <a href="/tienda" className="btn btn-contorno btn-bloque" onClick={() => setCarritoAbierto(false)}>Seguir comprando</a>
             </div>
           </>
         )}
@@ -83,7 +83,7 @@ export function PanelCarrito() {
   )
 }
 
-/* Página #/carrito: resumen y pedido por WhatsApp */
+/* Página /carrito: resumen y pedido por WhatsApp */
 export function PaginaCarrito() {
   const sedes = useSedes()
   const { lineas, subtotal, hayCotizar, vaciar } = useTienda()
@@ -110,7 +110,7 @@ export function PaginaCarrito() {
 
   return (
     <div className="contenedor pagina">
-      <nav className="migas" aria-label="Ruta"><a href="#/">Inicio</a> / <span>Carrito</span></nav>
+      <nav className="migas" aria-label="Ruta"><a href="/">Inicio</a> / <span>Carrito</span></nav>
       <h1 className="titulo-pagina">Mi carrito</h1>
       {lineas.length === 0 ? (
         <Vacio />

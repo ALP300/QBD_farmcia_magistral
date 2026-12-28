@@ -13,7 +13,7 @@ import { identificacion, nombrePropio } from '../medicos/formato.js'
 /* Logo a color (fondo claro) o en blanco y verde (sobre la cabecera azul) */
 export function Logo({ blanco = false }) {
   return (
-    <a href="#/" className="logo" aria-label="QBD Farmacia Magistral, ir al inicio">
+    <a href="/" className="logo" aria-label="QBD Farmacia Magistral, ir al inicio">
       <img src={blanco ? 'img/logo-qbd-blanco.png' : 'img/logo-qbd.png'} alt="QBD Farmacia Magistral" width="236" height="89" />
     </a>
   )
@@ -25,6 +25,7 @@ const ENLACES_MEDICO = [
   ['medicos/pedidos', 'Mis pedidos', ['pedidos', 'pedido']],
   ['medicos/frecuentes', 'Frecuentes', ['frecuentes']],
   ['medicos/pacientes', 'Pacientes', ['pacientes']],
+  ['medicos/agenda', 'Clínica', ['agenda', 'historias', 'historia', 'receta', 'horario', 'asistentes']],
   ['medicos/cuenta', 'Mi perfil', ['cuenta', 'editar-perfil', 'contrasena']],
 ]
 
@@ -35,7 +36,7 @@ const IcoCarrito = (p) => (
 )
 
 /** Botón del perfil del médico con su menú desplegable */
-function MenuPerfil({ medico, salir }) {
+function MenuPerfil({ medico, cerrarSesion }) {
   const [abierto, setAbierto] = useState(false)
   const caja = useRef(null)
   useEffect(() => {
@@ -65,11 +66,11 @@ function MenuPerfil({ medico, salir }) {
               {medico.especialidad && <span className="perfil-especialidad">{nombrePropio(medico.especialidad)}</span>}
             </div>
           </div>
-          <a role="menuitem" href="#/medicos/cuenta" onClick={cerrar}>Mi perfil</a>
-          <a role="menuitem" href="#/medicos/editar-perfil" onClick={cerrar}>Editar perfil</a>
-          <a role="menuitem" href="#/medicos/contrasena" onClick={cerrar}>Cambiar contraseña</a>
-          <a role="menuitem" href="#/" onClick={cerrar}>Ir al sitio de QBD</a>
-          <button role="menuitem" type="button" className="perfil-salir" onClick={() => { cerrar(); salir() }}>Cerrar sesión</button>
+          <a role="menuitem" href="/medicos/cuenta" onClick={cerrar}>Mi perfil</a>
+          <a role="menuitem" href="/medicos/editar-perfil" onClick={cerrar}>Editar perfil</a>
+          <a role="menuitem" href="/medicos/contrasena" onClick={cerrar}>Cambiar contraseña</a>
+          <a role="menuitem" href="/" onClick={cerrar}>Ir al sitio de QBD</a>
+          <button role="menuitem" type="button" className="perfil-salir" onClick={() => { cerrar(); cerrarSesion() }}>Cerrar sesión</button>
         </div>
       )}
     </div>
@@ -79,13 +80,14 @@ function MenuPerfil({ medico, salir }) {
 const ENLACES = [
   ['', 'Inicio'],
   ['formula-magistral', 'Fórmula magistral'],
+  ['clinica', 'Clínica'],
   ['sedes', 'Sedes'],
   ['contacto', 'Contacto'],
 ]
 
 /** Cabecera de la landing: menú, «Cotizar receta» y acceso al portal de médicos. Sin buscador, favoritos ni carrito. */
 export default function Cabecera({ ruta }) {
-  const { medico, salir, totalUnidades } = useMedico()
+  const { medico, cerrarSesion, totalUnidades } = useMedico()
   const [menu, setMenu] = useState(false)
   // Dentro del portal, con sesión: la cabecera es la del médico
   const modoMedico = ruta.pagina === 'medicos' && medico && !medico.debeCambiarContrasena
@@ -119,30 +121,30 @@ export default function Cabecera({ ruta }) {
           <ul>
             {modoMedico
               ? ENLACES_MEDICO.map(([r, t, subs]) => (
-                  <li key={t}><a href={`#/${r}`} className={subs.includes(sub) ? 'activo' : ''}>{t}</a></li>
+                  <li key={t}><a href={`/${r}`} className={subs.includes(sub) ? 'activo' : ''}>{t}</a></li>
                 ))
               : ENLACES.map(([r, t]) => (
-                  <li key={t}><a href={`#/${r}`} className={actual === r ? 'activo' : ''}>{t}</a></li>
+                  <li key={t}><a href={`/${r}`} className={actual === r ? 'activo' : ''}>{t}</a></li>
                 ))}
           </ul>
         </nav>
 
         {modoMedico ? (
           <div className="cabecera-acciones">
-            <a href="#/medicos/carrito" className={`accion-carrito ${['carrito', 'confirmar'].includes(sub) ? 'activo' : ''}`} aria-label={`Carrito, ${totalUnidades} productos`} title="Carrito">
+            <a href="/medicos/carrito" className={`accion-carrito ${['carrito', 'confirmar'].includes(sub) ? 'activo' : ''}`} aria-label={`Carrito, ${totalUnidades} productos`} title="Carrito">
               <IcoCarrito />
               {totalUnidades > 0 && <span className="accion-carrito-num">{totalUnidades}</span>}
             </a>
             <Campana key={medico.cmp} cmp={medico.cmp} />
-            <MenuPerfil medico={medico} salir={salir} />
+            <MenuPerfil medico={medico} cerrarSesion={cerrarSesion} />
           </div>
         ) : (
         <div className="cabecera-acciones">
-          <a href="#/formula-magistral" className="accion-cotizar">
+          <a href="/formula-magistral" className="accion-cotizar">
             <IcoReceta width={18} height={18} />
             <span>Cotizar receta</span>
           </a>
-          <a href="#/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
+          <a href="/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
             <IcoUsuario width={18} height={18} />
             <span>{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</span>
           </a>
@@ -170,19 +172,19 @@ export default function Cabecera({ ruta }) {
             </div>
             <ul className="cajon-lista">
               {ENLACES_MEDICO.map(([r, t]) => (
-                <li key={t}><a href={`#/${r}`}>{t}</a></li>
+                <li key={t}><a href={`/${r}`}>{t}</a></li>
               ))}
-              <li><a href="#/medicos/carrito">Carrito{totalUnidades > 0 ? ` (${totalUnidades})` : ''}</a></li>
-              <li><a href="#/">Ir al sitio de QBD</a></li>
-              <li><button type="button" className="cajon-salir" onClick={() => { setMenu(false); salir() }}>Cerrar sesión</button></li>
+              <li><a href="/medicos/carrito">Carrito{totalUnidades > 0 ? ` (${totalUnidades})` : ''}</a></li>
+              <li><a href="/">Ir al sitio de QBD</a></li>
+              <li><button type="button" className="cajon-salir" onClick={() => { setMenu(false); cerrarSesion() }}>Cerrar sesión</button></li>
             </ul>
           </>
         ) : (
           <ul className="cajon-lista">
             {ENLACES.map(([r, t]) => (
-              <li key={t}><a href={`#/${r}`}>{t}</a></li>
+              <li key={t}><a href={`/${r}`}>{t}</a></li>
             ))}
-            <li><a href="#/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
+            <li><a href="/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
           </ul>
         )}
       </aside>
@@ -202,7 +204,7 @@ export default function Cabecera({ ruta }) {
 //   </svg>
 // )
 //
-// const enlaceCategoria = (c) => (c.id === 'formulas' ? '#/formula-magistral' : `#/tienda?cat=${c.id}`)
+// const enlaceCategoria = (c) => (c.id === 'formulas' ? '/formula-magistral' : `/tienda?cat=${c.id}`)
 //
 // export default function Cabecera({ ruta }) {
 //   const { cantidad, subtotal, favoritos, setCarritoAbierto } = useTienda()
@@ -247,15 +249,15 @@ export default function Cabecera({ ruta }) {
 //         </form>
 //
 //         <div className="cabecera-acciones">
-//           <a href="#/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
+//           <a href="/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
 //             <IcoUsuario width={18} height={18} />
 //             <span>{medico ? 'Mis pedidos (médico)' : 'Soy médico'}</span>
 //           </a>
-//           <a href="#/formula-magistral" className="accion-texto">
+//           <a href="/formula-magistral" className="accion-texto">
 //             <IcoReceta width={20} height={20} className="solo-movil" />
 //             <span>Cotizar receta</span>
 //           </a>
-//           <a href="#/favoritos" className="icono-btn icono-claro" aria-label={`Favoritos (${favoritos.length})`}>
+//           <a href="/favoritos" className="icono-btn icono-claro" aria-label={`Favoritos (${favoritos.length})`}>
 //             <IcoFavorito width={26} height={26} />
 //             {favoritos.length > 0 && <span className="contador">{favoritos.length}</span>}
 //           </a>
@@ -266,7 +268,7 @@ export default function Cabecera({ ruta }) {
 //             </span>
 //             <strong className="carrito-total">{soles(subtotal)}</strong>
 //           </button>
-//           <a href="#/tienda" className="boton-tienda">
+//           <a href="/tienda" className="boton-tienda">
 //             <span className="boton-tienda-circulo"><IcoBolsa width={22} height={22} /></span>
 //             <span className="boton-tienda-texto">Tienda</span>
 //           </a>
@@ -275,7 +277,7 @@ export default function Cabecera({ ruta }) {
 //         <nav className="nav-principal" aria-label="Principal">
 //           <ul>
 //             <li className={`nav-desplegable ${submenuCerrado ? 'cerrado' : ''}`} onMouseLeave={() => setSubmenuCerrado(false)} onFocus={() => setSubmenuCerrado(false)}>
-//               <a href="#/tienda" className={enTienda && !ruta.query.ofertas ? 'activo' : ''}>
+//               <a href="/tienda" className={enTienda && !ruta.query.ofertas ? 'activo' : ''}>
 //                 Tienda <IcoMas width={14} height={14} className="nav-mas" />
 //               </a>
 //               <ul className="submenu" onClick={cerrarSubmenu}>
@@ -290,18 +292,18 @@ export default function Cabecera({ ruta }) {
 //               </ul>
 //             </li>
 //             <li className={`nav-desplegable ${submenuCerrado ? 'cerrado' : ''}`} onMouseLeave={() => setSubmenuCerrado(false)} onFocus={() => setSubmenuCerrado(false)}>
-//               <a href="#/formula-magistral" className={ruta.pagina === 'formula-magistral' ? 'activo' : ''}>
+//               <a href="/formula-magistral" className={ruta.pagina === 'formula-magistral' ? 'activo' : ''}>
 //                 Fórmula magistral <IcoMas width={14} height={14} className="nav-mas" />
 //               </a>
 //               <ul className="submenu" onClick={cerrarSubmenu}>
-//                 <li><a href="#/formula-magistral">¿Qué es una fórmula magistral?</a></li>
-//                 <li><a href="#/formula-magistral">Cotizar mi receta</a></li>
-//                 <li><a href="#/tienda?cat=veterinaria">Veterinaria</a></li>
+//                 <li><a href="/formula-magistral">¿Qué es una fórmula magistral?</a></li>
+//                 <li><a href="/formula-magistral">Cotizar mi receta</a></li>
+//                 <li><a href="/tienda?cat=veterinaria">Veterinaria</a></li>
 //               </ul>
 //             </li>
-//             <li><a href="#/tienda?ofertas=1" className={ruta.query.ofertas ? 'activo' : ''}>Ofertas</a></li>
-//             <li><a href="#/sedes" className={ruta.pagina === 'sedes' ? 'activo' : ''}>Sedes</a></li>
-//             <li><a href="#/contacto" className={ruta.pagina === 'contacto' ? 'activo' : ''}>Contacto</a></li>
+//             <li><a href="/tienda?ofertas=1" className={ruta.query.ofertas ? 'activo' : ''}>Ofertas</a></li>
+//             <li><a href="/sedes" className={ruta.pagina === 'sedes' ? 'activo' : ''}>Sedes</a></li>
+//             <li><a href="/contacto" className={ruta.pagina === 'contacto' ? 'activo' : ''}>Contacto</a></li>
 //           </ul>
 //         </nav>
 //       </div>
@@ -316,13 +318,13 @@ export default function Cabecera({ ruta }) {
 //           </button>
 //         </div>
 //         <ul className="cajon-lista">
-//           <li><a href="#/">Inicio</a></li>
-//           <li><a href="#/tienda">Tienda</a></li>
-//           <li><a href="#/formula-magistral">Fórmula magistral</a></li>
-//           <li><a href="#/tienda?ofertas=1">Ofertas</a></li>
-//           <li><a href="#/sedes">Sedes</a></li>
-//           <li><a href="#/contacto">Contacto</a></li>
-//           <li><a href="#/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
+//           <li><a href="/">Inicio</a></li>
+//           <li><a href="/tienda">Tienda</a></li>
+//           <li><a href="/formula-magistral">Fórmula magistral</a></li>
+//           <li><a href="/tienda?ofertas=1">Ofertas</a></li>
+//           <li><a href="/sedes">Sedes</a></li>
+//           <li><a href="/contacto">Contacto</a></li>
+//           <li><a href="/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
 //         </ul>
 //         <p className="cajon-titulo">Categorías</p>
 //         <ul className="cajon-lista cajon-cats">

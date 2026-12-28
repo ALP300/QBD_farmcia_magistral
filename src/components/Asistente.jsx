@@ -14,18 +14,18 @@ const TEMAS = [
   {
     claves: /envio|envian|delivery|domicilio/,
     responder: () => (si(EMPRESA.coberturaEnvio) ? `Sí, coordinamos entregas a ${EMPRESA.coberturaEnvio}.` : 'Coordinamos la entrega al cotizar tu receta: puedes recogerla en una sede o pedir delivery.'),
-    enlace: ['Cotizar mi receta', '#/formula-magistral'],
+    enlace: ['Cotizar mi receta', '/formula-magistral'],
   },
   {
     claves: /yape|plin|tarjeta|\bpag(o|ar)\b/,
     responder: () => (si(EMPRESA.mediosPago) ? `Aceptamos ${EMPRESA.mediosPago}.` : 'Te confirmamos los medios de pago al cotizar.'),
-    enlace: ['Cotizar mi receta', '#/formula-magistral'],
+    enlace: ['Cotizar mi receta', '/formula-magistral'],
   },
   {
     pregunta: '¿Cómo cotizo mi receta?',
     claves: /cotiz|precio|cuesta|costo|cuanto (vale|sale)|presupuesto/,
     responder: () => 'Entra a «Cotizar receta», completa tus datos y envía la foto de tu receta por WhatsApp. Un químico farmacéutico la revisa y te confirma el precio y la fecha. También puedes llevarla a una sede.',
-    enlace: ['Cotizar mi receta', '#/formula-magistral'],
+    enlace: ['Cotizar mi receta', '/formula-magistral'],
   },
   {
     pregunta: '¿Dónde están?',
@@ -35,29 +35,29 @@ const TEMAS = [
       const datos = sedes.map((s) => [s.nombre, s.direccion, s.telefono, s.horario?.join(', ')].filter(Boolean).join(' · '))
       return `Tenemos ${sedes.length} sedes:\n${datos.join('\n')}${sedes.some((s) => !s.horario?.length) ? '\nConfirma el horario con nosotros antes de venir.' : ''}`
     },
-    enlace: ['Ver sedes', '#/sedes'],
+    enlace: ['Ver sedes', '/sedes'],
   },
   {
     pregunta: '¿Qué es una fórmula magistral?',
     claves: /que es|formula magistral|magistral|significa/,
     responder: () => 'Es un medicamento preparado de forma individual para ti, con la dosis, la forma y la base que indica la receta de tu médico.',
-    enlace: ['Conocer más', '#/formula-magistral'],
+    enlace: ['Conocer más', '/formula-magistral'],
   },
   {
     pregunta: 'Soy médico, ¿cómo ingreso?',
     claves: /\b(soy )?(medico|doctor|doctora|clinica)\b|portal|acceso|contrasena|cmp/,
     responder: () => 'Ingresa a «Soy médico o clínica» con tu CMP o el código de tu clínica. Si aún no tienes acceso, solicítalo con el formulario.',
-    enlace: ['Solicitar acceso', '#/acceso-medicos'],
+    enlace: ['Solicitar acceso', '/acceso-medicos'],
   },
   {
     claves: /receta/,
     responder: () => 'Sí, necesitas receta. Preparamos a partir de la receta de un médico, odontólogo u obstetra.',
-    enlace: ['Cotizar mi receta', '#/formula-magistral'],
+    enlace: ['Cotizar mi receta', '/formula-magistral'],
   },
   {
     claves: /demora|tarda|plazo|cuando (esta|estara)|dias/,
     responder: () => `Depende de la fórmula; al cotizar te confirmamos la fecha.${si(EMPRESA.plazoPreparacion) ? ` Plazo habitual: ${EMPRESA.plazoPreparacion}.` : ''}`,
-    enlace: ['Cotizar mi receta', '#/formula-magistral'],
+    enlace: ['Cotizar mi receta', '/formula-magistral'],
   },
 ]
 const SALUD = /dosis|cuanto (tomo|debo tomar)|puedo tomar|me duele|dolor|embaraz|alergi|sintoma|efecto|diagnos/
@@ -67,7 +67,7 @@ const normal = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLower
 function respuestaFija(texto) {
   const t = normal(texto)
   if (EMERGENCIA.test(t)) return { texto: 'Si es una emergencia, llama ahora al 106 (SAMU) o ve a emergencias.' }
-  if (SALUD.test(t)) return { texto: 'No puedo dar indicaciones médicas. Consulta a tu médico o al químico farmacéutico de QBD.', enlace: ['Contacto', '#/contacto'] }
+  if (SALUD.test(t)) return { texto: 'No puedo dar indicaciones médicas. Consulta a tu médico o al químico farmacéutico de QBD.', enlace: ['Contacto', '/contacto'] }
   const tema = TEMAS.find((x) => x.claves.test(t))
   return tema ? { texto: tema.responder(), enlace: tema.enlace } : null
 }
@@ -140,7 +140,7 @@ export default function Asistente() {
     }
     const r = respuesta
       ? { texto: respuesta }
-      : { ...(respuestaFija(t) ?? { texto: 'No tengo esa respuesta. Escríbenos y una persona de QBD te ayuda.', enlace: ['Contacto', '#/contacto'] }), fija: true }
+      : { ...(respuestaFija(t) ?? { texto: 'No tengo esa respuesta. Escríbenos y una persona de QBD te ayuda.', enlace: ['Contacto', '/contacto'] }), fija: true }
     setMensajes((m) => [...m, { de: 'qbd', ...r }])
   }
 

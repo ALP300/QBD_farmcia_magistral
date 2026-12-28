@@ -1,3 +1,4 @@
+import { ir } from '../rutas.js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { alSesionInvalida, api, usarToken } from './api.js'
 
@@ -167,18 +168,27 @@ export function SesionMedicoProvider({ children }) {
     [],
   )
 
+  /** Cierra la sesión, preguntando antes. */
+  const cerrarSesion = useCallback(
+    () => confirmar('¿Cerrar sesión?', 'Tendrás que ingresar de nuevo con tu contraseña.', () => {
+      salir()
+      ir('/medicos')
+    }, { aceptar: 'Cerrar sesión' }),
+    [confirmar, salir],
+  )
+
   const valor = useMemo(() => {
     const totalUnidades = items.reduce((s, x) => s + x.cantidad, 0)
     const totalEstimado = items.reduce((s, x) => s + (x.producto.precio ?? 0) * x.cantidad, 0)
     return {
-      medico, ingresar, actualizar, actualizarPerfil, salir,
+      medico, ingresar, actualizar, actualizarPerfil, cerrarSesion,
       items, totalUnidades, totalEstimado,
       hayPrecioPorConsultar: items.some((x) => x.producto.precio == null),
       agregar, cambiarCantidad, cambiarObservacion, quitar, vaciar, actualizarProductos, cargarCarrito, sugerido,
       cantidadDe: (id) => items.find((x) => x.producto.id === id)?.cantidad ?? 0,
       avisar, confirmar,
     }
-  }, [medico, ingresar, actualizar, actualizarPerfil, salir, items, agregar, cambiarCantidad, cambiarObservacion, quitar, vaciar, actualizarProductos, cargarCarrito, sugerido, avisar, confirmar])
+  }, [medico, ingresar, actualizar, actualizarPerfil, cerrarSesion, items, agregar, cambiarCantidad, cambiarObservacion, quitar, vaciar, actualizarProductos, cargarCarrito, sugerido, avisar, confirmar])
 
   return (
     <Ctx.Provider value={valor}>
@@ -209,10 +219,10 @@ function Dialogo({ d, cerrar }) {
         <div className="md-dialogo-botones">
           {d.alAceptar ? (
             <>
-              <button type="button" className="md-btn md-btn-fantasma" onClick={cerrar}>{d.cancelar}</button>
+              <button type="button" className="md-btn md-btn-fantasma" autoFocus={!!d.destructivo} onClick={cerrar}>{d.cancelar}</button>
               <button
                 type="button"
-                autoFocus
+                autoFocus={!d.destructivo}
                 className={`md-btn ${d.destructivo ? 'md-btn-peligro' : d.verde ? 'md-btn-verde' : ''}`}
                 onClick={() => {
                   cerrar()

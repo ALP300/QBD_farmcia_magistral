@@ -1,4 +1,4 @@
-// Especialidades: se muestran en #/especialidad/<id> y, al generar el build, cada una sale además como
+// Especialidades: se muestran en /especialidades/<id> y, al generar el build, cada una sale además como
 // página propia (especialidades/<id>.html) para que Google pueda encontrarla. Edita aquí los textos.
 // Sin JSX ni import.meta: este archivo también lo lee vite.config.js.
 export const ESPECIALIDADES = [

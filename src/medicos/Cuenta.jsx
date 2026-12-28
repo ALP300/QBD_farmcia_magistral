@@ -1,3 +1,4 @@
+import { ir } from '../rutas.js'
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { useMedico } from './sesion.jsx'
@@ -35,7 +36,7 @@ function prepararFoto(archivo) {
 }
 
 export function Cuenta() {
-  const { medico, actualizarPerfil, salir, confirmar } = useMedico()
+  const { medico, actualizarPerfil, cerrarSesion, confirmar } = useMedico()
   const [pedidos, setPedidos] = useState(null)
   const [subiendo, setSubiendo] = useState(false)
   const [error, setError] = useState(null)
@@ -80,12 +81,6 @@ export function Cuenta() {
   const enCurso = lista.filter((p) => !['ENTREGADO', 'ANULADO'].includes(p.estado)).length
   const entregados = lista.filter((p) => p.estado === 'ENTREGADO').length
 
-  const cerrarSesion = () =>
-    confirmar('¿Cerrar sesión?', 'Tendrás que ingresar de nuevo con tu contraseña.', () => {
-      salir()
-      window.location.hash = '/medicos'
-    }, { aceptar: 'Cerrar sesión' })
-
   return (
     <div className="md-perfil-grid">
       <section className="md-tarjeta md-perfil2">
@@ -128,7 +123,7 @@ export function Cuenta() {
             [enCurso, Ico.reloj, 'En curso', 'ambar'],
             [entregados, Ico.check, 'Entregados', 'verde'],
           ].map(([n, d, t, tono]) => (
-            <a key={t} href="#/medicos/pedidos" className={`md-cifra md-cifra-${tono}`}>
+            <a key={t} href="/medicos/pedidos" className={`md-cifra md-cifra-${tono}`}>
               <span className="md-cifra-icono"><Icono d={d} tamano={22} /></span>
               <span><strong>{pedidos ? n : '…'}</strong><small>{t}</small></span>
             </a>
@@ -138,13 +133,13 @@ export function Cuenta() {
         <div className="md-ultimos">
           <div className="md-ultimos-cab">
             <h2>Últimos pedidos</h2>
-            <a href="#/medicos/pedidos">Ver todos <Icono d={Ico.flecha} tamano={16} /></a>
+            <a href="/medicos/pedidos">Ver todos <Icono d={Ico.flecha} tamano={16} /></a>
           </div>
-          {pedidos && lista.length === 0 && <p className="md-suave">Aún no tienes pedidos. <a href="#/medicos">Ir al catálogo</a></p>}
+          {pedidos && lista.length === 0 && <p className="md-suave">Aún no tienes pedidos. <a href="/medicos">Ir al catálogo</a></p>}
           <ul>
             {lista.slice(0, 3).map((p) => (
               <li key={p.id}>
-                <a href={`#/medicos/pedido/${p.id}`}>
+                <a href={`/medicos/pedido?id=${p.id}`}>
                   <span className="md-ultimos-punto" style={{ background: colorEstado(p.estado) }} />
                   <strong>Pedido #{p.id}</strong>
                   <small>{fecha(p.fechaCreacion)}</small>
@@ -174,9 +169,9 @@ export function Cuenta() {
 
         <nav className="md-tarjeta md-opciones" aria-label="Opciones de la cuenta">
           {editable && (
-            <a href="#/medicos/editar-perfil"><span className="md-contacto-icono"><Icono d={Ico.lapiz} tamano={18} /></span>Editar perfil<Icono d={Ico.flecha} tamano={18} /></a>
+            <a href="/medicos/editar-perfil"><span className="md-contacto-icono"><Icono d={Ico.lapiz} tamano={18} /></span>Editar perfil<Icono d={Ico.flecha} tamano={18} /></a>
           )}
-          <a href="#/medicos/contrasena"><span className="md-contacto-icono"><Icono d={Ico.candado} tamano={18} /></span>Cambiar contraseña<Icono d={Ico.flecha} tamano={18} /></a>
+          <a href="/medicos/contrasena"><span className="md-contacto-icono"><Icono d={Ico.candado} tamano={18} /></span>Cambiar contraseña<Icono d={Ico.flecha} tamano={18} /></a>
           <button type="button" className="md-opcion-salir" onClick={cerrarSesion}><span className="md-contacto-icono"><Icono d={Ico.salir} tamano={18} /></span>Cerrar sesión</button>
         </nav>
         <p className="md-nota">Nombre, CMP y especialidad los administra QBD. Si alguno está mal, avisa a tu sede.</p>
@@ -214,7 +209,7 @@ export function EditarPerfil() {
           presentacion: presentacion.trim(),
         }),
       )
-      window.location.hash = '/medicos/cuenta'
+      ir('/medicos/cuenta')
       avisar('Perfil actualizado', 'Tus datos se guardaron.', { tono: 'exito' })
     } catch (err) {
       setError(err.message)
@@ -227,14 +222,14 @@ export function EditarPerfil() {
     return (
       <div className="md-vacio md-tarjeta">
         <h1>Editar perfil no está disponible</h1>
-        <a href="#/medicos/cuenta" className="md-btn">Volver a mi cuenta</a>
+        <a href="/medicos/cuenta" className="md-btn">Volver a mi cuenta</a>
       </div>
     )
   }
 
   return (
     <>
-      <a href="#/medicos/cuenta" className="md-volver">← Mi cuenta</a>
+      <a href="/medicos/cuenta" className="md-volver">← Mi cuenta</a>
       <form className="md-tarjeta md-angosto" onSubmit={guardar} noValidate>
         <h1>Editar perfil</h1>
         <p className="md-suave">Nombre, CMP y especialidad los administra QBD.</p>

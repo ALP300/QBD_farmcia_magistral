@@ -7,7 +7,7 @@
 export const EMPRESA = {
   nombre: 'QBD Farmacia Magistral',
   // Dirección de la web publicada, ej. 'https://www.midominio.pe'. Se usa para Google (sitemap) y al compartir el enlace.
-  sitioWeb: '',
+  sitioWeb: 'https://qbdfm.com',
   // WhatsApp en formato internacional, solo dígitos. Ej. Perú: '51987654321'
   whatsapp: '51952202143',
   // Como se muestra en pantalla. Ej: '987 654 321'

@@ -1,10 +1,10 @@
 # QBD Farmacia Magistral — landing page
 
 > **Por ahora la web es una landing**: inicio, fórmula magistral (cotización por WhatsApp), sedes, contacto
-> y el **portal de médicos y clínicas** (`#/medicos`). La tienda (catálogo con precios, carrito, favoritos,
+> y el **portal de médicos y clínicas** (`/medicos`). La tienda (catálogo con precios, carrito, favoritos,
 > ofertas) está **en pausa**: su código sigue en el proyecto y lo que la mostraba quedó comentado con
-> «Tienda en pausa» en `App.jsx`, `Cabecera.jsx`, `Inicio.jsx` y `Pie.jsx`. Las rutas `#/tienda`,
-> `#/producto`, `#/carrito` y `#/favoritos` llevan al inicio.
+> «Tienda en pausa» en `App.jsx`, `Cabecera.jsx`, `Inicio.jsx` y `Pie.jsx`. Las rutas `/tienda`,
+> `/producto`, `/carrito` y `/favoritos` llevan al inicio.
 
 
 Web pública con tienda, hecha con React + Vite. Es independiente del sistema interno (`D:\Qbd_farmacia_web`).
@@ -14,16 +14,18 @@ Los colores salen del logo de QBD: azul `#0076BE`, azul profundo `#01568B` y ver
 
 | Ruta | Contenido |
 |---|---|
-| `#/` | Inicio: carrusel, beneficios, categorías, banners, productos (destacados, ofertas, novedades), fórmula magistral y sedes |
-| `#/tienda` | Catálogo con buscador, filtro por categoría, solo ofertas y orden por precio |
-| `#/producto/<id>` | Detalle del producto, cantidad, favoritos y relacionados |
-| `#/formula-magistral` | Qué es, especialidades, pasos, preguntas frecuentes y formulario de cotización |
-| `#/carrito` | Resumen y pedido por WhatsApp |
-| `#/sedes`, `#/contacto`, `#/favoritos` | Sedes, canales de contacto y productos guardados |
+| `/` | Inicio: carrusel, beneficios, categorías, banners, productos (destacados, ofertas, novedades), fórmula magistral y sedes |
+| `/tienda` | Catálogo con buscador, filtro por categoría, solo ofertas y orden por precio |
+| `/producto/<id>` | Detalle del producto, cantidad, favoritos y relacionados |
+| `/formula-magistral` | Qué es, especialidades, pasos, preguntas frecuentes y formulario de cotización |
+| `/carrito` | Resumen y pedido por WhatsApp |
+| `/sedes`, `/contacto`, `/favoritos` | Sedes, canales de contacto y productos guardados |
 
 El carrito y los favoritos se guardan en el navegador del cliente. Por ahora el pedido se envía por WhatsApp, con el detalle de los productos ya escrito; todavía no hay pago en línea.
 
-## Portal de médicos y clínicas (`#/medicos`)
+Las direcciones van sin `#` (`src/rutas.js`). El build crea un archivo por página (`PAGINAS` en `vite.config.js`); los enlaces antiguos con `#/` siguen funcionando.
+
+## Portal de médicos y clínicas (`/medicos`)
 
 Lo mismo que la app **QBD Médicos**, en la web. Usa la misma API del backend (`api/app-medico/...`),
 así que los médicos entran con el mismo CMP (o código de clínica, CL0001) y contraseña.
@@ -45,15 +47,15 @@ El código está en `src/medicos/`.
 ## Repetir, frecuentes, historial y avisos (portal)
 
 - **Repetir pedido** (Mis pedidos, detalle e historial): llena el carrito con el precio de hoy y propone sede y paciente.
-- **Fórmulas frecuentes** (`#/medicos/frecuentes`): se guardan en el navegador del médico, no en el servidor.
-- **Pacientes** (`#/medicos/pacientes`): historial armado con los últimos 200 pedidos del médico.
+- **Fórmulas frecuentes** (`/medicos/frecuentes`): se guardan en el navegador del médico, no en el servidor.
+- **Pacientes** (`/medicos/pacientes`): historial armado con los últimos 200 pedidos del médico.
 - **Avisos** (campana): revisa los pedidos cada 2 minutos mientras el portal está abierto.
 
 ## Google, solicitud de acceso, asistente y fotos propias
 
 - `EMPRESA.sitioWeb` en `src/config.js`: con el dominio real, el build genera `sitemap.xml` y los enlaces canónicos.
-- `src/data/especialidades.js`: textos por especialidad. El build crea `especialidades/<id>.html` para Google.
-- `#/acceso-medicos`: solicitud de acceso; llega al WhatsApp de `EMPRESA.whatsapp`.
+- `src/data/especialidades.js`: textos por especialidad. El build crea una página por especialidad para Google.
+- `/acceso-medicos`: solicitud de acceso; llega al WhatsApp de `EMPRESA.whatsapp`.
 - **Asistente**: usa `POST api/web/asistente` del backend; si no está disponible, responde con textos fijos (`src/components/Asistente.jsx`).
 - `LABORATORIO_QBD` en `src/config.js`: fotos y video reales. La sección del inicio aparece al agregar el primero.
 
