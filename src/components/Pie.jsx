@@ -3,17 +3,13 @@ import { useSedes } from '../sedes.js'
 // import { CATEGORIAS } from '../data/catalogo.js' // tienda en pausa
 import { ESPECIALIDADES } from '../data/especialidades.js'
 import { enlaceEspecialidad } from '../paginas/Especialidad.jsx'
-import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin } from './Iconos.jsx'
+import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin, IcoFacebook } from './Iconos.jsx'
 
 const M = ({ v }) => <span className={esMarcador(v) ? 'marcador marcador-osc' : ''}>{v}</span>
 
 /* Íconos de redes (trazo simple, mismo estilo que Iconos.jsx) */
 const IcoRed = {
-  Facebook: (p) => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}>
-      <path d="M14 8.5V6.8c0-.8.5-1.3 1.3-1.3H17V2.6h-2.4C11.9 2.6 11 4.4 11 6.6v1.9H8.6v2.9H11V21.4h3V11.4h2.5l.4-2.9z" />
-    </svg>
-  ),
+  Facebook: IcoFacebook,
   Instagram: (p) => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true" {...p}>
       <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
@@ -45,7 +41,7 @@ function Contacto({ icono: I, valor, href, etiqueta }) {
 
 export default function Pie() {
   const sedes = useSedes()
-  const redes = [['Facebook', EMPRESA.facebook], ['Instagram', EMPRESA.instagram], ['TikTok', EMPRESA.tiktok]]
+  const redes = [['Facebook', EMPRESA.facebook], ['Instagram', EMPRESA.instagram], ['TikTok', EMPRESA.tiktok]].filter(([, url]) => url)
   return (
     <footer className="pie">
       <div className="contenedor pie-grid">
@@ -59,11 +55,7 @@ export default function Pie() {
               const I = IcoRed[n]
               return (
                 <li key={n}>
-                  {url ? (
-                    <a href={url} target="_blank" rel="noopener" aria-label={n}><I /></a>
-                  ) : (
-                    <span title={`Falta el enlace de ${n} en config.js`} aria-label={`${n} (pendiente)`} className="pie-red-pendiente"><I /></span>
-                  )}
+                  <a href={url} target="_blank" rel="noopener" aria-label={n}><I /></a>
                 </li>
               )
             })}
@@ -75,7 +67,7 @@ export default function Pie() {
           <ul className="pie-contacto">
             <Contacto icono={IcoWhatsApp} etiqueta="WhatsApp" valor={EMPRESA.whatsappVisible} href={enlaceWhatsApp()} />
             <Contacto icono={IcoTel} etiqueta="Teléfono" valor={EMPRESA.telefono} href={`tel:${String(EMPRESA.telefono).replace(/[^\d+]/g, '')}`} />
-            <Contacto icono={IcoCorreo} etiqueta="Correo" valor={EMPRESA.correo} href={`mailto:${EMPRESA.correo}`} />
+            {!esMarcador(EMPRESA.correo) && <Contacto icono={IcoCorreo} etiqueta="Correo" valor={EMPRESA.correo} href={`mailto:${EMPRESA.correo}`} />}
           </ul>
         </div>
 

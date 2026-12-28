@@ -749,7 +749,6 @@ a.canal:hover { border-color: var(--azul); }
 .pie-redes { list-style: none; margin: 0; padding: 0; display: flex !important; flex-direction: row !important; gap: 10px !important; }
 .pie-redes a, .pie-redes span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14); transition: background .2s, transform .2s, color .2s; }
 .pie-redes a:hover { background: var(--verde); color: var(--azul-noche); transform: translateY(-3px); }
-.pie-red-pendiente { opacity: .45; cursor: help; }
 .pie-legal { display: block; border-top: 1px solid rgb(255 255 255 / .1); padding-top: 0; background: rgb(0 0 0 / .14); font-size: .8rem; color: #8fb0c7; }
 .pie-legal-fila { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; padding-block: 20px; }
 .pie-legal-acciones { display: flex; align-items: center; gap: 12px; margin-right: 76px; }

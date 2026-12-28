@@ -180,3 +180,8 @@ export const IcoCerrar = (p) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 )
+export const IcoFacebook = (p) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}>
+    <path d="M14 8.5V6.8c0-.8.5-1.3 1.3-1.3H17V2.6h-2.4C11.9 2.6 11 4.4 11 6.6v1.9H8.6v2.9H11V21.4h3V11.4h2.5l.4-2.9z" />
+  </svg>
+)

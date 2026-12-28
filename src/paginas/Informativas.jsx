@@ -8,7 +8,7 @@ import { enlaceEspecialidad } from './Especialidad.jsx'
 import { ESPECIALIDADES } from '../data/especialidades.js'
 import { ProductoCard } from '../components/Producto.jsx'
 import { AvisoWhatsApp } from '../components/Carrito.jsx'
-import { IcoWhatsApp, IcoTel, IcoCorreo, IcoPin, IcoReloj, IcoRostro, IcoBebe, IcoHuella, IcoCapsula, IcoCabello, IcoCorazon } from '../components/Iconos.jsx'
+import { IcoWhatsApp, IcoTel, IcoCorreo, IcoFacebook, IcoPin, IcoReloj, IcoRostro, IcoBebe, IcoHuella, IcoCapsula, IcoCabello, IcoCorazon } from '../components/Iconos.jsx'
 
 const M = ({ v }) => <span className={esMarcador(v) ? 'marcador' : ''}>{v}</span>
 
@@ -262,9 +262,10 @@ export function Contacto() {
   const canales = [
     [IcoWhatsApp, 'WhatsApp', EMPRESA.whatsappVisible, 'Escríbenos', wa, 'canal-verde'],
     [IcoTel, 'Teléfono', EMPRESA.telefono, 'Llámanos', tel, 'canal-azul'],
-    [IcoCorreo, 'Correo', EMPRESA.correo, 'Envíanos un correo', correo, 'canal-azul'],
+    correo && [IcoCorreo, 'Correo', EMPRESA.correo, 'Envíanos un correo', correo, 'canal-azul'],
+    EMPRESA.facebook && [IcoFacebook, 'Facebook', EMPRESA.nombre, 'Visítanos', EMPRESA.facebook, 'canal-azul'],
     [IcoPin, 'Sedes', sedes.map((x) => x.nombre.replace('Sede ', '')).join(', '), 'Ver sedes', '#/sedes', 'canal-verde'],
-  ]
+  ].filter(Boolean)
   return (
     <>
       <section className="sedes-hero">

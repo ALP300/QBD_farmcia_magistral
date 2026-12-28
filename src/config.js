@@ -9,11 +9,11 @@ export const EMPRESA = {
   // Dirección de la web publicada, ej. 'https://www.midominio.pe'. Se usa para Google (sitemap) y al compartir el enlace.
   sitioWeb: '',
   // WhatsApp en formato internacional, solo dígitos. Ej. Perú: '51987654321'
-  whatsapp: '[WHATSAPP]',
+  whatsapp: '51952202143',
   // Como se muestra en pantalla. Ej: '987 654 321'
-  whatsappVisible: '[WHATSAPP]',
-  telefono: '[TELÉFONO]',
-  correo: '[CORREO]',
+  whatsappVisible: '+51 952 202 143',
+  telefono: '+51 952 202 143',
+  correo: '', // vacío = no se muestra en la web
   // Químico Farmacéutico responsable y su colegiatura (C.Q.F.P.)
   qfResponsable: '[NOMBRE DEL Q.F. RESPONSABLE]',
   cqfp: '[N° C.Q.F.P.]',
@@ -21,8 +21,8 @@ export const EMPRESA = {
   registroSanitario: '[N° AUTORIZACIÓN SANITARIA]',
   ruc: '[RUC]',
   razonSocial: '[RAZÓN SOCIAL]',
-  // Enlaces (deja '' si no tienes alguna red)
-  facebook: '',
+  // Enlaces (deja '' si no tienes alguna red: no se muestra)
+  facebook: 'https://www.facebook.com/QBDFarmaciaMagistral',
   instagram: '',
   tiktok: '',
   libroReclamaciones: '', // URL del Libro de Reclamaciones virtual
