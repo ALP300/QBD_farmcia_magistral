@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ir } from '../rutas.js'
 import { useMedico } from '../medicos/sesion.jsx'
-import { Avatar, CampoContrasena, FormContrasena, Login, MarcoIngreso, MensajeError } from '../medicos/Portal.jsx'
+import { Avatar, CampoContrasena, FormContrasena, Login, MarcoIngreso, MensajeError, TEXTOS_INGRESO } from '../medicos/Portal.jsx'
 import { ESTADOS, nombrePropio } from '../medicos/formato.js'
 import '../medicos/medicos.css'
 import { clinicaApi } from './api.js'
@@ -11,7 +11,7 @@ import { Atenciones, citaAbierta, detalleFormula, ElegirHora, Espera, EstadoCita
 
 /**
  * Clínica para pacientes: /clinica (médicos), /clinica/reservar?cmp= (sin cmp: consulta general),
- * /clinica/ingresar, /clinica/registro, /clinica/citas, /clinica/pedido, /clinica/historial y /clinica/cuenta.
+ * /clinica/ingresar, /clinica/registro, /clinica/recuperar, /clinica/nueva-clave#token, /clinica/citas, /clinica/pedido, /clinica/historial y /clinica/cuenta.
  */
 export default function Clinica({ ruta }) {
   const { paciente, entrarPaciente, cerrarPaciente } = useClinica()
@@ -19,13 +19,14 @@ export default function Clinica({ ruta }) {
   const volver = destinoSeguro(ruta.query.volver, sub)
   const cambiar = async (actual, nueva) => entrarPaciente(await clinicaApi.contrasenaPaciente(actual, nueva))
 
+  if (sub === 'nueva-clave') return <NuevaClave />
   if (paciente?.debeCambiarContrasena) {
     return <Marco><FormContrasena titulo="Crea tu contraseña" intro="QBD te dio una contraseña temporal. Para continuar, crea una propia." etiquetaActual="Contraseña temporal" cambiar={cambiar}
       pie={<button type="button" className="md-enlace md-centro" onClick={cerrarPaciente}>Cerrar sesión</button>} /></Marco>
   }
   if (sub === '') return <Medicos paciente={paciente} />
   if (sub === 'reservar') return <Marco sub={sub}><Reservar key={ruta.query.cmp ?? ''} cmp={ruta.query.cmp} /></Marco>
-  if (!paciente) return sub === 'registro' ? <Registro volver={volver} /> : <Login paciente volver={volver} />
+  if (!paciente) return sub === 'registro' ? <Registro volver={volver} /> : sub === 'recuperar' ? <Recuperar /> : <Login paciente volver={volver} />
   return (
     <Marco sub={sub}>
       {sub === 'pedido' ? <Pedido /> : sub === 'historial' ? <Historial /> : sub === 'cuenta' ? <Cuenta cambiar={cambiar} /> : <MisCitas />}
@@ -266,7 +267,7 @@ function Registro({ volver }) {
           {campo('documento', 'DNI o carné', { maxLength: 12, autoComplete: 'username', placeholder: 'Ej. 45678912' })}
           {campo('fechaNacimiento', 'Fecha de nacimiento (opcional)', { type: 'date', max: hoy(), autoComplete: 'bday' })}
           {campo('telefono', 'Celular', { type: 'tel', maxLength: 20, autoComplete: 'tel', placeholder: 'Ej. 987654321' })}
-          {campo('correo', 'Correo (opcional)', { type: 'email', maxLength: 120, autoComplete: 'email', placeholder: 'nombre@correo.com' })}
+          {campo('correo', 'Correo (para recuperar tu clave)', { type: 'email', maxLength: 120, autoComplete: 'email', placeholder: 'nombre@correo.com' })}
         </fieldset>
         <fieldset className="md-registro-grupo">
           <legend>Tu contraseña</legend>
@@ -279,6 +280,91 @@ function Registro({ volver }) {
         <p className="md-login-otro">¿Ya tienes cuenta? <a href={`/clinica/ingresar?volver=${encodeURIComponent(volver)}`}>Inicia sesión</a></p>
       </form>
     </MarcoIngreso>
+  )
+}
+
+/* ------------------------------ Olvidé mi contraseña ------------------------------ */
+const MarcoClave = ({ children }) => <MarcoIngreso textos={TEXTOS_INGRESO.paciente} acceso={<>¿Solo quieres reservar? <a href="/clinica">Hazlo sin crear cuenta</a></>}>{children}</MarcoIngreso>
+
+function Recuperar() {
+  const [doc, setDoc] = useState('')
+  const [error, setError] = useState(null)
+  const [estado, setEstado] = useState('') // '', 'enviando' o 'listo'
+  async function enviar(e) {
+    e.preventDefault()
+    if (!doc.trim()) return setError('Escribe tu documento.')
+    setError(null)
+    setEstado('enviando')
+    try {
+      await clinicaApi.pedirEnlace(doc.trim())
+      setEstado('listo')
+    } catch (err) {
+      setError(err.message)
+      setEstado('')
+    }
+  }
+  return (
+    <MarcoClave>
+      <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
+        <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
+        {estado === 'listo' ? (
+          <>
+            <h2>Revisa tu correo</h2>
+            <p>Si ese documento tiene una cuenta con correo, te enviamos un enlace para crear una contraseña nueva. Vence en 30 minutos.</p>
+            <p className="md-nota">¿No te llegó? Mira en spam o correo no deseado. Si no registraste un correo, pide una contraseña nueva en una sede de QBD con tu documento.</p>
+            <a className="md-btn md-btn-ancho" href="/clinica/ingresar">Volver a iniciar sesión</a>
+          </>
+        ) : (
+          <>
+            <h2>¿Olvidaste tu contraseña?</h2>
+            <p className="md-suave">Te enviamos un enlace al correo de tu cuenta.</p>
+            <MensajeError texto={error} />
+            <div className="campo"><label htmlFor="rc-doc">DNI o carné</label><input id="rc-doc" value={doc} maxLength={12} placeholder="Ej. 45678912" autoComplete="username" onChange={(e) => setDoc(e.target.value)} /></div>
+            <button type="submit" className="md-btn md-btn-ancho" disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Enviarme el enlace'}</button>
+            <p className="md-login-otro"><a href="/clinica/ingresar">Volver a iniciar sesión</a></p>
+          </>
+        )}
+      </form>
+    </MarcoClave>
+  )
+}
+
+function NuevaClave() {
+  const { avisar } = useMedico()
+  const [token] = useState(() => window.location.hash.slice(1))
+  const [clave, setClave] = useState('')
+  const [repetir, setRepetir] = useState('')
+  const [error, setError] = useState(token ? null : 'Abre el enlace completo que llegó a tu correo.')
+  const [enviando, setEnviando] = useState(false)
+  // El enlace no queda a la vista ni en el historial del navegador
+  useEffect(() => { if (window.location.hash) window.history.replaceState(null, '', window.location.pathname) }, [])
+  async function enviar(e) {
+    e.preventDefault()
+    if (clave.trim().length < 6) return setError('La contraseña debe tener al menos 6 caracteres.')
+    if (clave !== repetir) return setError('Las contraseñas no coinciden.')
+    setError(null)
+    setEnviando(true)
+    try {
+      await clinicaApi.nuevaClave(token, clave)
+      ir('/clinica/ingresar')
+      avisar('Contraseña guardada', 'Ya puedes ingresar con tu documento y tu contraseña nueva.', { tono: 'exito' })
+    } catch (err) {
+      setError(err.message)
+      setEnviando(false)
+    }
+  }
+  return (
+    <MarcoClave>
+      <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
+        <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
+        <h2>Crea una contraseña nueva</h2>
+        <MensajeError texto={error} />
+        <CampoContrasena id="nc-clave" etiqueta="Contraseña nueva" placeholder="Mínimo 6 caracteres" valor={clave} alCambiar={setClave} autoComplete="new-password" />
+        <CampoContrasena id="nc-rep" etiqueta="Repite la contraseña" placeholder="Escríbela otra vez" valor={repetir} alCambiar={setRepetir} autoComplete="new-password" />
+        <button type="submit" className="md-btn md-btn-ancho" disabled={enviando || !token}>{enviando ? 'Guardando…' : 'Guardar contraseña'}</button>
+        <p className="md-login-otro">¿Venció el enlace? <a href="/clinica/recuperar">Pide otro</a></p>
+      </form>
+    </MarcoClave>
   )
 }
 
@@ -479,7 +565,7 @@ function Cuenta({ cambiar }) {
         <p><strong>{nombrePropio(p.nombre)}</strong><br /><span className="md-suave">Doc. {p.documento}{p.fechaNacimiento && ` · Nac. ${fechaCorta(p.fechaNacimiento)}`}</span></p>
         <p className={p.verificado ? 'md-ok' : 'md-nota'}>{p.verificado ? '✓ Identidad verificada' : 'Identidad por verificar: muestra tu documento en tu consulta o en una sede.'}</p>
         <div className="campo"><label htmlFor="cu-tel">Celular</label><input id="cu-tel" type="tel" maxLength={20} value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} /></div>
-        <div className="campo"><label htmlFor="cu-cor">Correo</label><input id="cu-cor" type="email" maxLength={120} value={f.correo} onChange={(e) => setF({ ...f, correo: e.target.value })} /></div>
+        <div className="campo"><label htmlFor="cu-cor">Correo (para recuperar tu contraseña)</label><input id="cu-cor" type="email" maxLength={120} value={f.correo} onChange={(e) => setF({ ...f, correo: e.target.value })} /></div>
         <MensajeError texto={error} />
         <button type="submit" className="md-btn md-btn-ancho">Guardar</button>
       </form>

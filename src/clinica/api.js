@@ -25,6 +25,8 @@ export const clinicaApi = {
   reservarSinCuenta: (d) => libre('POST', 'citas', d),
   registrar: (d) => libre('POST', 'paciente/registro', d),
   loginPaciente: (documento, contrasena) => libre('POST', 'paciente/login', { documento, contrasena }),
+  pedirEnlace: (documento) => libre('POST', 'paciente/recuperar', { documento }),
+  nuevaClave: (token, contrasena) => libre('POST', 'paciente/nueva-clave', { token, contrasena }),
   loginAsistente: (documento, contrasena) => libre('POST', 'asistente/login', { documento, contrasena }),
 
   // Paciente

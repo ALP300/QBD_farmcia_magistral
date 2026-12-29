@@ -85,7 +85,7 @@ export function CampoContrasena({ id, etiqueta, valor, alCambiar, ...resto }) {
 }
 
 /* ------------------------------ Login ------------------------------ */
-const TEXTOS_INGRESO = {
+export const TEXTOS_INGRESO = {
   medico: {
     pildora: 'Portal para médicos y clínicas',
     titulo: <>Haz tus pedidos de fórmulas magistrales <em>en línea</em></>,
@@ -207,7 +207,7 @@ export function Login({ paciente = false, volver = '/clinica' }) {
         <button className="md-btn md-btn-ancho" type="submit" disabled={cargando}>
           {cargando ? 'Ingresando…' : 'Ingresar'}
         </button>
-        <p className="md-nota">{paciente ? '¿Olvidaste tu contraseña? Pide una nueva en una sede de QBD con tu documento.' : asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
+        <p className="md-nota">{paciente ? <a href="/clinica/recuperar">Olvidé mi contraseña</a> : asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
         {paciente
           ? <a className="md-btn md-btn-fantasma md-btn-ancho" href="/clinica/registro?volver=/clinica">Es mi primera vez: crear cuenta</a>
           : null}
