@@ -171,3 +171,45 @@
   .ag-cuerpo { display: block; }
   .ag-dia { box-shadow: none; }
 }
+
+/* Opciones del día, ficha del paciente e informe */
+.ag-menu { position: relative; }
+.ag-menu summary { list-style: none; cursor: pointer; }
+.ag-menu summary::-webkit-details-marker { display: none; }
+.ag-menu > div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px; display: grid; padding: 6px; background: #fff; border: 1px solid var(--linea); border-radius: var(--radio-sm); box-shadow: 0 12px 30px rgba(1, 45, 80, .16); }
+.ag-menu > div button { border: 0; background: none; font: 600 .95rem var(--f-texto); color: var(--texto); text-align: left; padding: 11px 12px; border-radius: 8px; cursor: pointer; }
+.ag-menu > div button:not(:disabled):hover { background: var(--azul-suave); }
+.ag-menu > div button:disabled { opacity: .45; cursor: default; }
+.ag-menu > div .ag-peligro { color: #b4232a; }
+.ag-nota { margin: 8px 18px; padding: 10px 14px; background: #fff8e1; border-left: 4px solid #f0b429; border-radius: 8px; }
+.ag-paciente .ag-persona { display: flex; align-items: center; gap: 12px; }
+.ag-persona img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.ag-persona span { display: grid; min-width: 0; }
+.ag-masdatos { border: 1px solid var(--linea); border-radius: var(--radio-sm); padding: 12px 14px; }
+.ag-masdatos summary { cursor: pointer; font-weight: 700; color: var(--azul); }
+.ag-masdatos[open] summary { margin-bottom: 14px; }
+.ag-avisar { list-style: none; margin: 0; padding: 0; }
+.ag-avisar li { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.ag-avisar li > span { display: grid; min-width: 0; }
+.ag-omitidas { margin: 0; padding-left: 20px; }
+.re-otra { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.re-otra .campo { flex: 1 1 150px; }
+.fi-foto { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.fi-foto > img, .fi-foto > span { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.fi-foto > span { display: grid; place-items: center; background: var(--gris); color: var(--texto-2); font-size: .8rem; }
+.fi-foto label { position: relative; overflow: hidden; }
+.fi-foto input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fi-foto label:focus-within { outline: 2px solid var(--azul); outline-offset: 2px; }
+.fi-imc { font-weight: 700; font-size: .85rem; }
+.fi-imc + output { padding: 11px 0; font-weight: 700; }
+.in-fecha { margin: 0; }
+.in-totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.in-totales > div { display: grid; padding: 10px; text-align: center; background: var(--gris); border-radius: var(--radio-sm); }
+.in-totales strong { font: 700 1.2rem var(--f-titulo); color: var(--azul-osc); }
+.in-totales small { color: var(--texto-2); }
+.in-montos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.in-tabla { overflow-x: auto; }
+.in-tabla table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.in-tabla :is(th, td) { text-align: left; padding: 8px; border-bottom: 1px solid var(--linea); white-space: nowrap; }
+.in-tabla td:nth-child(2) { white-space: normal; min-width: 130px; }
+@media (max-width: 600px) { .ag-menu > div { right: auto; left: 0; } }

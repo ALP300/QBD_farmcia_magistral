@@ -8,6 +8,7 @@ import { clinicaApi } from './api.js'
 import { useClinica } from './sesion.jsx'
 import { Historia, Receta } from './Historia.jsx'
 import { Agenda, DURACIONES } from './Agenda.jsx'
+import { VentanaFicha } from './Ficha.jsx'
 import { conSegundos, DIAS, Espera, fechaCorta, hoy, useDatos, Ventana } from './comun.jsx'
 
 // Clínica para el médico (dentro de su portal) y para su asistente.
@@ -199,6 +200,7 @@ function Pacientes({ esMedico = false }) {
     return () => clearTimeout(t)
   }, [texto])
   const d = useDatos(() => clinicaApi.pacientes(busqueda), [busqueda])
+  const [ficha, setFicha] = useState(null) // id del paciente
 
   const verificar = (p) => confirmar('¿Viste su documento de identidad?', `Desde ahora la cuenta web de ${nombrePropio(p.nombre)} (Doc. ${p.documento}) podrá ver su historia clínica. Confírmalo solo si comprobaste que es esa persona.`, async () => {
     try {
@@ -229,11 +231,13 @@ function Pacientes({ esMedico = false }) {
               {p.verificado ? <span className="md-ok">✓ Identidad verificada</span>
                 : p.tieneCuenta ? <button type="button" className="md-btn md-btn-chico md-btn-fantasma" onClick={() => verificar(p)}>Verificar identidad</button>
                   : <span className="md-suave">Sin cuenta web</span>}
+              <button type="button" className="md-btn md-btn-chico md-btn-fantasma" onClick={() => setFicha(p.id)}>Ficha</button>
               {esMedico && <a className="md-btn md-btn-chico" href={`/medicos/historia?id=${p.id}`}>Ver historia</a>}
             </div>
           </article>
         ))}
       </div>
+      {ficha && <VentanaFicha pacienteId={ficha} alCerrar={() => setFicha(null)} alGuardar={() => { setFicha(null); d.recargar() }} />}
     </>
   )
 }

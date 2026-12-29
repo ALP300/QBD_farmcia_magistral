@@ -135,7 +135,7 @@ function FormAtencion({ paciente, cita, atencion, alCerrar, alGuardar }) {
   return (
     <Ventana titulo={atencion ? 'Corregir atención' : `Atención de ${nombrePropio(paciente.nombre)}`} alCerrar={cerrar} ancha>
       <form className="cl-pila" onSubmit={g.guardar} noValidate>
-        {cita && <p className="md-nota">Cita del {fechaCorta(cita.fecha)}, {hora12(cita.hora)}. Al guardar quedará como atendida.</p>}
+        {cita && <p className="md-nota">Cita del {fechaCorta(cita.fecha)}, {hora12(cita.hora)} Al guardar quedará como atendida.</p>}
         {campo('motivo', 'Motivo de la consulta *', 2, 2000)}
         {campo('examen', 'Examen', 3, 4000)}
         {campo('diagnostico', 'Diagnóstico *', 2, 2000)}

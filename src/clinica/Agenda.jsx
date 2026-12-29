@@ -4,6 +4,8 @@ import { MensajeError } from '../medicos/Portal.jsx'
 import { nombrePropio } from '../medicos/formato.js'
 import { useSedes } from '../sedes.js'
 import { clinicaApi } from './api.js'
+import { Anotacion, CancelarVarias, enlaceWhatsApp, Informe, otroMes, Repetir } from './AgendaDia.jsx'
+import { aFicha, CamposFicha, FICHA_VACIA, fichaConDatos, VentanaFicha } from './Ficha.jsx'
 import {
   citaAbierta, conSegundos, DIAS, diaSemana, ElegirHora, Espera, EstadoCita, fechaCorta, fechaLarga, hora12, hoy, masDias, MESES, nombreLugar, useDatos, Ventana,
 } from './comun.jsx'
@@ -25,13 +27,6 @@ function filasDelDia(agenda, fecha, citas) {
     for (let m = min(t.desde); m + dur <= min(t.hasta); m += dur)
       if (!vivas.some((c) => m < min(c.hora) + c.duracionMin && min(c.hora) < m + dur)) filas.push({ hora: aHora(m), sedeId: t.sedeId })
   return filas.sort((a, b) => a.hora.localeCompare(b.hora))
-}
-
-/** Mismo día en otro mes; si no existe (31), el último. */
-function otroMes(f, n) {
-  const [a, m, d] = f.split('-').map(Number)
-  const ultimo = new Date(Date.UTC(a, m + n, 0))
-  return new Date(Date.UTC(ultimo.getUTCFullYear(), ultimo.getUTCMonth(), Math.min(d, ultimo.getUTCDate()))).toISOString().slice(0, 10)
 }
 
 function Calendario({ fecha, citas, bloqueos, alElegir }) {
@@ -68,7 +63,7 @@ export function Agenda({ esMedico = false }) {
   const { confirmar, avisar } = useMedico()
   const [fecha, setFecha] = useState(hoy)
   const [vista, setVista] = useState('dia')
-  const [ventana, setVentana] = useState(null) // { nueva } o { cita }
+  const [ventana, setVentana] = useState(null) // { nueva }, { cita } o { dia: 'nota' | 'informe' | 'cancelar' }
   const mes = fecha.slice(0, 7)
   const agenda = useDatos(() => clinicaApi.agenda())
   // El mes con una semana a cada lado: alcanza para el calendario y para la vista de semana
@@ -88,6 +83,16 @@ export function Agenda({ esMedico = false }) {
     document.addEventListener('visibilitychange', ver)
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', ver) }
   }, [recargar])
+  const notas = useDatos(() => clinicaApi.notas(masDias(`${mes}-01`, -7), masDias(`${mes}-01`, 44)), [mes])
+  const notaDe = (f) => notas.datos?.find((n) => n.fecha === f)?.texto ?? ''
+  const menu = useRef(null)
+  useEffect(() => { // tocar fuera cierra el menú
+    const fuera = (e) => { if (menu.current && !menu.current.contains(e.target)) menu.current.open = false }
+    document.addEventListener('pointerdown', fuera)
+    return () => document.removeEventListener('pointerdown', fuera)
+  }, [])
+  const opcion = (fn) => () => { menu.current.open = false; fn() }
+  const pendientes = lista.filter((c) => c.fecha === fecha && citaAbierta(c)).length
   const bloqueado = agenda.datos?.bloqueos.includes(fecha) ?? false
   const paso = vista === 'dia' ? 1 : 7
   const semana = Array.from({ length: 7 }, (_, i) => masDias(fecha, i - ((diaSemana(fecha) + 6) % 7)))
@@ -120,8 +125,18 @@ export function Agenda({ esMedico = false }) {
         <div className="ag-acciones">
           <button type="button" className="md-btn md-btn-chico md-btn-fantasma" onClick={() => setFecha(hoy())}>Hoy</button>
           <button type="button" className="md-btn md-btn-chico md-btn-fantasma" disabled={!agenda.datos} onClick={especial}>Hora especial</button>
-          {vista === 'dia' && fecha >= hoy() && <button type="button" className="md-btn md-btn-chico md-btn-fantasma" disabled={!agenda.datos} onClick={bloquear}>{bloqueado ? 'Desbloquear día' : 'Bloquear día'}</button>}
-          <button type="button" className="md-btn md-btn-chico md-btn-fantasma" onClick={() => window.print()}>Imprimir</button>
+          <details className="ag-menu" ref={menu}>
+            <summary className="md-btn md-btn-chico md-btn-fantasma">Más opciones</summary>
+            <div>
+              {vista === 'dia' && <>
+                <button type="button" disabled={!notas.datos} onClick={opcion(() => setVentana({ dia: 'nota' }))}>Anotación del día</button>
+                <button type="button" disabled={!alDia} onClick={opcion(() => setVentana({ dia: 'informe' }))}>Informe del día</button>
+                {fecha >= hoy() && <button type="button" disabled={!agenda.datos} onClick={opcion(bloquear)}>{bloqueado ? 'Desbloquear día' : 'Bloquear día'}</button>}
+                {fecha >= hoy() && <button type="button" className="ag-peligro" disabled={pendientes === 0} onClick={opcion(() => setVentana({ dia: 'cancelar' }))}>Cancelar todo el día</button>}
+              </>}
+              <button type="button" onClick={opcion(() => window.print())}>Imprimir agenda</button>
+            </div>
+          </details>
         </div>
       </div>
       <div className="ag-cuerpo">
@@ -129,8 +144,8 @@ export function Agenda({ esMedico = false }) {
           <Espera d={agenda} />
           {agenda.datos && <Espera d={alDia ? citas : { ...citas, datos: null }} />}
           {agenda.datos && alDia && (vista === 'dia'
-            ? <Dia fecha={fecha} bloqueado={bloqueado} {...comun} />
-            : semana.map((f) => <Dia key={f} fecha={f} titulo soloCitas bloqueado={agenda.datos.bloqueos.includes(f)} {...comun} />))}
+            ? <Dia fecha={fecha} nota={notaDe(fecha)} bloqueado={bloqueado} {...comun} />
+            : semana.map((f) => <Dia key={f} fecha={f} titulo soloCitas nota={notaDe(f)} bloqueado={agenda.datos.bloqueos.includes(f)} {...comun} />))}
         </div>
         <Calendario fecha={fecha} citas={lista} bloqueos={agenda.datos?.bloqueos ?? []} alElegir={setFecha} />
       </div>
@@ -142,12 +157,15 @@ export function Agenda({ esMedico = false }) {
           avisar('Cita registrada', `${nombrePropio(c.paciente)}: ${fechaLarga(c.fecha)}, ${hora12(c.hora)}`, { tono: 'exito' })
         }} />
       )}
-      {ventana?.cita && <DetalleCita key={ventana.cita.id} cita={ventana.cita} esMedico={esMedico} alCerrar={() => setVentana(null)} alCambiar={(c) => { reemplazar(c); setVentana(null); if (c.fecha !== ventana.cita.fecha) setFecha(c.fecha) }} />}
+      {ventana?.dia === 'nota' && <Anotacion fecha={fecha} texto={notaDe(fecha)} alCerrar={() => setVentana(null)} alGuardar={(n) => { notas.poner([...notas.datos.filter((x) => x.fecha !== n.fecha), ...(n.texto ? [n] : [])]); setVentana(null) }} />}
+      {ventana?.dia === 'informe' && <Informe fecha={fecha} citas={lista} nota={notaDe(fecha)} alCerrar={() => setVentana(null)} />}
+      {ventana?.dia === 'cancelar' && <CancelarVarias fecha={fecha} cuantas={pendientes} alCerrar={() => setVentana(null)} alCancelar={() => { recargar(); agenda.recargar() }} />}
+      {ventana?.cita && <DetalleCita alRecargar={recargar} key={ventana.cita.id} cita={ventana.cita} esMedico={esMedico} alCerrar={() => setVentana(null)} alCambiar={(c) => { reemplazar(c); setVentana(null); if (c.fecha !== ventana.cita.fecha) setFecha(c.fecha) }} />}
     </div>
   )
 }
 
-function Dia({ fecha, titulo, soloCitas, bloqueado, agenda, citas, alElegir }) {
+function Dia({ fecha, nota, titulo, soloCitas, bloqueado, agenda, citas, alElegir }) {
   const todas = filasDelDia(agenda, fecha, citas)
   const filas = soloCitas ? todas.filter((f) => f.cita) : todas
   const canceladas = citas.filter((c) => c.fecha === fecha && c.estado === 'CANCELADA')
@@ -155,6 +173,7 @@ function Dia({ fecha, titulo, soloCitas, bloqueado, agenda, citas, alElegir }) {
   return (
     <section className="md-tarjeta ag-dia">
       {titulo && <h2>{fechaLarga(fecha)}{fecha === hoy() && ' · Hoy'}{bloqueado && ' · Bloqueado'}</h2>}
+      {nota && <p className="ag-nota cl-texto">{nota}</p>}
       {filas.length === 0 && <p className="md-suave ag-vacio">{soloCitas ? 'Sin citas.' : <>No atiendes este día. Puedes usar «Hora especial» o cambiar tu <a href="/medicos/horario">horario</a>.</>}</p>}
       <ul>
         {filas.map(({ hora, cita: c, sedeId }) => (
@@ -205,7 +224,9 @@ function aValor(t) {
   return n
 }
 
-/** Busca entre los pacientes del médico, o registra uno nuevo. valor = { documento, nombre, telefono, fechaNacimiento, elegido } */
+const SIN_PACIENTE = { documento: '', nombre: '', telefono: '', fechaNacimiento: '', correo: '', elegido: false, ficha: FICHA_VACIA }
+
+/** Busca entre los pacientes del médico, o registra uno nuevo. valor = SIN_PACIENTE con lo que se va escribiendo. */
 function ElegirPaciente({ valor: p, poner }) {
   const [nuevo, setNuevo] = useState(false)
   const [texto, setTexto] = useState('')
@@ -224,7 +245,7 @@ function ElegirPaciente({ valor: p, poner }) {
     return (
       <div className="ag-paciente">
         <div><strong>{nombrePropio(p.nombre)}</strong><small>Doc. {p.documento}{p.telefono && ` · ${p.telefono}`}</small></div>
-        <button type="button" className="md-enlace" onClick={() => { poner({ documento: '', nombre: '', telefono: '', fechaNacimiento: '', elegido: false }); setTexto('') }}>Cambiar</button>
+        <button type="button" className="md-enlace" onClick={() => { poner(SIN_PACIENTE); setTexto('') }}>Cambiar</button>
       </div>
     )
   }
@@ -237,7 +258,7 @@ function ElegirPaciente({ valor: p, poner }) {
         </div>
         {lista?.length > 0 && (
           <ul className="cl-sugerencias">
-            {lista.map((x) => <li key={x.id}><button type="button" onClick={() => poner({ documento: x.documento, nombre: x.nombre, telefono: x.telefono ?? '', fechaNacimiento: '', elegido: true })}><strong>{nombrePropio(x.nombre)}</strong> <span className="md-suave">· {x.documento}</span></button></li>)}
+            {lista.map((x) => <li key={x.id}><button type="button" onClick={() => poner({ ...SIN_PACIENTE, documento: x.documento, nombre: x.nombre, telefono: x.telefono ?? '', elegido: true })}><strong>{nombrePropio(x.nombre)}</strong> <span className="md-suave">· {x.documento}</span></button></li>)}
           </ul>
         )}
         {lista?.length === 0 && <p className="md-suave">No está en tu lista de pacientes. Toca «+ Nuevo» para registrarlo.</p>}
@@ -260,8 +281,13 @@ function ElegirPaciente({ valor: p, poner }) {
         {campo('nombre', 'Nombre completo', { maxLength: 200, readOnly: conocido })}
         {campo('telefono', 'Celular', { type: 'tel', maxLength: 20 })}
         {!conocido && campo('fechaNacimiento', 'Nacimiento (opcional)', { type: 'date', max: hoy() })}
+        {!conocido && campo('correo', 'Correo (opcional)', { type: 'email', maxLength: 120 })}
       </div>
       {conocido && <span className="md-ok">✓ Paciente ya registrado en QBD</span>}
+      <details className="ag-masdatos">
+        <summary>Más datos del paciente (foto, sexo, seguro, dirección…)</summary>
+        <CamposFicha f={p.ficha} poner={(x) => poner({ ficha: { ...p.ficha, ...x } })} />
+      </details>
       <button type="button" className="md-enlace" style={{ justifySelf: 'start' }} onClick={() => { setNuevo(false); setConocido(false) }}>← Buscar en mi lista</button>
     </div>
   )
@@ -281,7 +307,7 @@ function CamposHora({ f, poner }) {
 /** Sin hora: cita en hora especial (se elige día, hora y lugar). */
 function NuevaCita({ fecha, hora, sedeId, duracion, alCerrar, alCrear, alFallar }) {
   const especial = !hora
-  const [p, setP] = useState({ documento: '', nombre: '', telefono: '', fechaNacimiento: '', elegido: false })
+  const [p, setP] = useState(SIN_PACIENTE)
   const [f, setF] = useState({ tipo: '', duracionMin: duracion, valor: '', motivo: '', confirmada: true, fecha, hora: '', sedeId })
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
@@ -296,6 +322,7 @@ function NuevaCita({ fecha, hora, sedeId, duracion, alCerrar, alCrear, alFallar 
       const { confirmada, ...cita } = f
       alCrear(await clinicaApi.reservarPara({
         ...cita, documento: p.documento, nombre: p.nombre, telefono: p.telefono, fechaNacimiento: p.fechaNacimiento || null,
+        correo: p.correo, ficha: fichaConDatos(p.ficha) ? aFicha(p.ficha) : null,
         hora: especial ? conSegundos(f.hora) : hora, valor: aValor(f.valor), porConfirmar: !confirmada, horaEspecial: especial,
       }))
     } catch (err) {
@@ -323,21 +350,23 @@ function NuevaCita({ fecha, hora, sedeId, duracion, alCerrar, alCrear, alFallar 
   )
 }
 
-/** Enlace de WhatsApp con el recordatorio escrito; lo envía la persona. null si no es un celular. */
-function recordatorio(c) {
-  const n = (c.telefono ?? '').replace(/\D/g, '')
-  const numero = /^9\d{8}$/.test(n) ? `51${n}` : n.length >= 11 ? n : null
-  const texto = `Hola, ${nombrePropio(c.paciente)}. Te recordamos tu cita con ${nombrePropio(c.medico)} el ${fechaLarga(c.fecha).toLowerCase()} a las ${hora12(c.hora)} (${nombreLugar(c.lugar)}). ¿Nos confirmas tu asistencia?`
-  return numero && `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
-}
+const recordatorio = (c) => enlaceWhatsApp(c.telefono, `Hola, ${nombrePropio(c.paciente)}. Te recordamos tu cita con ${nombrePropio(c.medico)} el ${fechaLarga(c.fecha).toLowerCase()} a las ${hora12(c.hora)} (${nombreLugar(c.lugar)}). ¿Nos confirmas tu asistencia?`)
 
-function DetalleCita({ cita: c, esMedico, alCerrar, alCambiar }) {
+function DetalleCita({ cita: c, esMedico, alCerrar, alCambiar, alRecargar }) {
   const { avisar } = useMedico()
   const [f, setF] = useState({ tipo: c.tipo ?? '', duracionMin: c.duracionMin, valor: c.valor == null ? '' : String(c.valor), motivo: c.motivo ?? '' })
-  const [paso, setPaso] = useState('') // '', 'mover', 'cancelar' o 'falto'
+  const [paso, setPaso] = useState('') // '', 'mover', 'cancelar', 'falto', 'ficha', 'repetir' o 'futuras'
   const [motivo, setMotivo] = useState('')
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
+  const viva = c.estado !== 'CANCELADA'
+  // Aviso y foto de la ficha; si no cargan, la cita se usa igual
+  const [ficha, setFicha] = useState(null)
+  useEffect(() => {
+    let vigente = true
+    if (viva) clinicaApi.ficha(c.pacienteId).then((r) => vigente && setFicha(r.ficha)).catch(() => {})
+    return () => { vigente = false }
+  }, [viva, c.pacienteId])
   const abierta = citaAbierta(c)
   const yaToca = c.fecha <= hoy()
   const wa = abierta && recordatorio(c)
@@ -356,12 +385,15 @@ function DetalleCita({ cita: c, esMedico, alCerrar, alCambiar }) {
   const estado = (e, r) => hacer(() => clinicaApi.estadoCita(c.id, e, r))
   const editar = (extra, titulo) => hacer(() => clinicaApi.editarCita(c.id, { ...f, valor: aValor(f.valor), ...extra }), titulo)
 
+  if (paso === 'ficha') return <VentanaFicha pacienteId={c.pacienteId} alCerrar={() => setPaso('')} alGuardar={(r) => { setFicha(r.ficha); setPaso(''); alRecargar() }} />
+  if (paso === 'repetir') return <Repetir cita={c} alCerrar={alCerrar} alRepetir={alRecargar} />
+  if (paso === 'futuras') return <CancelarVarias cita={c} alCerrar={alCerrar} alCancelar={alRecargar} />
   if (paso === 'mover') return <Mover c={c} f={f} alCerrar={() => { setPaso(''); setError(null) }} error={error} enviando={enviando} alMover={(h) => editar(h, 'Cita reprogramada')} />
   if (paso) {
     const cancelar = paso === 'cancelar'
     return (
       <Ventana titulo={cancelar ? '¿Cancelar esta cita?' : '¿Marcar que no asistió?'} alCerrar={() => setPaso('')}>
-        <p>{nombrePropio(c.paciente)}, {fechaLarga(c.fecha)}, {hora12(c.hora)}. {cancelar ? 'La hora quedará libre y no se puede deshacer.' : 'Después no se puede cambiar.'}</p>
+        <p>{nombrePropio(c.paciente)}, {fechaLarga(c.fecha)}, {hora12(c.hora)} {cancelar ? 'La hora quedará libre y no se puede deshacer.' : 'Después no se puede cambiar.'}</p>
         {cancelar && <div className="campo"><label htmlFor="cl-motivo-c">Motivo (el paciente lo verá)</label><textarea id="cl-motivo-c" rows="3" maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} autoFocus /></div>}
         {cancelar && c.telefono && <p className="md-nota">La web no envía avisos: comunícale el cambio al {c.telefono}.</p>}
         <MensajeError texto={error} />
@@ -377,12 +409,14 @@ function DetalleCita({ cita: c, esMedico, alCerrar, alCambiar }) {
       <div className="cl-pila">
         <div className="cl-fila ag-sub"><span className="md-suave">{fechaLarga(c.fecha)} · {nombreLugar(c.lugar)}</span><EstadoCita estado={c.estado} />{c.esGeneral && <span className="md-familia">Consulta general</span>}</div>
         <div className="ag-paciente">
-          <div><strong>{nombrePropio(c.paciente)}</strong><small>Doc. {c.documento}</small></div>
+          <div className="ag-persona">{ficha?.foto && <img src={ficha.foto} alt="" />}<span><strong>{nombrePropio(c.paciente)}</strong><small>Doc. {c.documento}</small></span></div>
           <div className="cl-fila">
+            {viva && <button type="button" className="md-btn md-btn-chico md-btn-fantasma" onClick={() => setPaso('ficha')}>Ver ficha</button>}
             {c.telefono && <a className="md-btn md-btn-chico md-btn-fantasma" href={`tel:${c.telefono}`}>{c.telefono}</a>}
             {wa && <a className="md-btn md-btn-chico md-btn-verde" href={wa} target="_blank" rel="noopener noreferrer">Recordar por WhatsApp</a>}
           </div>
         </div>
+        {ficha?.aviso && <p className="cl-alerta cl-texto"><b>Aviso:</b> {ficha.aviso}</p>}
         {c.respuesta && <p className="md-nota">Mensaje: {c.respuesta}</p>}
         {abierta && (
           <div className="cl-fila">
@@ -393,7 +427,13 @@ function DetalleCita({ cita: c, esMedico, alCerrar, alCambiar }) {
             <button type="button" className="md-btn md-btn-chico md-btn-fantasma md-btn-peligro-texto" onClick={() => { setError(null); setPaso('cancelar') }}>Cancelar cita</button>
           </div>
         )}
-        {!abierta && c.estado !== 'CANCELADA' && esMedico && <a className="md-btn md-btn-chico md-btn-fantasma" style={{ justifySelf: 'start' }} href={`/medicos/historia?id=${c.pacienteId}`}>Ver historia</a>}
+        {viva && (
+          <div className="cl-fila">
+            <button type="button" className="md-enlace" onClick={() => setPaso('repetir')}>Repetir cita</button>
+            <button type="button" className="md-enlace md-enlace-peligro" onClick={() => setPaso('futuras')}>Cancelar sus próximas citas</button>
+          </div>
+        )}
+        {!abierta && viva && esMedico && <a className="md-btn md-btn-chico md-btn-fantasma" style={{ justifySelf: 'start' }} href={`/medicos/historia?id=${c.pacienteId}`}>Ver historia</a>}
         {c.estado === 'CANCELADA' ? c.motivo && <p className="cl-texto">{c.motivo}</p> : (
           <form className="cl-pila" noValidate onSubmit={(e) => { e.preventDefault(); editar({}, 'Cita actualizada') }}>
             <h3 className="ag-titulo">Detalles de la cita</h3>
