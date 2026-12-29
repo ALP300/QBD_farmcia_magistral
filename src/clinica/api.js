@@ -23,6 +23,7 @@ export const clinicaApi = {
   /** { cmp, sedeId, desde, dias }. Sin cmp: consulta general. */
   horas: (f) => libre('GET', `horas${query(f)}`),
   reservarSinCuenta: (d) => libre('POST', 'citas', d),
+  /** Con correo y sin código devuelve { confirmarCorreo: true }: se envió el código y aún no hay cuenta. */
   registrar: (d) => libre('POST', 'paciente/registro', d),
   loginPaciente: (documento, contrasena) => libre('POST', 'paciente/login', { documento, contrasena }),
   pedirEnlace: (documento) => libre('POST', 'paciente/recuperar', { documento }),
@@ -31,6 +32,7 @@ export const clinicaApi = {
 
   // Paciente
   perfil: () => pac('GET', 'perfil'),
+  /** Si cambia el correo responde igual que registrar: primero hay que confirmarlo. */
   editarPerfil: (d) => pac('PUT', 'perfil', d),
   contrasenaPaciente: (actual, nueva) => pac('POST', 'contrasena', { actual, nueva }),
   misCitas: () => pac('GET', 'citas'),
@@ -47,6 +49,8 @@ export const clinicaApi = {
   misHoras: (f) => prof('GET', `horas${query(f)}`),
   citas: (desde, hasta) => prof('GET', `citas${query({ desde, hasta })}`),
   reservarPara: (d) => prof('POST', 'citas', d),
+  editarCita: (id, d) => prof('PUT', `citas/${id}`, d),
+  bloquearDia: (fecha, bloquear) => prof('POST', 'agenda/bloqueo', { fecha, bloquear }),
   estadoCita: (id, estado, respuesta) => prof('PATCH', `citas/${id}`, { estado, respuesta }),
   pacientes: (texto) => prof('GET', `pacientes${query({ texto })}`),
   nombrePorDocumento: (documento) => prof('POST', 'pacientes/documento', { documento }),

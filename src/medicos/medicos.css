@@ -670,5 +670,9 @@
 .md-registro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
 .md-registro-grupo legend { padding: 0; margin-bottom: 8px; color: var(--azul); font: 700 .95rem var(--f-titulo); }
 .md-registro-ancho { grid-column: 1 / -1; }
+.cl-ayuda { margin: 0; font-size: .84rem; line-height: 1.45; color: var(--texto-2); }
+.cl-correo { overflow-wrap: anywhere; }
+.campo input.cl-codigo { text-align: center; font-size: 1.6rem; font-weight: 700; letter-spacing: .35em; }
+.md-enlace:disabled { opacity: .6; cursor: default; }
 .md-registro .cl-acepto { font-size: .84rem; color: var(--texto-2); line-height: 1.45; }
 @media (max-width: 560px) { .md-registro-grupo { grid-template-columns: 1fr; } }

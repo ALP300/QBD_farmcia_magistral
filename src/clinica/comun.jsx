@@ -5,7 +5,7 @@ import './clinica.css'
 
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-export { DIAS }
+export { DIAS, MESES }
 
 /** Hoy en Lima, 'AAAA-MM-DD'. */
 export const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' })

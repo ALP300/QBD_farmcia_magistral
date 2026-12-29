@@ -232,13 +232,78 @@ const TEXTOS_REGISTRO = {
   ],
 }
 
+const ESPERA_CODIGO = 120 // segundos: el servidor no envía otro antes
+
+/**
+ * Pide el código que llegó al correo. alConfirmar(codigo) y alReenviar() lanzan si algo falla;
+ * alCambiar vuelve al formulario con lo ya escrito.
+ */
+function ConfirmarCorreo({ correo, boton, alConfirmar, alReenviar, alCambiar }) {
+  const [codigo, setCodigo] = useState('')
+  const [error, setError] = useState(null)
+  const [nota, setNota] = useState(null)
+  const [cargando, setCargando] = useState(false)
+  const [espera, setEspera] = useState(ESPERA_CODIGO)
+  useEffect(() => {
+    if (espera <= 0) return
+    const t = setTimeout(() => setEspera(espera - 1), 1000)
+    return () => clearTimeout(t)
+  }, [espera])
+  async function hacer(fn) {
+    setError(null)
+    setNota(null)
+    setCargando(true)
+    try {
+      await fn()
+    } catch (err) {
+      setError(err.message)
+    }
+    setCargando(false)
+  }
+  function enviar(e) {
+    e.preventDefault()
+    if (codigo.length !== 6) return setError('Escribe los 6 números del código.')
+    hacer(() => alConfirmar(codigo))
+  }
+  const reenviar = () => hacer(async () => {
+    await alReenviar()
+    setCodigo('')
+    setEspera(ESPERA_CODIGO)
+    setNota('Listo. Usa el código más reciente que te llegó.')
+  })
+  return (
+    <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
+      <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
+      <h2>Confirma tu correo</h2>
+      <p>Enviamos un código de 6 números a <strong className="cl-correo">{correo}</strong>. Vence en 15 minutos.</p>
+      <div className="campo"><label htmlFor="cc-codigo">Código</label><input id="cc-codigo" className="cl-codigo" value={codigo} inputMode="numeric" autoComplete="one-time-code" placeholder="000000" autoFocus onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))} /></div>
+      <MensajeError texto={error} />
+      {nota && <p className="md-ok" role="status">{nota}</p>}
+      <button type="submit" className="md-btn md-btn-ancho md-btn-verde" disabled={cargando}>{cargando ? 'Un momento…' : boton}</button>
+      <p className="md-nota">¿No te llegó? Mira en spam o correo no deseado, y revisa que el correo esté bien escrito.</p>
+      <button type="button" className="md-enlace md-centro" disabled={cargando || espera > 0} onClick={reenviar}>{espera > 0 ? `Enviar otro código en ${Math.floor(espera / 60)}:${String(espera % 60).padStart(2, '0')}` : 'Enviar otro código'}</button>
+      <button type="button" className="md-enlace md-centro" disabled={cargando} onClick={alCambiar}>Corregir mi correo</button>
+    </form>
+  )
+}
+
 function Registro({ volver }) {
   const { entrarPaciente } = useClinica()
   const [f, setF] = useState({ documento: '', nombre: '', fechaNacimiento: '', telefono: '', correo: '', contrasena: '', repetir: '', acepta: false })
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(false)
+  const [confirmar, setConfirmar] = useState(false)
   const poner = (k) => (v) => setF((x) => ({ ...x, [k]: v }))
   const campo = (k, t, props = {}) => <div className="campo"><label htmlFor={`rg-${k}`}>{t}</label><input id={`rg-${k}`} value={f[k]} onChange={(e) => poner(k)(e.target.value)} {...props} /></div>
+  /** true si se creó la cuenta; false si falta el código que llegó al correo. */
+  async function registrar(extra) {
+    const { repetir, ...d } = f
+    const r = await clinicaApi.registrar({ ...d, fechaNacimiento: f.fechaNacimiento || null, ...extra })
+    if (r.confirmarCorreo) return false
+    entrarPaciente(r)
+    ir(volver)
+    return true
+  }
   async function enviar(e) {
     e.preventDefault()
     if (!f.nombre.trim() || !f.documento.trim() || !f.telefono.trim()) return setError('Escribe tu nombre, tu documento y tu celular.')
@@ -248,13 +313,19 @@ function Registro({ volver }) {
     setError(null)
     setCargando(true)
     try {
-      const { repetir, ...d } = f
-      entrarPaciente(await clinicaApi.registrar({ ...d, fechaNacimiento: f.fechaNacimiento || null }))
-      ir(volver)
+      if (await registrar()) return
+      setConfirmar(true)
     } catch (err) {
       setError(err.message)
-      setCargando(false)
     }
+    setCargando(false)
+  }
+  if (confirmar) {
+    return (
+      <MarcoIngreso textos={TEXTOS_REGISTRO} clase="md-registro" acceso={<>¿Solo quieres reservar? <a href="/clinica">Hazlo sin crear cuenta</a></>}>
+        <ConfirmarCorreo correo={f.correo.trim()} boton="Confirmar y crear mi cuenta" alConfirmar={(codigo) => registrar({ codigo })} alReenviar={() => registrar()} alCambiar={() => setConfirmar(false)} />
+      </MarcoIngreso>
+    )
   }
   return (
     <MarcoIngreso textos={TEXTOS_REGISTRO} clase="md-registro" acceso={<>¿Solo quieres reservar? <a href="/clinica">Hazlo sin crear cuenta</a></>}>
@@ -267,7 +338,8 @@ function Registro({ volver }) {
           {campo('documento', 'DNI o carné', { maxLength: 12, autoComplete: 'username', placeholder: 'Ej. 45678912' })}
           {campo('fechaNacimiento', 'Fecha de nacimiento (opcional)', { type: 'date', max: hoy(), autoComplete: 'bday' })}
           {campo('telefono', 'Celular', { type: 'tel', maxLength: 20, autoComplete: 'tel', placeholder: 'Ej. 987654321' })}
-          {campo('correo', 'Correo (para recuperar tu clave)', { type: 'email', maxLength: 120, autoComplete: 'email', placeholder: 'nombre@correo.com' })}
+          {campo('correo', 'Correo (opcional)', { type: 'email', maxLength: 120, autoComplete: 'email', placeholder: 'nombre@correo.com' })}
+          <p className="md-registro-ancho cl-ayuda">Con tu correo podrás recuperar tu contraseña tú mismo. Te enviaremos un código para confirmarlo.</p>
         </fieldset>
         <fieldset className="md-registro-grupo">
           <legend>Tu contraseña</legend>
@@ -276,7 +348,7 @@ function Registro({ volver }) {
         </fieldset>
         <Consentimiento valor={f.acepta} alCambiar={poner('acepta')} />
         <MensajeError texto={error} />
-        <button type="submit" className="md-btn md-btn-ancho md-btn-verde" disabled={cargando}>{cargando ? 'Creando…' : 'Crear mi cuenta'}</button>
+        <button type="submit" className="md-btn md-btn-ancho md-btn-verde" disabled={cargando}>{cargando ? 'Un momento…' : f.correo.trim() ? 'Continuar' : 'Crear mi cuenta'}</button>
         <p className="md-login-otro">¿Ya tienes cuenta? <a href={`/clinica/ingresar?volver=${encodeURIComponent(volver)}`}>Inicia sesión</a></p>
       </form>
     </MarcoIngreso>
@@ -548,16 +620,24 @@ function Cuenta({ cambiar }) {
   const { avisar } = useMedico()
   const [f, setF] = useState({ telefono: p.telefono ?? '', correo: p.correo ?? '' })
   const [error, setError] = useState(null)
+  const [confirmar, setConfirmar] = useState(false)
+  async function editar(extra) {
+    const r = await clinicaApi.editarPerfil({ ...f, ...extra })
+    setConfirmar(!!r.confirmarCorreo)
+    if (r.confirmarCorreo) return
+    setPaciente(r)
+    avisar('Datos guardados', 'Tus datos de contacto están al día.', { tono: 'exito' })
+  }
   async function guardar(e) {
     e.preventDefault()
     setError(null)
     try {
-      setPaciente(await clinicaApi.editarPerfil(f))
-      avisar('Datos guardados', 'Tus datos de contacto están al día.', { tono: 'exito' })
+      await editar()
     } catch (err) {
       setError(err.message)
     }
   }
+  if (confirmar) return <ConfirmarCorreo correo={f.correo.trim()} boton="Confirmar y guardar" alConfirmar={(codigo) => editar({ codigo })} alReenviar={() => editar()} alCambiar={() => setConfirmar(false)} />
   return (
     <div className="cl-pila">
       <form className="md-tarjeta md-angosto" style={{ width: '100%' }} onSubmit={guardar} noValidate>
