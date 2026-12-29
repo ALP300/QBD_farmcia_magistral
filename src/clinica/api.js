@@ -16,6 +16,8 @@ const pac = (metodo, ruta, cuerpo) => enviar(metodo, `clinica/paciente/${ruta}`,
 /** Médico (con su sesión del portal) o su asistente. */
 const prof = (metodo, ruta, cuerpo) =>
   enviar(metodo, `clinica/profesional/${ruta}`, cuerpo, tokenMedico() ? { token: tokenMedico(), alVencer: medicoVencido } : sesiones.asistente)
+/** Datos de apoyo de la agenda: si el servidor los rechaza no se cierra la sesión (la API responde 401 también a una ruta que aún no conoce). */
+const extra = (metodo, ruta, cuerpo) => enviar(metodo, `clinica/profesional/${ruta}`, cuerpo, { token: tokenMedico() ?? sesiones.asistente.token })
 
 export const clinicaApi = {
   // Sin sesión
@@ -46,6 +48,7 @@ export const clinicaApi = {
   contrasenaAsistente: (actual, nueva) => prof('POST', 'asistente/contrasena', { actual, nueva }),
   agenda: () => prof('GET', 'agenda'),
   guardarAgenda: (d) => prof('PUT', 'agenda', d),
+  guardarTipos: (tipos) => prof('PUT', 'agenda/tipos', tipos),
   misHoras: (f) => prof('GET', `horas${query(f)}`),
   citas: (desde, hasta) => prof('GET', `citas${query({ desde, hasta })}`),
   reservarPara: (d) => prof('POST', 'citas', d),
@@ -55,9 +58,9 @@ export const clinicaApi = {
   cancelarFuturas: (id, motivo) => prof('POST', `citas/${id}/cancelar-futuras`, { motivo }),
   /** { fecha, motivo, bloquear } → las citas que se cancelaron */
   cancelarDia: (d) => prof('POST', 'agenda/cancelar-dia', d),
-  notas: (desde, hasta) => prof('GET', `agenda/notas${query({ desde, hasta })}`),
+  notas: (desde, hasta) => extra('GET', `agenda/notas${query({ desde, hasta })}`),
   guardarNota: (fecha, texto) => prof('PUT', 'agenda/nota', { fecha, texto }),
-  ficha: (id) => prof('GET', `pacientes/${id}/ficha`),
+  ficha: (id) => extra('GET', `pacientes/${id}/ficha`),
   guardarFicha: (id, d) => prof('PUT', `pacientes/${id}/ficha`, d),
   estadoCita: (id, estado, respuesta) => prof('PATCH', `citas/${id}`, { estado, respuesta }),
   pacientes: (texto) => prof('GET', `pacientes${query({ texto })}`),

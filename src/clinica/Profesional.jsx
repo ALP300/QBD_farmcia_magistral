@@ -7,7 +7,7 @@ import { useSedes } from '../sedes.js'
 import { clinicaApi } from './api.js'
 import { useClinica } from './sesion.jsx'
 import { Historia, Receta } from './Historia.jsx'
-import { Agenda, DURACIONES } from './Agenda.jsx'
+import { Agenda, aValor, DURACIONES } from './Agenda.jsx'
 import { VentanaFicha } from './Ficha.jsx'
 import { conSegundos, DIAS, Espera, fechaCorta, hoy, useDatos, Ventana } from './comun.jsx'
 
@@ -15,7 +15,7 @@ import { conSegundos, DIAS, Espera, fechaCorta, hoy, useDatos, Ventana } from '.
 const PESTANAS = [
   ['agenda', 'Agenda', ['agenda'], true],
   ['historias', 'Pacientes', ['historias', 'historia', 'receta'], true],
-  ['horario', 'Horario', ['horario'], true],
+  ['horario', 'Ajustes', ['horario'], true],
   ['asistentes', 'Asistentes', ['asistentes'], false], // solo el médico
 ]
 export const esDeClinica = (sub) => PESTANAS.some(([, , subs]) => subs.includes(sub))
@@ -38,7 +38,7 @@ export function SeccionClinica({ ruta }) {
     case 'historias': pagina = <Pacientes esMedico />; break
     case 'historia': pagina = <Historia key={ruta.query.id} id={Number(ruta.query.id)} citaId={Number(ruta.query.cita) || null} />; break
     case 'receta': pagina = <Receta key={ruta.query.paciente} pacienteId={Number(ruta.query.paciente)} atencionId={Number(ruta.query.atencion) || null} />; break
-    case 'horario': pagina = <Horario />; break
+    case 'horario': pagina = <Ajustes />; break
     case 'asistentes': pagina = <Asistentes />; break
     default: pagina = <Agenda esMedico />
   }
@@ -75,7 +75,7 @@ export function AsistenteEnPortal({ ruta }) {
           <button type="button" className="cl-salir" onClick={cerrarAsistente}>Cerrar sesión</button>
         </Pestanas>
         {sub === 'historias' ? <Pacientes />
-          : sub === 'horario' ? <Horario />
+          : sub === 'horario' ? <Ajustes />
             : sub === 'contrasena' ? (
               <FormContrasena titulo="Cambiar contraseña" preguntar cambiar={cambiar} alTerminar={() => {
                 ir('/medicos/agenda')
@@ -87,20 +87,110 @@ export function AsistenteEnPortal({ ruta }) {
   )
 }
 
-/* ------------------------------ Horario ------------------------------ */
+/* ------------------------------ Ajustes ------------------------------ */
 let sig = 1
 
-function Horario() {
+/** Horario único: apertura, cierre, un intervalo y los días. null si el guardado es distinto según el día. */
+function aSimple(horario) {
+  const s = { desde: '08:00', hasta: '19:00', intervalo: true, iDesde: '13:00', iHasta: '14:00', dias: [], sedeId: null }
+  if (horario.length === 0) return s
+  const dias = [...new Set(horario.map((t) => t.diaSemana))]
+  const turnos = (d) => horario.filter((t) => t.diaSemana === d).sort((a, b) => a.desde.localeCompare(b.desde))
+  const firma = (d) => turnos(d).map((t) => [t.desde, t.hasta, t.sedeId].join()).join('|')
+  const [a, b, otro] = turnos(dias[0])
+  if (otro || (b && b.sedeId !== a.sedeId) || dias.some((d) => firma(d) !== firma(dias[0]))) return null
+  return b
+    ? { ...s, dias, sedeId: a.sedeId, desde: a.desde, hasta: b.hasta, iDesde: a.hasta, iHasta: b.desde }
+    : { ...s, dias, sedeId: a.sedeId, desde: a.desde, hasta: a.hasta, intervalo: false }
+}
+/** Horario único → turnos por día. Lanza si las horas no van en orden. */
+function deSimple(s) {
+  if (!s.desde || !s.hasta || (s.intervalo && (!s.iDesde || !s.iHasta))) throw new Error('Completa las horas de atención.')
+  if (s.hasta <= s.desde) throw new Error('El cierre debe ser después de la apertura.')
+  if (s.intervalo && !(s.desde < s.iDesde && s.iDesde < s.iHasta && s.iHasta < s.hasta)) throw new Error('El intervalo debe estar entre la apertura y el cierre.')
+  const tramos = s.intervalo ? [[s.desde, s.iDesde], [s.iHasta, s.hasta]] : [[s.desde, s.hasta]]
+  return s.dias.flatMap((d) => tramos.map(([desde, hasta]) => ({ k: sig++, diaSemana: d, desde, hasta, sedeId: s.sedeId })))
+}
+
+function Ajustes() {
+  const d = useDatos(() => clinicaApi.agenda())
+  if (!d.datos) return <Espera d={d} />
+  return (
+    <div className="cl-pila">
+      <div><h1>Ajustes</h1><p className="md-suave">Tu horario de atención y tus tipos de cita.</p></div>
+      <Horario inicial={d.datos} />
+      {d.datos.tipos && <Tipos inicial={d.datos.tipos} />}
+    </div>
+  )
+}
+
+function Tipos({ inicial }) {
+  const { avisar } = useMedico()
+  const cargar = (l) => l.map((t) => ({ ...t, valor: t.valor == null ? '' : String(t.valor), k: sig++ }))
+  const [lista, setLista] = useState(() => cargar(inicial))
+  const [error, setError] = useState(null)
+  const [guardando, setGuardando] = useState(false)
+  const poner = (k, x) => setLista((l) => l.map((t) => (t.k === k ? { ...t, ...x } : t)))
+  async function guardar(e) {
+    e.preventDefault()
+    setError(null)
+    setGuardando(true)
+    try {
+      setLista(cargar(await clinicaApi.guardarTipos(lista.map((t) => ({ nombre: t.nombre, valor: aValor(t.valor), periodos: t.periodos, color: t.color })))))
+      avisar('Tipos de cita guardados', 'Ya aparecen al registrar una cita.', { tono: 'exito' })
+    } catch (err) {
+      setError(err.message)
+    }
+    setGuardando(false)
+  }
+  return (
+    <form className="md-tarjeta cl-pila" onSubmit={guardar} noValidate>
+      <div><h2>Tipos de cita</h2><p className="md-suave">Al elegir el tipo se llenan solos el valor y la duración. Un período es la duración normal de tu cita; si necesitas el doble, pon 2.</p></div>
+      <div className="aj-tipos">
+        {lista.map((t) => (
+          <div key={t.k} className="aj-tipo">
+            <input type="color" aria-label="Color" value={t.color} onChange={(e) => poner(t.k, { color: e.target.value })} />
+            <div className="campo"><label htmlFor={`ti-n${t.k}`}>Tipo</label><input id={`ti-n${t.k}`} maxLength={30} value={t.nombre} onChange={(e) => poner(t.k, { nombre: e.target.value })} /></div>
+            <div className="campo"><label htmlFor={`ti-v${t.k}`}>Valor S/</label><input id={`ti-v${t.k}`} inputMode="decimal" maxLength={8} placeholder="Opcional" value={t.valor} onChange={(e) => poner(t.k, { valor: e.target.value.replace(',', '.').replace(/[^\d.]/g, '') })} /></div>
+            <div className="campo"><label htmlFor={`ti-p${t.k}`}>Períodos</label><select id={`ti-p${t.k}`} value={t.periodos} onChange={(e) => poner(t.k, { periodos: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n}>{n}</option>)}</select></div>
+            <button type="button" className="md-enlace md-enlace-peligro" disabled={lista.length === 1} aria-label={`Quitar ${t.nombre}`} onClick={() => setLista(lista.filter((x) => x.k !== t.k))}>Quitar</button>
+          </div>
+        ))}
+      </div>
+      <button type="button" className="md-enlace" style={{ justifySelf: 'start' }} disabled={lista.length >= 20} onClick={() => setLista([...lista, { k: sig++, nombre: '', valor: '', periodos: 1, color: '#0076be' }])}>+ Agregar tipo</button>
+      <MensajeError texto={error} />
+      <div className="cl-acciones"><button type="submit" className="md-btn" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar tipos de cita'}</button></div>
+    </form>
+  )
+}
+
+function Horario({ inicial }) {
   const { confirmar, avisar } = useMedico()
   const sedes = useSedes()
-  const d = useDatos(() => clinicaApi.agenda())
-  const [f, setF] = useState(null)
+  const aForm = (a) => ({ ...a, horario: a.horario.map((t) => ({ ...t, desde: t.desde.slice(0, 5), hasta: t.hasta.slice(0, 5), k: sig++ })) })
+  const [f, setF] = useState(() => aForm(inicial))
+  const [s, setS] = useState(() => aSimple(f.horario)) // null: distinto por día
   const [libre, setLibre] = useState('')
   const [error, setError] = useState(null)
   const [guardando, setGuardando] = useState(false)
-  const cargar = (a) => setF({ ...a, horario: a.horario.map((t) => ({ ...t, desde: t.desde.slice(0, 5), hasta: t.hasta.slice(0, 5), k: sig++ })) })
-  useEffect(() => { if (d.datos) cargar(d.datos) }, [d.datos])
-  if (!f) return <Espera d={d} />
+  /** Turnos que se van a guardar. Lanza si hay horas sin completar. */
+  function turnos() {
+    if (s) return deSimple(s)
+    if (f.horario.some((t) => !t.desde || !t.hasta)) throw new Error('Completa la hora de inicio y de fin de cada turno.')
+    return f.horario
+  }
+  function cambiarModo(simple) {
+    if (simple === !!s) return
+    setError(null)
+    if (simple) return setS(aSimple(f.horario) ?? { ...aSimple(f.horario.filter((t) => t.diaSemana === f.horario[0].diaSemana)) ?? aSimple([]), dias: [...new Set(f.horario.map((t) => t.diaSemana))] })
+    try {
+      setF({ ...f, horario: deSimple(s) })
+      setS(null)
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+  const ponerS = (x) => setS((v) => ({ ...v, ...x }))
 
   const turno = (k, cambio) => setF((x) => ({ ...x, horario: x.horario.map((t) => (t.k === k ? { ...t, ...cambio } : t)) }))
   const agregar = (dia) => setF((x) => {
@@ -112,17 +202,23 @@ function Horario() {
 
   function enviar(e) {
     e.preventDefault()
-    if (f.horario.some((t) => !t.desde || !t.hasta)) return setError('Completa la hora de inicio y de fin de cada turno.')
+    let horario
+    try {
+      horario = turnos()
+      if (f.activa && horario.length === 0) throw new Error('Para recibir reservas marca al menos un día de atención.')
+    } catch (err) {
+      return setError(err.message)
+    }
     setError(null)
-    confirmar('¿Guardar el horario?', f.activa ? 'Los pacientes verán estas horas en la web. Las citas ya reservadas se mantienen.' : 'No recibirás reservas por la web. Las citas ya reservadas se mantienen.', guardar, { aceptar: 'Guardar' })
+    confirmar('¿Guardar el horario?', f.activa ? 'Los pacientes verán estas horas en la web. Las citas ya reservadas se mantienen.' : 'No recibirás reservas por la web. Las citas ya reservadas se mantienen.', () => guardar(horario), { aceptar: 'Guardar' })
   }
-  async function guardar() {
+  async function guardar(horario) {
     setGuardando(true)
     try {
-      cargar(await clinicaApi.guardarAgenda({
+      setF(aForm(await clinicaApi.guardarAgenda({
         activa: f.activa, duracionMin: f.duracionMin, bloqueos: f.bloqueos,
-        horario: f.horario.map((t) => ({ diaSemana: t.diaSemana, desde: conSegundos(t.desde), hasta: conSegundos(t.hasta), sedeId: t.sedeId })),
-      }))
+        horario: horario.map((t) => ({ diaSemana: t.diaSemana, desde: conSegundos(t.desde), hasta: conSegundos(t.hasta), sedeId: t.sedeId })),
+      })))
       avisar('Horario guardado', f.activa ? 'Ya se puede reservar en esas horas.' : 'Las reservas por la web están cerradas.', { tono: 'exito' })
     } catch (err) {
       setError(err.message)
@@ -133,7 +229,6 @@ function Horario() {
 
   return (
     <form className="cl-pila" onSubmit={enviar} noValidate>
-      <div><h1>Horario de atención</h1><p className="md-suave">Las horas libres para reservar salen de aquí.</p></div>
       <section className="md-tarjeta cl-pila">
         <label className="cl-interruptor">
           <input type="checkbox" checked={f.activa} onChange={(e) => setF({ ...f, activa: e.target.checked })} />
@@ -144,9 +239,31 @@ function Horario() {
           <select id="ho-dur" value={f.duracionMin} onChange={(e) => setF({ ...f, duracionMin: Number(e.target.value) })}>{DURACIONES.map((n) => <option key={n} value={n}>{n} minutos</option>)}</select>
         </div>
       </section>
-      <section className="md-tarjeta">
-        <h2>Turnos de la semana</h2>
-        <div className="cl-horario">
+      <section className="md-tarjeta cl-pila">
+        <div className="aj-cab">
+          <h2>Horario de atención</h2>
+          <div className="md-segmento">{[[true, 'Igual todos los días'], [false, 'Distinto por día']].map(([v, t]) => <button key={t} type="button" aria-pressed={!!s === v} className={!!s === v ? 'activo' : ''} onClick={() => cambiarModo(v)}>{t}</button>)}</div>
+        </div>
+        {s && (
+          <>
+            <div className="ag-campos">
+              <div className="campo"><label htmlFor="aj-a">Apertura</label><input id="aj-a" type="time" value={s.desde} onChange={(e) => ponerS({ desde: e.target.value })} /></div>
+              <div className="campo"><label htmlFor="aj-c">Cierre</label><input id="aj-c" type="time" value={s.hasta} onChange={(e) => ponerS({ hasta: e.target.value })} /></div>
+              <div className="campo"><label htmlFor="aj-l">Lugar</label><select id="aj-l" value={s.sedeId ?? ''} onChange={(e) => ponerS({ sedeId: Number(e.target.value) || null })}><option value="">Mi consultorio</option>{sedes.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}{s.sedeId && !sedes.some((x) => x.id === s.sedeId) && <option value={s.sedeId}>Sede {s.sedeId}</option>}</select></div>
+            </div>
+            <label className="cl-interruptor"><input type="checkbox" checked={s.intervalo} onChange={(e) => ponerS({ intervalo: e.target.checked })} /><span>Tengo un intervalo<small>Por ejemplo, la hora de almuerzo.</small></span></label>
+            {s.intervalo && (
+              <div className="ag-campos">
+                <div className="campo"><label htmlFor="aj-i">Intervalo, desde</label><input id="aj-i" type="time" value={s.iDesde} onChange={(e) => ponerS({ iDesde: e.target.value })} /></div>
+                <div className="campo"><label htmlFor="aj-j">Intervalo, hasta</label><input id="aj-j" type="time" value={s.iHasta} onChange={(e) => ponerS({ iHasta: e.target.value })} /></div>
+              </div>
+            )}
+            <div role="group" aria-label="Días que atiendes" className="cl-chips">
+              {[1, 2, 3, 4, 5, 6, 0].map((n) => <button key={n} type="button" aria-pressed={s.dias.includes(n)} className={`md-chip ${s.dias.includes(n) ? 'activo' : ''}`} onClick={() => ponerS({ dias: s.dias.includes(n) ? s.dias.filter((x) => x !== n) : [...s.dias, n] })}>{DIAS[n]}</button>)}
+            </div>
+          </>
+        )}
+        {!s && <div className="cl-horario">
           {[1, 2, 3, 4, 5, 6, 0].map((dia) => {
             const turnos = f.horario.filter((t) => t.diaSemana === dia)
             return (
@@ -172,7 +289,7 @@ function Horario() {
               </div>
             )
           })}
-        </div>
+        </div>}
       </section>
       <section className="md-tarjeta cl-pila">
         <div><h2>Días que no atiendes</h2><p className="md-suave">Vacaciones, feriados o permisos.</p></div>
