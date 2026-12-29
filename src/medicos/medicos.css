@@ -239,7 +239,7 @@
   .md-login-foto .md-login-texto { display: contents; }
   .md-login-foto .md-pildora { order: 1; align-self: flex-start; }
   .md-login-foto .md-login-texto h1 { order: 2; font-size: 1.65rem; max-width: none; margin: 12px 0 6px; }
-  .md-login-foto .md-login-intro { order: 3; font-size: .98rem; margin-bottom: 30px; }
+  .md-login-foto .md-login-intro { order: 3; align-self: flex-start; font-size: .98rem; margin-bottom: 30px; }
   .md-login-foto .md-login-form { order: 4; margin-top: 0; padding: 30px 20px 22px; }
   .md-login-foto .md-login-ventajas { order: 5; margin-top: 22px; gap: 10px; }
   .md-login-foto .md-login-acceso { order: 6; text-align: center; }
@@ -656,3 +656,19 @@
 .cabecera-blanca button.accion-medico:hover { background: var(--azul); }
 .cajon-ingreso { padding: 16px 20px 4px; margin-top: 8px; border-top: 1px solid var(--linea); color: var(--texto-2); font-size: .88rem; font-weight: 700; }
 .md-login-otro { margin: 0; padding-top: 14px; border-top: 1px solid var(--linea); text-align: center; color: var(--texto-2); font-size: .95rem; }
+
+/* Registro de pacientes: misma pantalla del ingreso, con el formulario más ancho y en dos columnas */
+@media (min-width: 901px) {
+  .md-registro .md-login-grid { grid-template-columns: minmax(0, 1fr) minmax(480px, 620px); gap: clamp(28px, 4vw, 72px); }
+  .md-registro .md-login-form { max-width: 620px; }
+  .md-registro .md-login-ventajas { grid-template-columns: 1fr; max-width: 420px; }
+  .md-registro .md-ventaja { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; align-items: center; padding: 14px 16px; }
+  .md-registro .md-ventaja > span { grid-row: 1 / 3; margin: 0; }
+  .md-registro .md-ventaja strong { align-self: end; }
+  .md-registro .md-ventaja small { align-self: start; }
+}
+.md-registro-grupo { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
+.md-registro-grupo legend { padding: 0; margin-bottom: 8px; color: var(--azul); font: 700 .95rem var(--f-titulo); }
+.md-registro-ancho { grid-column: 1 / -1; }
+.md-registro .cl-acepto { font-size: .84rem; color: var(--texto-2); line-height: 1.45; }
+@media (max-width: 560px) { .md-registro-grupo { grid-template-columns: 1fr; } }

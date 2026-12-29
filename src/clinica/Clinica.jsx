@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ir } from '../rutas.js'
 import { useMedico } from '../medicos/sesion.jsx'
-import { Avatar, CampoContrasena, FormContrasena, Login, MensajeError } from '../medicos/Portal.jsx'
+import { Avatar, CampoContrasena, FormContrasena, Login, MarcoIngreso, MensajeError } from '../medicos/Portal.jsx'
 import { ESTADOS, nombrePropio } from '../medicos/formato.js'
 import '../medicos/medicos.css'
 import { clinicaApi } from './api.js'
@@ -25,7 +25,7 @@ export default function Clinica({ ruta }) {
   }
   if (sub === '') return <Medicos paciente={paciente} />
   if (sub === 'reservar') return <Marco sub={sub}><Reservar key={ruta.query.cmp ?? ''} cmp={ruta.query.cmp} /></Marco>
-  if (!paciente) return sub === 'registro' ? <Marco><Registro volver={volver} /></Marco> : <Login paciente volver={volver} />
+  if (!paciente) return sub === 'registro' ? <Registro volver={volver} /> : <Login paciente volver={volver} />
   return (
     <Marco sub={sub}>
       {sub === 'pedido' ? <Pedido /> : sub === 'historial' ? <Historial /> : sub === 'cuenta' ? <Cuenta cambiar={cambiar} /> : <MisCitas />}
@@ -220,6 +220,17 @@ function Consentimiento({ valor, alCambiar }) {
   )
 }
 
+const TEXTOS_REGISTRO = {
+  pildora: 'Clínica QBD para pacientes',
+  titulo: <>Crea tu cuenta y ten todo <em>en un solo lugar</em></>,
+  intro: 'Es gratis y te toma un par de minutos.',
+  ventajas: [
+    ['M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', 'Tus citas', 'Reserva, revisa y cancela cuando lo necesites.'],
+    ['M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', 'Tus recetas', 'Pide a QBD que prepare lo que te recetó tu médico.'],
+    ['M6 3h9l4 4v14H6zM9 12h6M9 16h6', 'Tu historial', 'Lo ves cuando comprobemos tu documento en tu consulta o en una sede.'],
+  ],
+}
+
 function Registro({ volver }) {
   const { entrarPaciente } = useClinica()
   const [f, setF] = useState({ documento: '', nombre: '', fechaNacimiento: '', telefono: '', correo: '', contrasena: '', repetir: '', acepta: false })
@@ -229,6 +240,8 @@ function Registro({ volver }) {
   const campo = (k, t, props = {}) => <div className="campo"><label htmlFor={`rg-${k}`}>{t}</label><input id={`rg-${k}`} value={f[k]} onChange={(e) => poner(k)(e.target.value)} {...props} /></div>
   async function enviar(e) {
     e.preventDefault()
+    if (!f.nombre.trim() || !f.documento.trim() || !f.telefono.trim()) return setError('Escribe tu nombre, tu documento y tu celular.')
+    if (f.contrasena.trim().length < 6) return setError('La contraseña debe tener al menos 6 caracteres.')
     if (f.contrasena !== f.repetir) return setError('Las contraseñas no coinciden.')
     if (!f.acepta) return setError('Para registrarte debes aceptar el uso de tus datos.')
     setError(null)
@@ -243,20 +256,29 @@ function Registro({ volver }) {
     }
   }
   return (
-    <form className="md-tarjeta md-angosto" onSubmit={enviar} noValidate>
-      <h1>Crea tu cuenta</h1>
-      {campo('documento', 'DNI o carné', { maxLength: 12, autoComplete: 'username' })}
-      {campo('nombre', 'Nombre completo', { maxLength: 200, autoComplete: 'name' })}
-      {campo('fechaNacimiento', 'Fecha de nacimiento', { type: 'date', max: hoy(), autoComplete: 'bday' })}
-      {campo('telefono', 'Celular', { type: 'tel', maxLength: 20, autoComplete: 'tel' })}
-      {campo('correo', 'Correo (opcional)', { type: 'email', maxLength: 120, autoComplete: 'email' })}
-      <CampoContrasena id="rg-clave" etiqueta="Contraseña (mínimo 6 caracteres)" valor={f.contrasena} alCambiar={poner('contrasena')} autoComplete="new-password" />
-      <CampoContrasena id="rg-rep" etiqueta="Repite la contraseña" valor={f.repetir} alCambiar={poner('repetir')} autoComplete="new-password" />
-      <Consentimiento valor={f.acepta} alCambiar={poner('acepta')} />
-      <MensajeError texto={error} />
-      <button type="submit" className="md-btn md-btn-ancho md-btn-verde" disabled={cargando}>{cargando ? 'Creando…' : 'Crear cuenta'}</button>
-      <p>¿Ya tienes cuenta? <a href={`/clinica/ingresar?volver=${encodeURIComponent(volver)}`}>Ingresa</a></p>
-    </form>
+    <MarcoIngreso textos={TEXTOS_REGISTRO} clase="md-registro" acceso={<>¿Solo quieres reservar? <a href="/clinica">Hazlo sin crear cuenta</a></>}>
+      <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
+        <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
+        <h2>Crea tu cuenta</h2>
+        <fieldset className="md-registro-grupo">
+          <legend>Tus datos</legend>
+          <div className="md-registro-ancho">{campo('nombre', 'Nombre completo', { maxLength: 200, autoComplete: 'name', placeholder: 'Como figura en tu documento' })}</div>
+          {campo('documento', 'DNI o carné', { maxLength: 12, autoComplete: 'username', placeholder: 'Ej. 45678912' })}
+          {campo('fechaNacimiento', 'Fecha de nacimiento (opcional)', { type: 'date', max: hoy(), autoComplete: 'bday' })}
+          {campo('telefono', 'Celular', { type: 'tel', maxLength: 20, autoComplete: 'tel', placeholder: 'Ej. 987654321' })}
+          {campo('correo', 'Correo (opcional)', { type: 'email', maxLength: 120, autoComplete: 'email', placeholder: 'nombre@correo.com' })}
+        </fieldset>
+        <fieldset className="md-registro-grupo">
+          <legend>Tu contraseña</legend>
+          <CampoContrasena id="rg-clave" etiqueta="Contraseña" placeholder="Mínimo 6 caracteres" valor={f.contrasena} alCambiar={poner('contrasena')} autoComplete="new-password" />
+          <CampoContrasena id="rg-rep" etiqueta="Repite la contraseña" placeholder="Escríbela otra vez" valor={f.repetir} alCambiar={poner('repetir')} autoComplete="new-password" />
+        </fieldset>
+        <Consentimiento valor={f.acepta} alCambiar={poner('acepta')} />
+        <MensajeError texto={error} />
+        <button type="submit" className="md-btn md-btn-ancho md-btn-verde" disabled={cargando}>{cargando ? 'Creando…' : 'Crear mi cuenta'}</button>
+        <p className="md-login-otro">¿Ya tienes cuenta? <a href={`/clinica/ingresar?volver=${encodeURIComponent(volver)}`}>Inicia sesión</a></p>
+      </form>
+    </MarcoIngreso>
   )
 }
 

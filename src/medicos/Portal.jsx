@@ -108,6 +108,34 @@ const TEXTOS_INGRESO = {
   },
 }
 
+/** Fondo con foto, textos a la izquierda y la tarjeta (`children`) a la derecha: ingreso y registro. */
+export function MarcoIngreso({ textos, acceso, clase = '', children }) {
+  return (
+    <section className={`md-login md-login-foto ${clase}`}>
+      <img className="md-login-fondo" src="https://images.unsplash.com/photo-1758691463384-771db2f192b3?auto=format&fit=crop&w=1800&q=70" alt="" />
+      <span className="md-login-velo" aria-hidden="true" />
+      <div className="contenedor md-login-grid">
+        <div className="md-login-texto">
+          <span className="md-pildora">{textos.pildora}</span>
+          <h1>{textos.titulo}</h1>
+          <p className="md-login-intro">{textos.intro}</p>
+          <div className="md-login-ventajas">
+            {textos.ventajas.map(([d, t, x], n) => (
+              <div key={t} className="md-ventaja" style={{ '--i': n }}>
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
+                <strong>{t}</strong>
+                <small>{x}</small>
+              </div>
+            ))}
+          </div>
+          <p className="md-login-acceso">{acceso}</p>
+        </div>
+        {children}
+      </div>
+    </section>
+  )
+}
+
 /** Ingreso de profesionales (/medicos) o, con `paciente`, el de pacientes (/clinica/ingresar). Son pantallas separadas. */
 export function Login({ paciente = false, volver = '/clinica' }) {
   const { ingresar } = useMedico()
@@ -150,61 +178,42 @@ export function Login({ paciente = false, volver = '/clinica' }) {
   }
 
   return (
-    <section className="md-login md-login-foto">
-      <img className="md-login-fondo" src="https://images.unsplash.com/photo-1758691463384-771db2f192b3?auto=format&fit=crop&w=1800&q=70" alt="" />
-      <span className="md-login-velo" aria-hidden="true" />
-      <div className="contenedor md-login-grid">
-        <div className="md-login-texto">
-          <span className="md-pildora">{textos.pildora}</span>
-          <h1>{textos.titulo}</h1>
-          <p className="md-login-intro">{textos.intro}</p>
-          <div className="md-login-ventajas">
-            {textos.ventajas.map(([d, t, x], n) => (
-              <div key={t} className="md-ventaja" style={{ '--i': n }}>
-                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
-                <strong>{t}</strong>
-                <small>{x}</small>
-              </div>
-            ))}
-          </div>
-          <p className="md-login-acceso">{paciente ? <>¿Quieres ver las horas antes de ingresar? <a href="/clinica">Mira los médicos disponibles</a></> : <>¿Aún no tienes acceso? <a href="/acceso-medicos">Solicítalo aquí</a></>}</p>
+    <MarcoIngreso textos={textos} acceso={paciente ? <>¿Quieres ver las horas antes de ingresar? <a href="/clinica">Mira los médicos disponibles</a></> : <>¿Aún no tienes acceso? <a href="/acceso-medicos">Solicítalo aquí</a></>}>
+      <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
+        <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
+        <h2>{paciente ? 'Ingreso de pacientes' : 'Ingreso de profesionales'}</h2>
+        <p className="md-suave">
+          {paciente ? 'Mira tus citas, tus recetas y tu historial.' : 'Elige cómo quieres ingresar.'}
+        </p>
+        {!paciente && <div className="md-segmento" role="radiogroup" aria-label="Tipo de ingreso">
+          <button type="button" role="radio" aria-checked={modo === 'medico'} className={modo === 'medico' ? 'activo' : ''} onClick={tipo('medico')}>Médico</button>
+          <button type="button" role="radio" aria-checked={clinica} className={clinica ? 'activo' : ''} onClick={tipo('clinica')}>Clínica</button>
+          <button type="button" role="radio" aria-checked={asistente} className={asistente ? 'activo' : ''} onClick={tipo('asistente')}>Asistente</button>
+        </div>}
+        <MensajeError texto={error} />
+        <div className="campo">
+          <label htmlFor="md-cmp">{clinica ? 'Código de la clínica' : conDocumento ? 'DNI o carné' : 'CMP'}</label>
+          <input
+            id="md-cmp"
+            value={cmp}
+            onChange={(e) => setCmp(e.target.value)}
+            placeholder={clinica ? 'Ej. CL0001' : conDocumento ? 'Ej. 45678912' : 'Ej. 091379'}
+            autoComplete="username"
+            autoCapitalize="characters"
+            spellCheck={false}
+          />
         </div>
-        <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
-          <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
-          <h2>{paciente ? 'Ingreso de pacientes' : 'Ingreso de profesionales'}</h2>
-          <p className="md-suave">
-            {paciente ? 'Mira tus citas, tus recetas y tu historial.' : 'Elige cómo quieres ingresar.'}
-          </p>
-          {!paciente && <div className="md-segmento" role="radiogroup" aria-label="Tipo de ingreso">
-            <button type="button" role="radio" aria-checked={modo === 'medico'} className={modo === 'medico' ? 'activo' : ''} onClick={tipo('medico')}>Médico</button>
-            <button type="button" role="radio" aria-checked={clinica} className={clinica ? 'activo' : ''} onClick={tipo('clinica')}>Clínica</button>
-            <button type="button" role="radio" aria-checked={asistente} className={asistente ? 'activo' : ''} onClick={tipo('asistente')}>Asistente</button>
-          </div>}
-          <MensajeError texto={error} />
-          <div className="campo">
-            <label htmlFor="md-cmp">{clinica ? 'Código de la clínica' : conDocumento ? 'DNI o carné' : 'CMP'}</label>
-            <input
-              id="md-cmp"
-              value={cmp}
-              onChange={(e) => setCmp(e.target.value)}
-              placeholder={clinica ? 'Ej. CL0001' : conDocumento ? 'Ej. 45678912' : 'Ej. 091379'}
-              autoComplete="username"
-              autoCapitalize="characters"
-              spellCheck={false}
-            />
-          </div>
-          <CampoContrasena id="md-clave" etiqueta="Contraseña" valor={contrasena} alCambiar={setContrasena} placeholder="Tu contraseña" autoComplete="current-password" />
-          <button className="md-btn md-btn-ancho" type="submit" disabled={cargando}>
-            {cargando ? 'Ingresando…' : 'Ingresar'}
-          </button>
-          <p className="md-nota">{paciente ? '¿Olvidaste tu contraseña? Pide una nueva en una sede de QBD con tu documento.' : asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
-          {paciente
-            ? <a className="md-btn md-btn-fantasma md-btn-ancho" href="/clinica/registro?volver=/clinica">Es mi primera vez: crear cuenta</a>
-            : null}
-          <p className="md-login-otro">{paciente ? <>¿Eres médico, clínica o asistente? <a href="/medicos">Ingresa aquí</a></> : <>¿Eres paciente? <a href="/clinica/ingresar">Ingresa aquí</a></>}</p>
-        </form>
-      </div>
-    </section>
+        <CampoContrasena id="md-clave" etiqueta="Contraseña" valor={contrasena} alCambiar={setContrasena} placeholder="Tu contraseña" autoComplete="current-password" />
+        <button className="md-btn md-btn-ancho" type="submit" disabled={cargando}>
+          {cargando ? 'Ingresando…' : 'Ingresar'}
+        </button>
+        <p className="md-nota">{paciente ? '¿Olvidaste tu contraseña? Pide una nueva en una sede de QBD con tu documento.' : asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
+        {paciente
+          ? <a className="md-btn md-btn-fantasma md-btn-ancho" href="/clinica/registro?volver=/clinica">Es mi primera vez: crear cuenta</a>
+          : null}
+        <p className="md-login-otro">{paciente ? <>¿Eres médico, clínica o asistente? <a href="/medicos">Ingresa aquí</a></> : <>¿Eres paciente? <a href="/clinica/ingresar">Ingresa aquí</a></>}</p>
+      </form>
+    </MarcoIngreso>
   )
 }
 
