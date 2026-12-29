@@ -22,6 +22,7 @@ export const clinicaApi = {
   medicos: () => libre('GET', 'medicos'),
   /** { cmp, sedeId, desde, dias }. Sin cmp: consulta general. */
   horas: (f) => libre('GET', `horas${query(f)}`),
+  reservarSinCuenta: (d) => libre('POST', 'citas', d),
   registrar: (d) => libre('POST', 'paciente/registro', d),
   loginPaciente: (documento, contrasena) => libre('POST', 'paciente/login', { documento, contrasena }),
   loginAsistente: (documento, contrasena) => libre('POST', 'asistente/login', { documento, contrasena }),
@@ -34,6 +35,7 @@ export const clinicaApi = {
   reservar: (d) => pac('POST', 'citas', d),
   cancelarCita: (id) => pac('POST', `citas/${id}/cancelar`),
   miHistoria: () => pac('GET', 'historia'),
+  pedirReceta: (id, sedeId) => pac('POST', `recetas/${id}/pedir?sedeId=${sedeId}`),
 
   // Médico o asistente
   asistente: () => prof('GET', 'asistente'),

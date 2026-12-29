@@ -10,6 +10,7 @@ import { Cuenta, EditarPerfil } from './Cuenta.jsx'
 import { Frecuentes, Pacientes } from './Repetir.jsx'
 import { AsistenteEnPortal, SeccionClinica, esDeClinica } from '../clinica/Profesional.jsx'
 import { useClinica } from '../clinica/sesion.jsx'
+import { clinicaApi } from '../clinica/api.js'
 import './medicos.css'
 
 /**
@@ -84,12 +85,38 @@ export function CampoContrasena({ id, etiqueta, valor, alCambiar, ...resto }) {
 }
 
 /* ------------------------------ Login ------------------------------ */
+const TEXTOS_INGRESO = {
+  medico: {
+    pildora: 'Portal para médicos y clínicas',
+    titulo: <>Haz tus pedidos de fórmulas magistrales <em>en línea</em></>,
+    intro: 'Pide desde tu consultorio, sin llamadas ni recetas en papel.',
+    ventajas: [
+      ['M4 6h16M4 12h16M4 18h10', 'Tu catálogo', 'Con el precio de tu lista y tus favoritos.'],
+      ['M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0', 'Tus pacientes', 'Registrados en tu sede o búscalos por DNI.'],
+      ['M5 12.5l4.2 4.2L19 7', 'Cada pedido', 'Sigue su estado y la respuesta de QBD.'],
+    ],
+  },
+  paciente: {
+    pildora: 'Clínica QBD para pacientes',
+    titulo: <>Separa tu consulta y pide tu receta <em>en línea</em></>,
+    intro: 'Elige a tu médico o toma la primera hora disponible.',
+    ventajas: [
+      ['M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', 'Tu consulta', 'Con el médico que elijas o a nivel general.'],
+      ['M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', 'Tu pedido', 'QBD prepara tu receta en la sede que elijas.'],
+      ['M6 3h9l4 4v14H6zM9 12h6M9 16h6', 'Tu historial', 'Tus atenciones y recetas, siempre a mano.'],
+    ],
+  },
+}
+
 function Login() {
   const { ingresar } = useMedico()
-  const { ingresarAsistente } = useClinica()
-  const [modo, setModo] = useState('medico')
+  const { ingresarAsistente, paciente: sesionPaciente, entrarPaciente } = useClinica()
+  const [modo, setModo] = useState(() => (new URLSearchParams(window.location.search).get('tipo') === 'paciente' ? 'paciente' : 'medico'))
   const clinica = modo === 'clinica'
   const asistente = modo === 'asistente'
+  const paciente = modo === 'paciente'
+  const conDocumento = asistente || paciente
+  const textos = TEXTOS_INGRESO[paciente ? 'paciente' : 'medico']
   const [cmp, setCmp] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -98,12 +125,16 @@ function Login() {
   async function enviar(e) {
     e.preventDefault()
     if (!cmp.trim() || !contrasena) {
-      setError(asistente ? 'Ingresa tu documento y tu contraseña.' : clinica ? 'Ingresa el código de tu clínica y tu contraseña.' : 'Ingresa tu CMP y tu contraseña.')
+      setError(conDocumento ? 'Ingresa tu documento y tu contraseña.' : clinica ? 'Ingresa el código de tu clínica y tu contraseña.' : 'Ingresa tu CMP y tu contraseña.')
       return
     }
     setError(null)
     setCargando(true)
     try {
+      if (paciente) {
+        entrarPaciente(await clinicaApi.loginPaciente(cmp.trim(), contrasena))
+        return ir('/clinica')
+      }
       await (asistente ? ingresarAsistente : ingresar)(cmp.trim().toUpperCase(), contrasena)
     } catch (err) {
       setError(err.message)
@@ -113,6 +144,7 @@ function Login() {
   }
 
   const tipo = (valor) => () => {
+    if (valor === 'paciente' && sesionPaciente) return ir('/clinica') // ya ingresó
     setModo(valor)
     setError(null)
   }
@@ -123,15 +155,11 @@ function Login() {
       <span className="md-login-velo" aria-hidden="true" />
       <div className="contenedor md-login-grid">
         <div className="md-login-texto">
-          <span className="md-pildora">Portal para médicos y clínicas</span>
-          <h1>Haz tus pedidos de fórmulas magistrales <em>en línea</em></h1>
-          <p className="md-login-intro">Pide desde tu consultorio, sin llamadas ni recetas en papel.</p>
+          <span className="md-pildora">{textos.pildora}</span>
+          <h1>{textos.titulo}</h1>
+          <p className="md-login-intro">{textos.intro}</p>
           <div className="md-login-ventajas">
-            {[
-              ['M4 6h16M4 12h16M4 18h10', 'Tu catálogo', 'Con el precio de tu lista y tus favoritos.'],
-              ['M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0', 'Tus pacientes', 'Registrados en tu sede o búscalos por DNI.'],
-              ['M5 12.5l4.2 4.2L19 7', 'Cada pedido', 'Sigue su estado y la respuesta de QBD.'],
-            ].map(([d, t, x], n) => (
+            {textos.ventajas.map(([d, t, x], n) => (
               <div key={t} className="md-ventaja" style={{ '--i': n }}>
                 <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>
                 <strong>{t}</strong>
@@ -139,27 +167,28 @@ function Login() {
               </div>
             ))}
           </div>
-          <p className="md-login-acceso">¿Aún no tienes acceso? <a href="/acceso-medicos">Solicítalo aquí</a></p>
+          <p className="md-login-acceso">{paciente ? <>¿Quieres ver las horas antes de ingresar? <a href="/clinica">Mira los médicos disponibles</a></> : <>¿Aún no tienes acceso? <a href="/acceso-medicos">Solicítalo aquí</a></>}</p>
         </div>
         <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
           <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
-          <h2>{clinica ? '¡Bienvenidos!' : asistente ? '¡Te damos la bienvenida!' : '¡Bienvenido, doctor!'}</h2>
+          <h2>{clinica ? '¡Bienvenidos!' : conDocumento ? '¡Te damos la bienvenida!' : '¡Bienvenido, doctor!'}</h2>
           <p className="md-suave">
-            {clinica ? 'Ingresa con el código de tu clínica.' : asistente ? 'Ingresa con tu DNI.' : 'Ingresa con tu CMP.'}
+            {clinica ? 'Ingresa con el código de tu clínica.' : conDocumento ? 'Ingresa con tu DNI.' : 'Ingresa con tu CMP.'}
           </p>
           <div className="md-segmento" role="radiogroup" aria-label="Tipo de ingreso">
             <button type="button" role="radio" aria-checked={modo === 'medico'} className={modo === 'medico' ? 'activo' : ''} onClick={tipo('medico')}>Médico</button>
             <button type="button" role="radio" aria-checked={clinica} className={clinica ? 'activo' : ''} onClick={tipo('clinica')}>Clínica</button>
             <button type="button" role="radio" aria-checked={asistente} className={asistente ? 'activo' : ''} onClick={tipo('asistente')}>Asistente</button>
+            <button type="button" role="radio" aria-checked={paciente} className={paciente ? 'activo' : ''} onClick={tipo('paciente')}>Paciente</button>
           </div>
           <MensajeError texto={error} />
           <div className="campo">
-            <label htmlFor="md-cmp">{clinica ? 'Código de la clínica' : asistente ? 'DNI o carné' : 'CMP'}</label>
+            <label htmlFor="md-cmp">{clinica ? 'Código de la clínica' : conDocumento ? 'DNI o carné' : 'CMP'}</label>
             <input
               id="md-cmp"
               value={cmp}
               onChange={(e) => setCmp(e.target.value)}
-              placeholder={clinica ? 'Ej. CL0001' : asistente ? 'Ej. 45678912' : 'Ej. 091379'}
+              placeholder={clinica ? 'Ej. CL0001' : conDocumento ? 'Ej. 45678912' : 'Ej. 091379'}
               autoComplete="username"
               autoCapitalize="characters"
               spellCheck={false}
@@ -169,8 +198,10 @@ function Login() {
           <button className="md-btn md-btn-ancho" type="submit" disabled={cargando}>
             {cargando ? 'Ingresando…' : 'Ingresar'}
           </button>
-          <p className="md-nota">{asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
-          <p className="md-suave">¿Eres paciente? <a href="/clinica">Reserva tu consulta aquí</a></p>
+          <p className="md-nota">{paciente ? '¿Olvidaste tu contraseña? Pide una nueva en una sede de QBD con tu documento.' : asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
+          {paciente
+            ? <a className="md-btn md-btn-fantasma md-btn-ancho" href="/clinica/registro?volver=/clinica">Es mi primera vez: crear cuenta</a>
+            : <p className="md-suave">¿Eres paciente? <button type="button" className="md-enlace" onClick={tipo('paciente')}>Separa tu consulta o haz tu pedido</button></p>}
         </form>
       </div>
     </section>

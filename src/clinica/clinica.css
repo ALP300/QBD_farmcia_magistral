@@ -99,3 +99,8 @@
   .cl-horario-dia { grid-template-columns: 1fr; gap: 4px; }
   .cl-tabs .cl-salir { margin-left: 0; }
 }
+
+.cl-hero .cl-hero-ingreso { margin: 16px 0 0; font-size: 1rem; }
+.cl-hero-ingreso a { color: #fff; font-weight: 700; text-decoration: underline; }
+
+.cl-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }

@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react'
 import { IcoMenu, IcoCerrar, IcoReceta, IcoUsuario } from './Iconos.jsx'
 import { useMedico } from '../medicos/sesion.jsx'
 import { Avatar } from '../medicos/Portal.jsx'
+import { useClinica } from '../clinica/sesion.jsx'
 import { Campana } from '../medicos/Avisos.jsx'
 import { identificacion, nombrePropio } from '../medicos/formato.js'
 
@@ -85,9 +86,20 @@ const ENLACES = [
   ['contacto', 'Contacto'],
 ]
 
+/** Botón de cuenta: según quién ingresó, o «Iniciar sesión» (desde Clínica abre directo la opción Paciente). */
+function accesoDe({ medico, asistente, paciente }, enClinica) {
+  const delPaciente = paciente && ['/clinica/citas', nombrePropio(paciente.nombre).split(' ')[0], 'Mi cuenta de paciente']
+  if (enClinica && delPaciente) return delPaciente
+  if (medico) return ['/medicos', 'Portal de médicos', 'Portal de médicos']
+  if (asistente) return ['/medicos', 'Mi consultorio', 'Agenda del consultorio']
+  return delPaciente || [enClinica ? '/medicos?tipo=paciente' : '/medicos', 'Iniciar sesión', 'Pacientes, médicos y clínicas']
+}
+
 /** Cabecera de la landing: menú, «Cotizar receta» y acceso al portal de médicos. Sin buscador, favoritos ni carrito. */
 export default function Cabecera({ ruta }) {
   const { medico, cerrarSesion, totalUnidades } = useMedico()
+  const { paciente, asistente } = useClinica()
+  const [destino, textoAcceso, ayudaAcceso] = accesoDe({ medico, asistente, paciente }, ruta.pagina === 'clinica')
   const [menu, setMenu] = useState(false)
   // Dentro del portal, con sesión: la cabecera es la del médico
   const modoMedico = ruta.pagina === 'medicos' && medico && !medico.debeCambiarContrasena
@@ -144,9 +156,9 @@ export default function Cabecera({ ruta }) {
             <IcoReceta width={18} height={18} />
             <span>Cotizar receta</span>
           </a>
-          <a href="/medicos" className="accion-medico" title="Pedidos para médicos y clínicas">
+          <a href={destino} className="accion-medico" title={ayudaAcceso} aria-label={textoAcceso}>
             <IcoUsuario width={18} height={18} />
-            <span>{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</span>
+            <span>{textoAcceso}</span>
           </a>
         </div>
         )}
@@ -184,7 +196,7 @@ export default function Cabecera({ ruta }) {
             {ENLACES.map(([r, t]) => (
               <li key={t}><a href={`/${r}`}>{t}</a></li>
             ))}
-            <li><a href="/medicos">{medico ? 'Portal de médicos' : 'Soy médico o clínica'}</a></li>
+            <li><a href={destino}>{textoAcceso}</a></li>
           </ul>
         )}
       </aside>

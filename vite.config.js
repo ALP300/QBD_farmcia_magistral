@@ -56,7 +56,7 @@ const PAGINAS = [
 const PRIVADAS = [
   ...['carrito', 'confirmar', 'pedidos', 'pedido', 'frecuentes', 'pacientes', 'cuenta', 'editar-perfil', 'contrasena',
     'agenda', 'horario', 'historias', 'historia', 'receta', 'asistentes'].map((p) => `medicos/${p}`),
-  ...['reservar', 'ingresar', 'registro', 'citas', 'historial', 'cuenta'].map((p) => `clinica/${p}`),
+  ...['reservar', 'ingresar', 'registro', 'citas', 'pedido', 'historial', 'cuenta'].map((p) => `clinica/${p}`),
 ]
 
 /** Un archivo por página, sitemap.xml y robots.txt. */
