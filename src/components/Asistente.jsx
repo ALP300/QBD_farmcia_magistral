@@ -46,7 +46,7 @@ const TEMAS = [
   {
     pregunta: 'Soy médico, ¿cómo ingreso?',
     claves: /\b(soy )?(medico|doctor|doctora|clinica)\b|portal|acceso|contrasena|cmp/,
-    responder: () => 'Entra a «Iniciar sesión», arriba a la derecha, con tu CMP o el código de tu clínica. Si aún no tienes acceso, solicítalo con el formulario.',
+    responder: () => 'Entra a «Iniciar sesión», arriba a la derecha, elige «Soy profesional de salud» y usa tu CMP o el código de tu clínica. Si aún no tienes acceso, solicítalo con el formulario.',
     enlace: ['Solicitar acceso', '/acceso-medicos'],
   },
   {

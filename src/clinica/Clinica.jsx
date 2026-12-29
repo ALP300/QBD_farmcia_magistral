@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ir } from '../rutas.js'
 import { useMedico } from '../medicos/sesion.jsx'
-import { Avatar, CampoContrasena, FormContrasena, MensajeError } from '../medicos/Portal.jsx'
+import { Avatar, CampoContrasena, FormContrasena, Login, MensajeError } from '../medicos/Portal.jsx'
 import { ESTADOS, nombrePropio } from '../medicos/formato.js'
 import '../medicos/medicos.css'
 import { clinicaApi } from './api.js'
@@ -25,7 +25,7 @@ export default function Clinica({ ruta }) {
   }
   if (sub === '') return <Medicos paciente={paciente} />
   if (sub === 'reservar') return <Marco sub={sub}><Reservar key={ruta.query.cmp ?? ''} cmp={ruta.query.cmp} /></Marco>
-  if (!paciente) return <Marco>{sub === 'registro' ? <Registro volver={volver} /> : <Ingresar volver={volver} />}</Marco>
+  if (!paciente) return sub === 'registro' ? <Marco><Registro volver={volver} /></Marco> : <Login paciente volver={volver} />
   return (
     <Marco sub={sub}>
       {sub === 'pedido' ? <Pedido /> : sub === 'historial' ? <Historial /> : sub === 'cuenta' ? <Cuenta cambiar={cambiar} /> : <MisCitas />}
@@ -69,7 +69,7 @@ function Medicos({ paciente }) {
             {!paciente && <a className="btn btn-verde" href="/clinica/registro?volver=/clinica">Crear mi cuenta</a>}
             <a className={`btn ${paciente ? 'btn-verde' : 'btn-blanco'}`} href="/clinica/pedido">Pedir mi receta</a>
           </div>
-          {!paciente && <p className="cl-hero-ingreso">¿Ya tienes cuenta? <a href="/medicos?tipo=paciente">Inicia sesión</a></p>}
+          {!paciente && <p className="cl-hero-ingreso">¿Ya tienes cuenta? <a href="/clinica/ingresar">Inicia sesión</a></p>}
         </div>
       </section>
       <Marco sub="">
@@ -217,39 +217,6 @@ function Consentimiento({ valor, alCambiar }) {
       <input type="checkbox" checked={valor} onChange={(e) => alCambiar(e.target.checked)} />
       <span>Acepto que QBD Farmacia Magistral y el médico que me atienda guarden y usen mis datos personales y de salud para gestionar mis citas, mi historia clínica y mis recetas (Ley N.° 29733). Puedo pedir que los corrijan o eliminen en cualquier sede.</span>
     </label>
-  )
-}
-
-function Ingresar({ volver }) {
-  const { entrarPaciente } = useClinica()
-  const [doc, setDoc] = useState('')
-  const [clave, setClave] = useState('')
-  const [error, setError] = useState(null)
-  const [cargando, setCargando] = useState(false)
-  async function enviar(e) {
-    e.preventDefault()
-    if (!doc.trim() || !clave) return setError('Ingresa tu documento y tu contraseña.')
-    setError(null)
-    setCargando(true)
-    try {
-      entrarPaciente(await clinicaApi.loginPaciente(doc.trim(), clave))
-      ir(volver)
-    } catch (err) {
-      setError(err.message)
-      setCargando(false)
-    }
-  }
-  return (
-    <form className="md-tarjeta md-angosto" onSubmit={enviar} noValidate>
-      <h1>Ingresa a tu cuenta</h1>
-      <p className="md-suave">Para reservar, ver tus citas y tu historial.</p>
-      <MensajeError texto={error} />
-      <div className="campo"><label htmlFor="in-doc">DNI o carné</label><input id="in-doc" value={doc} maxLength={12} autoComplete="username" onChange={(e) => setDoc(e.target.value)} /></div>
-      <CampoContrasena id="in-clave" etiqueta="Contraseña" valor={clave} alCambiar={setClave} autoComplete="current-password" />
-      <button type="submit" className="md-btn md-btn-ancho" disabled={cargando}>{cargando ? 'Ingresando…' : 'Ingresar'}</button>
-      <p>¿Es tu primera vez? <a href={`/clinica/registro?volver=${encodeURIComponent(volver)}`}>Crea tu cuenta</a></p>
-      <p className="md-nota">¿Olvidaste tu contraseña? Pide una nueva en una sede de QBD con tu documento. ¿Eres médico? <a href="/medicos">Ingresa al portal</a>.</p>
-    </form>
   )
 }
 

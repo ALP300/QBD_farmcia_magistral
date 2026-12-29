@@ -26,7 +26,7 @@ export default function PortalMedicos({ ruta }) {
   const sub = ruta.partes[1] ?? ''
 
   if (!medico && asistente) return <AsistenteEnPortal ruta={ruta} />
-  if (!medico) return <Login />
+  if (!medico) return <Login paciente={ruta.query.tipo === 'paciente'} />
   if (medico.debeCambiarContrasena) return <PrimeraContrasena />
 
   if (esDeClinica(sub)) return <SeccionClinica ruta={ruta} />
@@ -108,13 +108,13 @@ const TEXTOS_INGRESO = {
   },
 }
 
-function Login() {
+/** Ingreso de profesionales (/medicos) o, con `paciente`, el de pacientes (/clinica/ingresar). Son pantallas separadas. */
+export function Login({ paciente = false, volver = '/clinica' }) {
   const { ingresar } = useMedico()
-  const { ingresarAsistente, paciente: sesionPaciente, entrarPaciente } = useClinica()
-  const [modo, setModo] = useState(() => (new URLSearchParams(window.location.search).get('tipo') === 'paciente' ? 'paciente' : 'medico'))
-  const clinica = modo === 'clinica'
-  const asistente = modo === 'asistente'
-  const paciente = modo === 'paciente'
+  const { ingresarAsistente, entrarPaciente } = useClinica()
+  const [modo, setModo] = useState('medico')
+  const clinica = !paciente && modo === 'clinica'
+  const asistente = !paciente && modo === 'asistente'
   const conDocumento = asistente || paciente
   const textos = TEXTOS_INGRESO[paciente ? 'paciente' : 'medico']
   const [cmp, setCmp] = useState('')
@@ -133,7 +133,7 @@ function Login() {
     try {
       if (paciente) {
         entrarPaciente(await clinicaApi.loginPaciente(cmp.trim(), contrasena))
-        return ir('/clinica')
+        return ir(volver)
       }
       await (asistente ? ingresarAsistente : ingresar)(cmp.trim().toUpperCase(), contrasena)
     } catch (err) {
@@ -144,8 +144,8 @@ function Login() {
   }
 
   const tipo = (valor) => () => {
-    if (valor === 'paciente' && sesionPaciente) return ir('/clinica') // ya ingresó
     setModo(valor)
+    setCmp('')
     setError(null)
   }
 
@@ -171,16 +171,15 @@ function Login() {
         </div>
         <form className="md-tarjeta md-login-form" onSubmit={enviar} noValidate>
           <img className="md-login-iso" src="img/isotipo-qbd.png" alt="" />
-          <h2>{clinica ? '¡Bienvenidos!' : conDocumento ? '¡Te damos la bienvenida!' : '¡Bienvenido, doctor!'}</h2>
+          <h2>{paciente ? 'Ingreso de pacientes' : 'Ingreso de profesionales'}</h2>
           <p className="md-suave">
-            {clinica ? 'Ingresa con el código de tu clínica.' : conDocumento ? 'Ingresa con tu DNI.' : 'Ingresa con tu CMP.'}
+            {paciente ? 'Mira tus citas, tus recetas y tu historial.' : 'Elige cómo quieres ingresar.'}
           </p>
-          <div className="md-segmento" role="radiogroup" aria-label="Tipo de ingreso">
+          {!paciente && <div className="md-segmento" role="radiogroup" aria-label="Tipo de ingreso">
             <button type="button" role="radio" aria-checked={modo === 'medico'} className={modo === 'medico' ? 'activo' : ''} onClick={tipo('medico')}>Médico</button>
             <button type="button" role="radio" aria-checked={clinica} className={clinica ? 'activo' : ''} onClick={tipo('clinica')}>Clínica</button>
             <button type="button" role="radio" aria-checked={asistente} className={asistente ? 'activo' : ''} onClick={tipo('asistente')}>Asistente</button>
-            <button type="button" role="radio" aria-checked={paciente} className={paciente ? 'activo' : ''} onClick={tipo('paciente')}>Paciente</button>
-          </div>
+          </div>}
           <MensajeError texto={error} />
           <div className="campo">
             <label htmlFor="md-cmp">{clinica ? 'Código de la clínica' : conDocumento ? 'DNI o carné' : 'CMP'}</label>
@@ -201,7 +200,8 @@ function Login() {
           <p className="md-nota">{paciente ? '¿Olvidaste tu contraseña? Pide una nueva en una sede de QBD con tu documento.' : asistente ? '¿No tienes contraseña o la olvidaste? Pídela al médico con quien trabajas.' : '¿No tienes contraseña o la olvidaste? Pídela a tu representante o a la sede de QBD.'}</p>
           {paciente
             ? <a className="md-btn md-btn-fantasma md-btn-ancho" href="/clinica/registro?volver=/clinica">Es mi primera vez: crear cuenta</a>
-            : <p className="md-suave">¿Eres paciente? <button type="button" className="md-enlace" onClick={tipo('paciente')}>Separa tu consulta o haz tu pedido</button></p>}
+            : null}
+          <p className="md-login-otro">{paciente ? <>¿Eres médico, clínica o asistente? <a href="/medicos">Ingresa aquí</a></> : <>¿Eres paciente? <a href="/clinica/ingresar">Ingresa aquí</a></>}</p>
         </form>
       </div>
     </section>

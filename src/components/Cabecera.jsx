@@ -36,8 +36,8 @@ const IcoCarrito = (p) => (
   </svg>
 )
 
-/** Botón del perfil del médico con su menú desplegable */
-function MenuPerfil({ medico, cerrarSesion }) {
+/** Menú que se cierra con Escape o al hacer clic fuera. */
+function useDesplegable() {
   const [abierto, setAbierto] = useState(false)
   const caja = useRef(null)
   useEffect(() => {
@@ -48,6 +48,12 @@ function MenuPerfil({ medico, cerrarSesion }) {
     document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc) }
   }, [abierto])
+  return [abierto, setAbierto, caja]
+}
+
+/** Botón del perfil del médico con su menú desplegable */
+function MenuPerfil({ medico, cerrarSesion }) {
+  const [abierto, setAbierto, caja] = useDesplegable()
   const nombre = nombrePropio(medico.nombre)
   const cerrar = () => setAbierto(false)
   return (
@@ -86,20 +92,44 @@ const ENLACES = [
   ['contacto', 'Contacto'],
 ]
 
-/** Botón de cuenta: según quién ingresó, o «Iniciar sesión» (desde Clínica abre directo la opción Paciente). */
+/** Botón de cuenta según quién ingresó. null: nadie, se muestra «Iniciar sesión». */
 function accesoDe({ medico, asistente, paciente }, enClinica) {
   const delPaciente = paciente && ['/clinica/citas', nombrePropio(paciente.nombre).split(' ')[0], 'Mi cuenta de paciente']
   if (enClinica && delPaciente) return delPaciente
   if (medico) return ['/medicos', 'Portal de médicos', 'Portal de médicos']
   if (asistente) return ['/medicos', 'Mi consultorio', 'Agenda del consultorio']
-  return delPaciente || [enClinica ? '/medicos?tipo=paciente' : '/medicos', 'Iniciar sesión', 'Pacientes, médicos y clínicas']
+  return delPaciente || null
+}
+
+/** «Iniciar sesión»: pacientes y profesionales entran por pantallas distintas. */
+const INGRESOS = [
+  ['/clinica/ingresar', 'Soy paciente', 'Mis citas, recetas e historial'],
+  ['/medicos', 'Soy profesional de salud', 'Médicos, clínicas y asistentes'],
+]
+function MenuIngreso() {
+  const [abierto, setAbierto, caja] = useDesplegable()
+  return (
+    <div className="perfil-menu" ref={caja}>
+      <button type="button" className="accion-medico" aria-label="Iniciar sesión" aria-haspopup="menu" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)}>
+        <IcoUsuario width={18} height={18} />
+        <span>Iniciar sesión</span>
+      </button>
+      {abierto && (
+        <div className="perfil-panel ingreso-panel" role="menu">
+          {INGRESOS.map(([r, t, x]) => (
+            <a key={r} role="menuitem" href={r} onClick={() => setAbierto(false)}><strong>{t}</strong><small>{x}</small></a>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 /** Cabecera de la landing: menú, «Cotizar receta» y acceso al portal de médicos. Sin buscador, favoritos ni carrito. */
 export default function Cabecera({ ruta }) {
   const { medico, cerrarSesion, totalUnidades } = useMedico()
   const { paciente, asistente } = useClinica()
-  const [destino, textoAcceso, ayudaAcceso] = accesoDe({ medico, asistente, paciente }, ruta.pagina === 'clinica')
+  const acceso = accesoDe({ medico, asistente, paciente }, ruta.pagina === 'clinica')
   const [menu, setMenu] = useState(false)
   // Dentro del portal, con sesión: la cabecera es la del médico
   const modoMedico = ruta.pagina === 'medicos' && medico && !medico.debeCambiarContrasena
@@ -156,10 +186,12 @@ export default function Cabecera({ ruta }) {
             <IcoReceta width={18} height={18} />
             <span>Cotizar receta</span>
           </a>
-          <a href={destino} className="accion-medico" title={ayudaAcceso} aria-label={textoAcceso}>
-            <IcoUsuario width={18} height={18} />
-            <span>{textoAcceso}</span>
-          </a>
+          {acceso ? (
+            <a href={acceso[0]} className="accion-medico" title={acceso[2]} aria-label={acceso[1]}>
+              <IcoUsuario width={18} height={18} />
+              <span>{acceso[1]}</span>
+            </a>
+          ) : <MenuIngreso />}
         </div>
         )}
       </div>
@@ -196,7 +228,9 @@ export default function Cabecera({ ruta }) {
             {ENLACES.map(([r, t]) => (
               <li key={t}><a href={`/${r}`}>{t}</a></li>
             ))}
-            <li><a href={destino}>{textoAcceso}</a></li>
+            {acceso && <li><a href={acceso[0]}>{acceso[1]}</a></li>}
+            {!acceso && <li className="cajon-ingreso">Iniciar sesión</li>}
+            {!acceso && INGRESOS.map(([r, t]) => <li key={r}><a href={r}>{t}</a></li>)}
           </ul>
         )}
       </aside>
