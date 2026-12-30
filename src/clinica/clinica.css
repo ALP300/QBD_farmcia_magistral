@@ -52,6 +52,9 @@
 .cl-formula-grid2 { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; }
 .cl-sugerencias { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid var(--linea); border-radius: var(--radio-sm); background: #fff; max-height: 220px; overflow: auto; }
 .cl-sugerencias button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linea); padding: 10px 12px; cursor: pointer; }
+.cl-sugerencias button:has(.ag-elegir) { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ag-elegir { flex: none; padding: 4px 12px; border-radius: 999px; background: var(--azul-suave); color: var(--azul); font-weight: 700; font-size: .85rem; }
+.ag-pista { margin: 8px 0 0; }
 .cl-sugerencias button:hover, .cl-sugerencias button:focus-visible { background: var(--azul-suave); }
 .cl-clave { font: 700 1.5rem ui-monospace, Consolas, monospace; letter-spacing: .06em; background: var(--azul-suave); border: 1px dashed var(--azul); border-radius: var(--radio-sm); padding: 14px; text-align: center; user-select: all; }
 
