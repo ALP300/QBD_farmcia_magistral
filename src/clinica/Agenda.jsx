@@ -242,7 +242,13 @@ function ElegirPaciente({ valor: p, poner }) {
   const [aviso, setAviso] = useState('')
   const [conocido, setConocido] = useState(false)
   const vigente = useRef(0)
-  const elegir = (x) => poner({ ...SIN_PACIENTE, pacienteSedeId: x.deSede ? x.id : null, documento: x.documento ?? '', nombre: x.nombre, telefono: x.telefono ?? '', elegido: true })
+  function elegir(x) {
+    const n = ++vigente.current
+    setAviso('')
+    poner({ ...SIN_PACIENTE, pacienteSedeId: x.deSede ? x.id : null, documento: x.documento ?? '', nombre: x.nombre, telefono: x.telefono ?? '', elegido: true })
+    // En la lista el documento va oculto; ya elegido se muestra para comprobar que es la persona correcta
+    if (x.deSede) clinicaApi.pacienteDeSede(x.id).then((d) => vigente.current === n && poner({ documento: d.documento, telefono: d.telefono ?? '' })).catch((e) => vigente.current === n && setAviso(e.message))
+  }
   useEffect(() => {
     const t = texto.trim()
     const n = ++vigente.current
@@ -266,10 +272,13 @@ function ElegirPaciente({ valor: p, poner }) {
 
   if (p.elegido) {
     return (
-      <div className="ag-paciente">
-        <div><strong>✓ {nombrePropio(p.nombre)}</strong><small>{p.documento ? `Doc. ${p.documento}` : 'Sin documento'}{p.telefono && ` · ${p.telefono}`}</small></div>
-        <button type="button" className="md-enlace" onClick={() => { poner(SIN_PACIENTE); setTexto('') }}>Cambiar</button>
-      </div>
+      <>
+        <div className="ag-paciente">
+          <div><strong>✓ {nombrePropio(p.nombre)}</strong><small>{p.documento ? `Doc. ${p.documento}` : 'Sin documento'}{p.telefono && ` · ${p.telefono}`}</small></div>
+          <button type="button" className="md-enlace" onClick={() => { poner(SIN_PACIENTE); setTexto('') }}>Cambiar</button>
+        </div>
+        <MensajeError texto={aviso} />
+      </>
     )
   }
   if (!nuevo) {

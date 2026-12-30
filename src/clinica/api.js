@@ -66,6 +66,8 @@ export const clinicaApi = {
   pacientes: (texto) => prof('GET', `pacientes${query({ texto })}`),
   /** Pacientes de Gestión de Pedidos en las sedes del médico que aún no están en su lista (documento oculto). */
   pacientesDeSede: (texto) => extra('POST', 'pacientes/sede', { texto }),
+  /** { documento, nombre, telefono } del que se eligió en esa búsqueda. */
+  pacienteDeSede: (id) => extra('GET', `pacientes/sede/${id}`),
   nombrePorDocumento: (documento) => prof('POST', 'pacientes/documento', { documento }),
   verificar: (id) => prof('POST', `pacientes/${id}/verificar`),
 
