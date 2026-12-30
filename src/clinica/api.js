@@ -64,6 +64,8 @@ export const clinicaApi = {
   guardarFicha: (id, d) => prof('PUT', `pacientes/${id}/ficha`, d),
   estadoCita: (id, estado, respuesta) => prof('PATCH', `citas/${id}`, { estado, respuesta }),
   pacientes: (texto) => prof('GET', `pacientes${query({ texto })}`),
+  /** Pacientes de Gestión de Pedidos en las sedes del médico que aún no están en su lista (documento oculto). */
+  pacientesDeSede: (texto) => extra('POST', 'pacientes/sede', { texto }),
   nombrePorDocumento: (documento) => prof('POST', 'pacientes/documento', { documento }),
   verificar: (id) => prof('POST', `pacientes/${id}/verificar`),
 

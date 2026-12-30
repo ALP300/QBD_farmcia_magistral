@@ -232,27 +232,33 @@ export function aValor(t) {
   return n
 }
 
-const SIN_PACIENTE = { documento: '', nombre: '', telefono: '', fechaNacimiento: '', correo: '', elegido: false, ficha: FICHA_VACIA }
+const SIN_PACIENTE = { pacienteSedeId: null, documento: '', nombre: '', telefono: '', fechaNacimiento: '', correo: '', elegido: false, ficha: FICHA_VACIA }
 
-/** Busca entre los pacientes del médico, o registra uno nuevo. valor = SIN_PACIENTE con lo que se va escribiendo. */
+/** Busca entre los pacientes del médico y los de su sede, o registra uno nuevo. valor = SIN_PACIENTE con lo que se va escribiendo. pacienteSedeId: elegido de los de la sede. */
 function ElegirPaciente({ valor: p, poner }) {
   const [nuevo, setNuevo] = useState(false)
   const [texto, setTexto] = useState('')
   const [lista, setLista] = useState(null)
+  const [aviso, setAviso] = useState('')
   const [conocido, setConocido] = useState(false)
   const vigente = useRef(0)
   useEffect(() => {
     const t = texto.trim()
     const n = ++vigente.current
-    if (t.length < 2) { setLista(null); return }
-    const id = setTimeout(() => clinicaApi.pacientes(t).then((l) => vigente.current === n && setLista(l.slice(0, 8))).catch(() => vigente.current === n && setLista([])), 300)
+    if (t.length < 3) { setLista(null); setAviso(''); return }
+    const id = setTimeout(async () => {
+      const [propios, sede] = await Promise.allSettled([clinicaApi.pacientes(t), clinicaApi.pacientesDeSede(t)])
+      if (vigente.current !== n) return
+      setLista([...(propios.value ?? []).slice(0, 8), ...(sede.value ?? []).map((x) => ({ ...x, deSede: true }))])
+      setAviso(sede.status === 'rejected' ? sede.reason.message : sede.value.length >= 15 ? 'Hay más pacientes con ese nombre. Escribe también el apellido.' : '')
+    }, 400)
     return () => clearTimeout(id)
   }, [texto])
 
   if (p.elegido) {
     return (
       <div className="ag-paciente">
-        <div><strong>{nombrePropio(p.nombre)}</strong><small>Doc. {p.documento}{p.telefono && ` · ${p.telefono}`}</small></div>
+        <div><strong>{nombrePropio(p.nombre)}</strong><small>{p.documento ? `Doc. ${p.documento}` : 'Sin documento'}{p.telefono && ` · ${p.telefono}`}</small></div>
         <button type="button" className="md-enlace" onClick={() => { poner(SIN_PACIENTE); setTexto('') }}>Cambiar</button>
       </div>
     )
@@ -266,10 +272,11 @@ function ElegirPaciente({ valor: p, poner }) {
         </div>
         {lista?.length > 0 && (
           <ul className="cl-sugerencias">
-            {lista.map((x) => <li key={x.id}><button type="button" onClick={() => poner({ ...SIN_PACIENTE, documento: x.documento, nombre: x.nombre, telefono: x.telefono ?? '', elegido: true })}><strong>{nombrePropio(x.nombre)}</strong> <span className="md-suave">· {x.documento}</span></button></li>)}
+            {lista.map((x) => <li key={`${x.deSede ? 's' : 'p'}${x.id}`}><button type="button" onClick={() => poner({ ...SIN_PACIENTE, pacienteSedeId: x.deSede ? x.id : null, documento: x.documento ?? '', nombre: x.nombre, telefono: x.telefono ?? '', elegido: true })}><strong>{nombrePropio(x.nombre)}</strong> <span className="md-suave">· {x.documento || 'sin documento'}</span></button></li>)}
           </ul>
         )}
-        {lista?.length === 0 && <p className="md-suave">No está en tu lista de pacientes. Toca «+ Nuevo» para registrarlo.</p>}
+        {aviso && <p className="md-suave">{aviso}</p>}
+        {lista?.length === 0 && !aviso && <p className="md-suave">{/^\d{1,7}$/.test(texto.trim()) ? 'Escribe el documento completo.' : 'No está entre los pacientes de tu sede. Toca «+ Nuevo» para registrarlo.'}</p>}
       </div>
     )
   }
@@ -296,7 +303,7 @@ function ElegirPaciente({ valor: p, poner }) {
         <summary>Más datos del paciente (foto, sexo, seguro, dirección…)</summary>
         <CamposFicha f={p.ficha} poner={(x) => poner({ ficha: { ...p.ficha, ...x } })} />
       </details>
-      <button type="button" className="md-enlace" style={{ justifySelf: 'start' }} onClick={() => { setNuevo(false); setConocido(false) }}>← Buscar en mi lista</button>
+      <button type="button" className="md-enlace" style={{ justifySelf: 'start' }} onClick={() => { setNuevo(false); setConocido(false) }}>← Buscar un paciente</button>
     </div>
   )
 }
@@ -322,14 +329,14 @@ function NuevaCita({ agenda, fecha, hora, sedeId, duracion, alCerrar, alCrear, a
   const poner = (x) => setF((v) => ({ ...v, ...x }))
   async function enviar(e) {
     e.preventDefault()
-    if (!p.documento.trim() || !p.nombre.trim()) return setError('Elige un paciente, o regístralo con su documento y nombre.')
+    if (!p.pacienteSedeId && (!p.documento.trim() || !p.nombre.trim())) return setError('Elige un paciente, o regístralo con su documento y nombre.')
     if (especial && (!f.fecha || !f.hora)) return setError('Elige la fecha y la hora.')
     setError(null)
     setEnviando(true)
     try {
       const { confirmada, ...cita } = f
       alCrear(await clinicaApi.reservarPara({
-        ...cita, documento: p.documento, nombre: p.nombre, telefono: p.telefono, fechaNacimiento: p.fechaNacimiento || null,
+        ...cita, ...(p.pacienteSedeId ? { pacienteSedeId: p.pacienteSedeId } : { documento: p.documento, nombre: p.nombre, telefono: p.telefono }), fechaNacimiento: p.fechaNacimiento || null,
         correo: p.correo, ficha: fichaConDatos(p.ficha) ? aFicha(p.ficha) : null,
         hora: especial ? conSegundos(f.hora) : hora, valor: aValor(f.valor), porConfirmar: !confirmada, horaEspecial: especial,
       }))
